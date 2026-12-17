@@ -1,5 +1,19 @@
 # NemesIIS Hunter
 
+> **⚠️ TESTING STATUS — USE WITH CARE**
+>
+> This tool is under active development and has **not yet been validated against a wide range of real-world cases**.
+> Output may contain **false positives**: legitimate admin activity (encoded PowerShell commands, security scanners, tools touching WinSxS paths) can trigger detection rules designed for attacker behaviour.
+> **Always verify every finding manually against the raw evidence before drawing conclusions or reporting.**
+>
+> Known false-positive scenarios:
+> - Encoded PowerShell used by legitimate admin scripts (matches obfuscation detection)
+> - Security scanners with unusual `User-Agent` strings (matches suspect-UA rules)
+> - Applications that legitimately access ASP.NET WinSxS paths
+> - MITRE technique attribution based solely on a time-window match (tagged as *"Not tied to the attacker"*)
+>
+> If you encounter incorrect detections, please open an issue — test cases help improve accuracy.
+
 Finds out what an attacker did on an IIS server through **NemesIIS (CVE-2026-142748)**, and writes it as one timeline.
 
 It starts from the `.compiled` files that ASP.NET leaves behind, finds the web request behind each one, and follows what that request did on the server. It is one PowerShell script, it only reads the evidence, and it needs no installation.
