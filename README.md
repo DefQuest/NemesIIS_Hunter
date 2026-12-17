@@ -100,7 +100,7 @@ They build made-up evidence in the temporary folder, run the script on it and ch
 
 ## Reporting a problem
 
-Open an issue with the version and the message you got. **Never attach real evidence**: it can contain passwords, personal data and customer names.
+Open an issue with the version and the message you got.
 
 ## Licence
 
