@@ -1,29 +1,17 @@
 # NemesIIS Hunter
 
-> **⚠️ TESTING STATUS — USE WITH CARE**
+> **⚠️ Still Under TEST **
 >
-> This tool is under active development and has **not yet been validated against a wide range of real-world cases**.
-> Output may contain **false positives**: legitimate admin activity (encoded PowerShell commands, security scanners, tools touching WinSxS paths) can trigger detection rules designed for attacker behaviour.
+> Output may contain **false positives**
 > **Always verify every finding manually against the raw evidence before drawing conclusions or reporting.**
 >
-> Known false-positive scenarios:
-> - Encoded PowerShell used by legitimate admin scripts (matches obfuscation detection)
-> - Security scanners with unusual `User-Agent` strings (matches suspect-UA rules)
-> - Applications that legitimately access ASP.NET WinSxS paths
-> - MITRE technique attribution based solely on a time-window match (tagged as *"Not tied to the attacker"*)
->
-> If you encounter incorrect detections, please open an issue — test cases help improve accuracy.
+> If you encounter incorrect detections, please open an issue test cases help improve accuracy.
 
 Finds out what an attacker did on an IIS server through **NemesIIS (CVE-2026-142748)**, and writes it as one timeline.
 
 It starts from the `.compiled` files that ASP.NET leaves behind, finds the web request behind each one, and follows what that request did on the server. It is one PowerShell script, it only reads the evidence, and it needs no installation.
 
 ![How it works: each kind of evidence answers one question, and the answers become one timeline](docs/how-it-works.svg)
-
-## Quick start
-
-1. Collect the files from the server, for example with KAPE, keeping the Windows folder layout (`C\Windows\...`, `C\inetpub\...`).
-2. Download `NemesIIS_Hunter.ps1` and run it in Windows PowerShell 5.1 on your analysis computer:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\NemesIIS_Hunter.ps1 -Path "D:\case\Artifacts"
@@ -65,8 +53,6 @@ The tool says how it knows something, so you can check it.
 | `MITRE` | **Confirmed**: the command, event or file shows it. **Likely**: needs interpretation. **Not tied to the attacker**: only the time fits. **Hayabusa hint**: only a rule's tag says so. A failure is added, as in `[Confirmed, probably failed]` |
 | `FileSHA1Source` | Sysmon or Amcache. *Not recorded* means no log has the hash |
 
-Nothing is left out because of its name alone, as attackers copy the names of Windows programs. Path, parent process and command line must fit too.
-
 ## Evidence it uses
 
 | Evidence | Needed? | Where it is looked for under `-Path` |
@@ -97,15 +83,6 @@ Put them next to the script or on the Desktop, or give their folder with `-Tools
 | `-Format JSON` | JSON instead of CSV |
 
 `.\NemesIIS_Hunter.ps1 -Help` lists all of them, and `Get-Help .\NemesIIS_Hunter.ps1 -Full` explains every column.
-
-## Limits
-
-- **It is new.** It has been tested on made-up evidence and one training case, not on many real incidents. Check important findings against the original logs.
-- **It needs the `.compiled` files.** If that folder is gone, the tool stops. If only some files were deleted, their requests are listed in `Unmatched_Requests.csv`.
-- **No finding does not mean a clean server.** Logs can be missing, overwritten or deleted.
-- **One IP address is not one person.** An attacker can use several, and several people can share one.
-- **It does not cover CVE-2026-105519**, the separate IIS flaw patched on 10 December 2026.
-- **It does not patch or clean anything.**
 
 ## About the vulnerability
 
