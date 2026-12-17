@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 500" width="1120" height="500" role="img" aria-labelledby="t d"><title id="t">How NemesIIS Hunter works</title><desc id="d">Six kinds of evidence each answer one question. The answers are joined into one timeline, kept apart per attacker IP address.</desc>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" fill="#566173"/></marker></defs>
+<rect width="1120" height="500" rx="10" fill="#ffffff" stroke="#c9d0da"/>
+<text x="32" y="44" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="17" font-weight="600" fill="#1c2430" text-anchor="start">Evidence</text>
+<text x="330" y="44" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="17" font-weight="600" fill="#1c2430" text-anchor="start">Question it answers</text>
+<text x="800" y="44" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="17" font-weight="600" fill="#1c2430" text-anchor="start">Result</text>
+<rect x="32" y="64" width="230" height="50" rx="6" fill="#f3f5f8" stroke="#c9d0da"/>
+<text x="48" y="86" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#1c2430" text-anchor="start">.compiled files</text>
+<text x="48" y="104" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#b3261e" text-anchor="start">needed</text>
+<path d="M262 89L322 89" stroke="#566173" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<text x="332" y="95" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="16" font-weight="400" fill="#1c2430" text-anchor="start">What code did the request inject?</text>
+<path d="M690 89L790 89" stroke="#566173" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<rect x="32" y="132" width="230" height="50" rx="6" fill="#f3f5f8" stroke="#c9d0da"/>
+<text x="48" y="163" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#1c2430" text-anchor="start">IIS logs</text>
+<path d="M262 157L322 157" stroke="#566173" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<text x="332" y="163" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="16" font-weight="400" fill="#1c2430" text-anchor="start">Which IP address sent it, and when?</text>
+<path d="M690 157L790 157" stroke="#566173" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<rect x="32" y="200" width="230" height="50" rx="6" fill="#f3f5f8" stroke="#c9d0da"/>
+<text x="48" y="231" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#1c2430" text-anchor="start">Event logs and Sysmon</text>
+<path d="M262 225L322 225" stroke="#566173" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<text x="332" y="231" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="16" font-weight="400" fill="#1c2430" text-anchor="start">What did it run on the server, and as whom?</text>
+<path d="M690 225L790 225" stroke="#566173" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<rect x="32" y="268" width="230" height="50" rx="6" fill="#f3f5f8" stroke="#c9d0da"/>
+<text x="48" y="290" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#1c2430" text-anchor="start">Hayabusa</text>
+<text x="48" y="308" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#566173" text-anchor="start">optional</text>
+<path d="M262 293L322 293" stroke="#566173" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<text x="332" y="299" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="16" font-weight="400" fill="#1c2430" text-anchor="start">Which known attack patterns fired?</text>
+<path d="M690 293L790 293" stroke="#566173" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<rect x="32" y="336" width="230" height="50" rx="6" fill="#f3f5f8" stroke="#c9d0da"/>
+<text x="48" y="358" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#1c2430" text-anchor="start">$MFT and $J</text>
+<text x="48" y="376" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#566173" text-anchor="start">optional</text>
+<path d="M262 361L322 361" stroke="#566173" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<text x="332" y="367" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="16" font-weight="400" fill="#1c2430" text-anchor="start">Which files were dropped, renamed or deleted?</text>
+<path d="M690 361L790 361" stroke="#566173" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<rect x="32" y="404" width="230" height="50" rx="6" fill="#f3f5f8" stroke="#c9d0da"/>
+<text x="48" y="426" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#1c2430" text-anchor="start">Amcache</text>
+<text x="48" y="444" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#566173" text-anchor="start">optional</text>
+<path d="M262 429L322 429" stroke="#566173" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<text x="332" y="435" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="16" font-weight="400" fill="#1c2430" text-anchor="start">What is the SHA1 of those programs?</text>
+<path d="M690 429L790 429" stroke="#566173" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<rect x="800" y="64" width="288" height="390" rx="6" fill="#eaf1f9" stroke="#9dbbdc"/>
+<text x="820" y="100" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#1f5fa8" text-anchor="start">Timeline</text>
+<text x="820" y="121" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#566173" text-anchor="start">every step, in order</text>
+<text x="820" y="161" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#1f5fa8" text-anchor="start">Attackers</text>
+<text x="820" y="182" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#566173" text-anchor="start">one row per IP, never merged</text>
+<text x="820" y="222" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#1f5fa8" text-anchor="start">MITRE_Techniques</text>
+<text x="820" y="243" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#566173" text-anchor="start">technique, state and proof</text>
+<text x="820" y="283" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#1f5fa8" text-anchor="start">File_History</text>
+<text x="820" y="304" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#566173" text-anchor="start">life of each file</text>
+<text x="820" y="344" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#1f5fa8" text-anchor="start">Host_Events</text>
+<text x="820" y="365" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#566173" text-anchor="start">everything found, also the rest</text>
+<text x="820" y="405" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#1f5fa8" text-anchor="start">Summary</text>
+<text x="820" y="426" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#566173" text-anchor="start">the short version</text>
+<text x="32" y="484" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#566173" text-anchor="start">The tool only reads the evidence.</text>
+</svg>

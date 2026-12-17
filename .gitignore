@@ -1,0 +1,11 @@
+# Never publish evidence or results
+NemesIIS_Hunter_*/
+*.evtx
+*.hve
+*.zip
+*.7z
+$MFT
+$J
+$Extend/
+.DS_Store
+Thumbs.db
