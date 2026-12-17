@@ -183,7 +183,7 @@ function ConvertFrom-PercentEncoding([string]$Text) {
 $reLineSep  = '[\u0085\u2028\u2029]'
 $reQuotes   = '[\u201c\u201d\uff02]'
 $reDots     = '[/\\]\.{3,}(?=[/\\])'
-$reVbCode   = 'Shared[\s+]+Sub|End[\s+]+Sub|Process\.Start|HttpContext\.Current'
+$reVbCode   = 'Shared[\s+]+Sub|End[\s+]+Sub|Process\.Start|HttpContext\.Current|Shell[\s]*\(|CreateObject[\s]*\('
 $reUrlId    = "'([0-9A-Za-z]{6,64})(?=[/\\])"
 $fastFilter = New-Object regex ('\.{3,}|WinSxS|aspnet_webadmin|%E2%80|%C2%85|%EF%BC%82|%u20|%u0085|%uff02|[\u0085\u2028\u2029\u201c\u201d\uff02]|Shared.{1,3}Sub|End.{1,3}Sub|Process\.Start|HttpContext'), 'IgnoreCase, Compiled'
 
