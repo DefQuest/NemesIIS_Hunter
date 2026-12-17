@@ -7,6 +7,18 @@
 >
 > If you encounter incorrect detections, please open an issue test cases help improve accuracy.
 
+███╗   ██╗███████╗███╗   ███╗███████╗███████╗██╗██╗███████╗
+  ████╗  ██║██╔════╝████╗ ████║██╔════╝██╔════╝██║██║██╔════╝
+  ██╔██╗ ██║█████╗  ██╔████╔██║█████╗  ███████╗██║██║███████╗
+  ██║╚██╗██║██╔══╝  ██║╚██╔╝██║██╔══╝  ╚════██║██║██║╚════██║
+  ██║ ╚████║███████╗██║ ╚═╝ ██║███████╗███████║██║██║███████║
+  ╚═╝  ╚═══╝╚══════╝╚═╝     ╚═╝╚══════╝╚══════╝╚═╝╚═╝╚══════╝
+
+                 N E M E S I I S
+                    H U N T E R
+
+       IIS THREAT HUNTING & INVESTIGATION TOOLKIT
+
 Finds out what an attacker did on an IIS server through **NemesIIS (CVE-2026-142748)**, and writes it as one timeline.
 
 It starts from the `.compiled` files that ASP.NET leaves behind, finds the web request behind each one, and follows what that request did on the server. It is one PowerShell script, it only reads the evidence, and it needs no installation.
