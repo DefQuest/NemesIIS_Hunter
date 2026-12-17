@@ -185,7 +185,12 @@ $reQuotes   = '[\u201c\u201d\uff02]'
 $reDots     = '[/\\]\.{3,}(?=[/\\])'
 $reVbCode   = 'Shared[\s+]+Sub|End[\s+]+Sub|Process\.Start|HttpContext\.Current|Shell[\s]*\(|CreateObject[\s]*\('
 $reUrlId    = "'([0-9A-Za-z]{6,64})(?=[/\\])"
-$fastFilter = New-Object regex ('\.{3,}|WinSxS|aspnet_webadmin|%E2%80|%C2%85|%EF%BC%82|%u20|%u0085|%uff02|[\u0085\u2028\u2029\u201c\u201d\uff02]|Shared.{1,3}Sub|End.{1,3}Sub|Process\.Start|HttpContext'), 'IgnoreCase, Compiled'
+$fastFilter = New-Object regex ('%25[0-9a-fA-F]{2}|\.{3,}|WinSxS|aspnet_webadmin|%E2%80|%C2%85|%EF%BC%82|%u20|%u0085|%uff02|[\u0085\u2028\u2029\u201c\u201d\uff02]|Shared.{1,3}Sub|End.{1,3}Sub|Process\.Start|HttpContext'), 'IgnoreCase, Compiled'), 'IgnoreCase, Compiled'
+$reDoubleEnc   = '%25[0-9a-fA-F]{2}'   # %25xx double-encoded byte
+$reOverlongUni = '%[Cc][0-9a-fA-F]%[Aa-fA-F][0-9a-fA-F]'  # e.g. %C0%AF overlong /
+$reCmdInQuery  = '(?i)(cmd|powershell|pwsh|wscript|cscript|certutil|curl|wget|shutdown\s+/[rRsS]|chcp|net\s+stop|whoami|ipconfig|systeminfo|reg\s+query)[=&+%/ ]'
+$reSuspectUA   = '(?i)(sqlmap|nikto|nmap|masscan|havij|acunetix|burpsuite|dirsearch|gobuster|nuclei|zgrab|curl/[0-7]|python-requests|go-http-client|libwww-perl|scrapy|wget/[0-9])'
+$reWeirdVerb   = '^(?!GET|POST|HEAD|OPTIONS|PUT|DELETE|PATCH|TRACE|CONNECT)'
 
 # 3 = suspicious, 5 or more = attack. Session URLs and long URLs alone never reach 3.
 function Get-UriScore([string]$Uri) {
@@ -199,6 +204,9 @@ function Get-UriScore([string]$Uri) {
     if ($Uri -match $reVbCode)          { $score += 3; $signs += 'vb-code' }
     if ($Uri -match '/\(X\(')           { $score += 1; $signs += 'cookieless-X' }
     if ($Uri.Length -ge 150)            { $score += 1; $signs += 'long-path' }
+    if ($Uri -match $reDoubleEnc)        { $score += 3; $signs += 'double-enc' }
+    if ($Uri -match $reOverlongUni)      { $score += 3; $signs += 'overlong-uni' }
+    if ($Uri -match $reCmdInQuery)       { $score += 2; $signs += 'cmd-in-query' }
     [PSCustomObject]@{ Score = $score; Signs = $signs -join ',' }
 }
 
@@ -285,6 +293,31 @@ function Test-FakeName([string]$File) {      # a Windows name in the wrong folde
 }
 function Test-WebFolder([string]$File) { foreach ($w in $webFolders) { if ($File.StartsWith($w, [StringComparison]::OrdinalIgnoreCase)) { return $true } }; $false }
 
+# ---------- Banner ----------
+function Show-NemesIISBanner {
+    if ($Quiet) { return }
+    $e = [char]27
+    $c = "${e}[96m"
+    $y = "${e}[93m"
+    $r = "${e}[0m"
+    @(
+        ''
+        "${c}  ╔═════════════════════════════════════════════════════════╗${r}"
+        "${c}  ║${r}                                                       ${c}║${r}"
+        "${c}  ║  ${y}██╗  ██╗███████╗███╗   ███╗███████╗███████╗  ██╗ ██╗ ██████╗${c}  ║${r}"
+        "${c}  ║  ${y}███╗ ██║██╔════╝████╗ ████║██╔════╝██╔════╝  ██║ ██║ ██╔════╝${c}  ║${r}"
+        "${c}  ║  ${y}██╔██╗██║█████╗  ██╔████╔██║█████╗  ███████╗  ██║ ██║  █████╗${c}   ║${r}"
+        "${c}  ║  ${y}██║╚████║██╔══╝  ██║╚██╔╝██║██╔══╝  ╚════██║  ██║ ██║ ██╔══╝${c}   ║${r}"
+        "${c}  ║  ${y}██║ ╚███║███████╗██║ ╚═╝ ██║███████╗ ███████║  ██║ ██║ ██████╗${c}  ║${r}"
+        "${c}  ║  ${y}╚═╝  ╚══╝╚══════╝╚═╝     ╚═╝╚══════╝ ╚══════╝  ╚═╝ ╚═╝ ╚═════╝${c}  ║${r}"
+        "${c}  ║${r}                                                       ${c}║${r}"
+        "${c}  ║${r}       ${y}H U N T E R${r}   ${c}•${r}   CVE-2026-142748   ${c}•${r}   v4.0     ${c}║${r}"
+        "${c}  ║${r}                                                       ${c}║${r}"
+        "${c}  ╚═════════════════════════════════════════════════════════╗${r}"
+        ''
+    ) | ForEach-Object { Write-Host $_ }
+}
+
 # ---------- Help ----------
 function Show-Usage {
     Write-Host "`n  NemesIIS Hunter v4.0  |  CVE-2026-142748" -ForegroundColor Cyan
@@ -344,7 +377,7 @@ if ($Help -or $Path -in '--help', '/?', '/h', '/help', 'help') { Show-Usage; ret
 if (-not $PSBoundParameters.Count) { Show-Usage; Write-Host "[!] No argument given, so nothing was searched. Give at least -Path <folder>.`n" -ForegroundColor Red; return }
 
 # ---------- Input ----------
-Show-Step "`n  NemesIIS Hunter v4.0  |  CVE-2026-142748`n" -ForegroundColor Cyan
+if (-not $Quiet) { Show-NemesIISBanner } else { Show-Step "`n  NemesIIS Hunter v4.0  |  CVE-2026-142748`n" -ForegroundColor Cyan }
 
 foreach ($c in @(@('Mode', $Mode, 'Brief', 'Full'), @('Format', $Format, 'CSV', 'JSON'), @('EventScan', $EventScan, 'Lightweight', 'Aggressive'))) {
     if ($c[1] -and $c[1] -ne $(if ($c[0] -eq 'EventScan') { 'None' }) -and $c[1] -notin $c[2], $c[3]) { Write-Host "[!] -$($c[0]) must be $($c[2]) or $($c[3])." -ForegroundColor Red; return }
@@ -595,7 +628,15 @@ if ($IisLogPath) {
 
                 $decoded = ConvertFrom-PercentEncoding $uri
                 $s = Get-UriScore $decoded
-                if ($s.Score -lt 3) { continue }
+                # Request-level adjustments (UA, HTTP verb, 5xx) independent of URI
+                $reqScore = $s.Score; $reqSigns = @($s.Signs -split ',' | Where-Object { $_ })
+                $ua = & $get 'cs(User-Agent)'
+                if ($ua -and $ua -match $reSuspectUA)  { $reqScore += 2; $reqSigns += 'suspect-ua' }
+                $method = & $get 'cs-method'
+                if ($method -and $method -match $reWeirdVerb) { $reqScore += 2; $reqSigns += 'weird-verb' }
+                $status = & $get 'sc-status'
+                if ($status -match '^5') { $reqScore += 1; $reqSigns += '5xx' }
+                if ($reqScore -lt 3) { continue }
                 if (-not $whole) { $damaged++ }
 
                 $time = [datetime]::MinValue
@@ -606,7 +647,7 @@ if ($IisLogPath) {
                 $requests.Add([PSCustomObject]@{
                     Time = $(if ($okTime) { $time } else { $null }); SourceIP = & $get 'c-ip'; Method = & $get 'cs-method'
                     Status = & $get 'sc-status'; UserAgent = & $get 'cs(User-Agent)'; URI = $uri; Extra = $extra
-                    Score = $s.Score; Signs = $s.Signs; Log = $log.FullName; Line = $n
+                    Score = $reqScore; Signs = ($reqSigns -join ','); Log = $log.FullName; Line = $n
                     Id = $(if ($decoded -match $reUrlId) { $Matches[1] } else { '' }); Used = $false
                 })
             }
@@ -2043,14 +2084,14 @@ $attackVersion = 'v20.1'
 $attackNames = @{
     'T1003.001' = 'OS Credential Dumping: LSASS Memory|Credential Access'; 'T1003.002' = 'OS Credential Dumping: Security Account Manager|Credential Access'; 'T1003.003' = 'OS Credential Dumping: NTDS|Credential Access'
     'T1005' = 'Data from Local System|Collection'; 'T1007' = 'System Service Discovery|Discovery'; 'T1012' = 'Query Registry|Discovery'; 'T1016' = 'System Network Configuration Discovery|Discovery'
-    'T1018' = 'Remote System Discovery|Discovery'; 'T1027.010' = 'Obfuscated Files or Information: Command Obfuscation|Stealth'; 'T1033' = 'System Owner/User Discovery|Discovery'
+    'T1018' = 'Remote System Discovery|Discovery'; 'T1027' = 'Obfuscated Files or Information|Stealth'; 'T1027.010' = 'Obfuscated Files or Information: Command Obfuscation|Stealth'; 'T1033' = 'System Owner/User Discovery|Discovery'
     'T1036.005' = 'Masquerading: Match Legitimate Resource Name or Location|Stealth'; 'T1047' = 'Windows Management Instrumentation|Execution'; 'T1049' = 'System Network Connections Discovery|Discovery'
     'T1053.005' = 'Scheduled Task/Job: Scheduled Task|Execution, Persistence, Privilege Escalation'; 'T1057' = 'Process Discovery|Discovery'
     'T1059.001' = 'Command and Scripting Interpreter: PowerShell|Execution'; 'T1059.003' = 'Command and Scripting Interpreter: Windows Command Shell|Execution'
     'T1069.001' = 'Permission Groups Discovery: Local Groups|Discovery'; 'T1069.002' = 'Permission Groups Discovery: Domain Groups|Discovery'; 'T1070.004' = 'Indicator Removal: File Deletion|Stealth'
     'T1074.001' = 'Data Staged: Local Data Staging|Collection'; 'T1082' = 'System Information Discovery|Discovery'; 'T1083' = 'File and Directory Discovery|Discovery'
     'T1087.001' = 'Account Discovery: Local Account|Discovery'; 'T1087.002' = 'Account Discovery: Domain Account|Discovery'; 'T1098.007' = 'Account Manipulation: Additional Local or Domain Groups|Persistence, Privilege Escalation'
-    'T1105' = 'Ingress Tool Transfer|Command and Control'; 'T1106' = 'Native API|Execution'; 'T1112' = 'Modify Registry|Defense Impairment, Persistence'
+    'T1071.001' = 'Application Layer Protocol: Web Protocols|Command and Control'; 'T1105' = 'Ingress Tool Transfer|Command and Control'; 'T1106' = 'Native API|Execution'; 'T1112' = 'Modify Registry|Defense Impairment, Persistence'
     'T1134.001' = 'Access Token Manipulation: Token Impersonation/Theft|Stealth, Privilege Escalation'; 'T1135' = 'Network Share Discovery|Discovery'
     'T1136.001' = 'Create Account: Local Account|Persistence'; 'T1136.002' = 'Create Account: Domain Account|Persistence'; 'T1140' = 'Deobfuscate/Decode Files or Information|Stealth'
     'T1190' = 'Exploit Public-Facing Application|Initial Access'; 'T1197' = 'BITS Jobs|Stealth, Persistence, Execution'; 'T1218.005' = 'System Binary Proxy Execution: Mshta|Stealth'
@@ -2225,6 +2266,8 @@ foreach ($item in $rowItems) {
         $caps = "$($w.Row.Capabilities)" -split ', '
         if ($caps -contains 'COMMAND' -and -not $w.Root) { $id = @{ cmd = 'T1059.003'; powershell = 'T1059.001'; pwsh = 'T1059.001' }["$($w.Row.Details)" -replace '(?i)^Runs (?:[^,]*\\)?(\w+).*$', '$1']; if ($id) { & $add $id 'Confirmed' 'The injected code starts this program; the command itself is not logged' $notLogged } }
         if ($caps -contains 'CODE LOAD') { & $add 'T1620' 'Likely' 'The injected code loads other code in memory' $notLogged }
+        if ($w.Row.Signs -match 'double-enc|overlong-uni') { & $add 'T1027' 'Confirmed' 'The URI used double or overlong encoding to bypass filters' 'Worked' }
+        if ($w.Row.Signs -match 'suspect-ua')              { & $add 'T1071.001' 'Likely' 'The request used a scanner User-Agent associated with automated exploitation' $notLogged }
         if ($caps -contains 'FILE WRITE') { if (@($w.Files | Where-Object { $_ -match $scriptPage }).Count) { & $add 'T1505.003' 'Confirmed' 'The injected code writes a script page' $notLogged } else { & $add 'T1105' 'Likely' 'The injected code writes a file' $notLogged } }
         if ($caps -contains 'FILE READ' -and $w.Row.Payload -notmatch 'GetTempPath') { & $add 'T1005' 'Confirmed' 'The injected code sends back a file of the server' $notLogged; if (@($w.Files | Where-Object { $_ -match '(?i)(web|machine|applicationhost)\.config$' }).Count) { & $add 'T1552.001' 'Likely' 'That file often holds passwords' $notLogged } }
     }
