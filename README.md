@@ -21,6 +21,12 @@ The results go to a new folder on the Desktop. Start with `Summary.txt`, then op
 
 `-Path C:\` checks the computer it runs on. Use an administrator PowerShell for that, or the event logs cannot be read.
 
+## Documentation
+
+- [Summary](docs/SUMMARY.md) - the tool on one page
+- [Usage](docs/USAGE.md) - install, run and read the results, step by step
+- [How it works](docs/EXPLANATION.md) - the code, part by part
+
 ## What you get
 
 ![Part of the timeline of a made-up case, with MITRE techniques and their state](docs/timeline.svg)
