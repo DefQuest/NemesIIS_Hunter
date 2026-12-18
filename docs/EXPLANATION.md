@@ -444,6 +444,9 @@ IP, level and technique with the first and last time, the result, and the proof 
   without a BOM as the system code page, which turns them to junk. So
   `NemesIIS_Hunter.ps1` must stay **UTF-8 with BOM** (first bytes `EF BB BF`). The comment at
   `:140` in older copies says "pure ASCII"; that is out of date.
+- The picture at the top of the README, `docs/banner.svg`, is made from these same rows.
+  After you change the banner, run `powershell -ExecutionPolicy Bypass -File .\tools\New-BannerSvg.ps1`
+  to make it again (it stops with an error unless it finds exactly 6 rows).
 - `.gitattributes` has `*.ps1 -text`, so Git keeps the file byte for byte (line endings too)
   and the SHA-256 stays the same everywhere.
 

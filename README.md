@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/banner.svg" alt="NemesIIS Hunter - CVE-2026-142748 - v4.0" width="720">
+</p>
+
 # NemesIIS Hunter
 
 > **⚠️ Still Under TEST **
