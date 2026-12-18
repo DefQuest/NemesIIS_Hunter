@@ -4,6 +4,8 @@
 # All IP addresses are documentation addresses. Antivirus can still complain about the text.
 $ErrorActionPreference = 'Stop'
 $tool = Join-Path (Split-Path $PSScriptRoot) 'NemesIIS_Hunter.ps1'
+if (-not (Test-Path -LiteralPath $tool)) { $tool = Join-Path $PSScriptRoot 'NemesIIS_Hunter.ps1' }   # run from a copy on the Desktop
+if (-not (Test-Path -LiteralPath $tool)) { throw "NemesIIS_Hunter.ps1 not found next to or above this script. Looked in: $(Split-Path $PSScriptRoot) and $PSScriptRoot" }
 $root = Join-Path ([IO.Path]::GetTempPath()) ('nh_' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 $script:fail = 0
 function Check($Name, $Got, $Want) {
