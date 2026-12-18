@@ -884,6 +884,17 @@ if ($args.Count) {
     }
 }
 
+'Status codes: 200, 500 and 404 are all matched, none dropped'
+$d = New-Case 'status'
+Add-Compiled $d 'default.aspx.a.compiled' (Code 'C') 'aaaa0001' $T0.AddMinutes(1)
+Add-Compiled $d 'default.aspx.b.compiled' (Code 'C') 'bbbb0002' $T0.AddMinutes(2)
+Add-Compiled $d 'default.aspx.c.compiled' (Code 'C') 'cccc0003' $T0.AddMinutes(3)
+[IO.File]::WriteAllLines("$d\l\u_ex.log", [string[]]@($hdr, (LogLine $T0.AddMinutes(1) "/'aaaa0001$tail" 200), (LogLine $T0.AddMinutes(2) "/'bbbb0002$tail" 500), (LogLine $T0.AddMinutes(3) "/'cccc0003$tail" 404)))
+$r = Run $d; $by = @{}; $r.Timeline | ? { $_.Source -eq 'WEB' } | % { $by[(Split-Path $_.CompiledFile -Leaf)] = $_ }
+Check 'status 200, 500, 404 all matched exactly' "$($by['default.aspx.a.compiled'].Match)/$($by['default.aspx.b.compiled'].Match)/$($by['default.aspx.c.compiled'].Match)" 'Exact/Exact/Exact'
+Check 'status 200, 500, 404 all in the timeline as commands' @($r.Timeline | ? { $_.Source -eq 'WEB' -and $_.Action -eq 'COMMAND' }).Count 3
+Check 'statuses kept as written' "$($by['default.aspx.a.compiled'].Status)/$($by['default.aspx.b.compiled'].Status)/$($by['default.aspx.c.compiled'].Status)" '200/500/404'
+
 # Windows can keep a log open for a few seconds after it was read.
 foreach ($try in 1..30) { try { Remove-Item -LiteralPath $root -Recurse -Force; break } catch { if ($try -eq 30) { "Could not delete $root" } else { Start-Sleep 1 } } }
 if ($script:fail) { "`n$($script:fail) FAILED"; exit 1 } else { "`nAll checks passed" }
