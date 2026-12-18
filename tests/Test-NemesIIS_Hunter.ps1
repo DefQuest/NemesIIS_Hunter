@@ -337,7 +337,7 @@ $files = @(Get-ChildItem -LiteralPath "$d\My Case" -Recurse -Force).Count
 $said = Auto "$d\My Case" @(); Check 'no argument: help and a hint, nothing searched or saved' "$($said -match 'HOW IT WORKS') $($said -match 'No argument given') $($said -match 'Looking for') $(@(Get-ChildItem -LiteralPath "$d\My Case" -Recurse -Force).Count - $files)" 'True True False 0'
 foreach ($x in '-Help', '-h', '--help', '/?') { $said = Auto "$d\My Case" @($x); Check "$x" "$($said -match 'HOW IT WORKS') $($said -match 'No argument given|Looking for|\[!\]')" 'True False' }
 $tree = [Management.Automation.Language.Parser]::ParseFile($tool, [ref]$null, [ref]$null); $switches = @($tree.ParamBlock.Parameters | ? { $_.StaticType -eq [switch] } | % { "$($_.Name)" })
-Check 'no code overwrites an on/off option' "$($switches.Count) $(@($tree.FindAll({ $args[0] -is [Management.Automation.Language.AssignmentStatementAst] }, $true) | ? { "$($_.Left)" -in $switches } | % { "line $($_.Extent.StartLineNumber)" }) -join ',')" '8 '
+Check 'no code overwrites an on/off option' "$($switches.Count) $(@($tree.FindAll({ $args[0] -is [Management.Automation.Language.AssignmentStatementAst] }, $true) | ? { "$($_.Left)" -in $switches } | % { "line $($_.Extent.StartLineNumber)" }) -join ',')" '9 '
 $names = @((Get-Command $ps1).Parameters.Keys | ? { $_ -notin [Management.Automation.PSCmdlet]::CommonParameters })
 Check 'every argument is in the help' "$($names.Count -ge 15) $(@($names | ? { $said -notmatch "(?m)^  -$_\b" }) -join ',')" 'True '
 $null = Auto "$d\My Case" @('-OutputDir', "$d\o1\", '-HayabusaPath', 'none'); $s1 = [IO.File]::ReadAllText("$d\o1\Summary.txt")
@@ -775,6 +775,29 @@ Check 'C: 1310 on another page is only a low event' @($h | ? { $_.Finding -eq 'A
 Check 'D: download cradle in event 400 is a host command' @($r.Timeline | ? { $_.Source -eq 'HOST' -and $_.Details -like '*iex(irm*' }).Count 1
 Check 'D: the cradle is T1105, not tied to the attacker' @($r.Timeline | ? { $_.Details -like '*iex(irm*' -and $_.MITRE -match 'T1105 .*\[Not tied to the attacker\]' }).Count 1
 Check 'D: a normal script in event 400 is not a host command' @($r.Timeline | ? { $_.Details -like '*backup.ps1*' }).Count 0
+
+'HTTP.sys error log (HTTPERR): refused requests are listed, never matched'
+$d = New-Case 'httpsys'; $null = Build-Replica $d 0 $true; [void][IO.Directory]::CreateDirectory("$d\h")
+$herrLine = "$($T0.Add([timespan]'14:40:46').ToString('yyyy-MM-dd HH:mm:ss')) 203.0.113.44 49152 10.0.0.5 80 HTTP/1.1 GET /(X(A))/x%E2%80%A8.aspx 400 1 URL -"
+[IO.File]::WriteAllLines("$d\h\httperr1.log", [string[]]@('#Software: Microsoft HTTP API 2.0', '#Fields: date time c-ip c-port s-ip s-port cs-version cs-method cs-uri sc-status s-siteid s-reason s-queuename', $herrLine))
+$r = Run $d @{ HttpErrPath = "$d\h" }
+$hu = @($r.Unmatched_Requests | ? { $_.IisLog -like '*httperr1.log' })
+Check 'HTTPERR: refused request is listed as unmatched' $hu.Count 1
+Check 'HTTPERR: note says it never reached ASP.NET' "$($hu[0].Note)" 'Refused by HTTP.sys, never reached ASP.NET'
+Check 'HTTPERR: never in the timeline' @($r.Timeline | ? { $_.IisLog -like '*httperr1.log' }).Count 0
+Check 'HTTPERR: IIS matching unchanged' @($r.Timeline | ? { $_.Match -eq 'Exact' }).Count 45
+$n = Run $d @{ HttpErrPath = 'none' }
+Check 'HTTPERR: none skips it' @($n.Unmatched_Requests | ? { $_.IisLog -like '*httperr1.log' }).Count 0
+$msg = (& $tool -CompiledPath "$d\c" -IisLogPath "$d\l" -HttpErrPath "$d\h" -NoHttpErr -OutputDir "$d\conflict3" *>&1 | Out-String)
+Check 'HTTPERR: NoHttpErr and path conflict' ($msg -match '-NoHttpErr and -HttpErrPath cannot be used together') True
+# Found by itself: the HTTPERR folder next to the collection's Windows folder
+$base = "$d\box"; $cp = "$base\Windows\Microsoft.NET\ASPNET"; [void][IO.Directory]::CreateDirectory("$base\Windows\System32\LogFiles\HTTPERR")
+Copy-Item -LiteralPath "$d\c" -Destination $cp -Recurse
+Copy-Item -LiteralPath "$d\h\httperr1.log" -Destination "$base\Windows\System32\LogFiles\HTTPERR\httperr1.log"
+& $tool -CompiledPath $cp -IisLogPath "$d\l" -OutputDir "$d\auto" -Quiet *> "$root\console.txt"
+$auto = @(Import-Csv -LiteralPath "$d\auto\Unmatched_Requests.csv" | ? { $_.IisLog -like '*httperr1.log' })
+Check 'HTTPERR: found without a path' $auto.Count 1
+Check 'HTTPERR: summary shows the folder' ([IO.File]::ReadAllText("$d\auto\Summary.txt") -match 'HTTPERR logs +: .*LogFiles\\HTTPERR') True
 
 'Quiet'
 $d = New-Case 'quiet'; $null = Build-Replica $d 0 $true; $q = @{ CompiledPath = "$d\c"; IisLogPath = "$d\l"; EventScan = 'None'; HayabusaPath = 'none'; FileSystemPath = 'none'; OutputDir = "$d\out" }

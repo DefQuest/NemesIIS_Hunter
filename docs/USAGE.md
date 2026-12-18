@@ -70,6 +70,7 @@ the tool looks for these places inside it:
 |---|---|
 | `.compiled` files | `Windows\Microsoft.NET\...\Temporary ASP.NET Files` |
 | IIS logs | `inetpub\logs\LogFiles`, or the folder named in the IIS settings (`applicationHost.config`) |
+| HTTP.sys error log | `Windows\System32\LogFiles\HTTPERR\httperr*.log`. Requests HTTP.sys refused before ASP.NET ran. They are listed as unmatched, never as a page |
 | Event logs | `Windows\System32\winevt\Logs` |
 | `$MFT` and `$J` | Root of the drive and `$Extend` |
 | `Amcache.hve` | `Windows\AppCompat\Programs` |
@@ -108,6 +109,7 @@ Only if something is not found or is somewhere else:
 | `-CompiledPath`, `-IisLogPath`, `-EventLogPath` | Point to that evidence directly |
 | `-HayabusaPath <path>` | Hayabusa program, its folder, or its CSV/JSON results. `none` = skip |
 | `-FileSystemPath <folder>` | Folder with `$MFT` and `$Extend\$J`, or the CSV files MFTECmd made. `none` = skip |
+| `-HttpErrPath <folder>` | The HTTP.sys error logs (refused requests). `none` = skip |
 | `-AmcachePath <path>` | `Amcache.hve`, its folder, or AmcacheParser CSV files. `none` = skip |
 | `-FileTimeOffsetHours <n>`, `-MaxGapSeconds <n>` | Time matching. Rarely needed |
 
@@ -118,6 +120,7 @@ These skip one source for this run only. Do not give a skip switch together with
 | Option | What it does |
 |---|---|
 | `-NoIisLogs` | Do not read the IIS logs. Then there are no IP addresses |
+| `-NoHttpErr` | Do not read the HTTP.sys error logs |
 | `-NoEventLogs` | Do not read the event logs or run Hayabusa. Same as `-EventScan None` |
 | `-NoSysmon` | Read the event logs, but not the Sysmon log |
 | `-NoHayabusa` | Do not run or read Hayabusa |

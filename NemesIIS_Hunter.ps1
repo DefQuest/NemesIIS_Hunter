@@ -106,8 +106,16 @@
 .PARAMETER NoMft
     No file history from $MFT and $J. The same as -FileSystemPath none.
 
+.PARAMETER HttpErrPath
+    The HTTP.sys error logs (HTTPERR): a folder, or one httperr*.log file. If left out,
+    Windows\System32\LogFiles\HTTPERR of the same collection is used. "none" skips it.
+    These are requests HTTP.sys refused before ASP.NET ran. They are never matched to a page.
+
 .PARAMETER NoAmcache
     No SHA1 from Amcache. The same as -AmcachePath none.
+
+.PARAMETER NoHttpErr
+    No HTTP.sys error logs. The same as -HttpErrPath none.
 
 .PARAMETER ToolsPath
     A folder with the tools (MFTECmd.exe, AmcacheParser.exe, Hayabusa), searched with its subfolders. If left
@@ -148,11 +156,12 @@ param(
     [string]$HayabusaPath,
     [string]$FileSystemPath,
     [string]$AmcachePath,
+    [string]$HttpErrPath,
     [string]$ToolsPath,
     [double]$FileTimeOffsetHours,
     [ValidateRange(0, 3600)][int]$MaxGapSeconds = 5,
     [switch]$Quiet,
-    [switch]$NoIisLogs, [switch]$NoEventLogs, [switch]$NoSysmon, [switch]$NoHayabusa, [switch]$NoMft, [switch]$NoAmcache,
+    [switch]$NoIisLogs, [switch]$NoEventLogs, [switch]$NoSysmon, [switch]$NoHayabusa, [switch]$NoMft, [switch]$NoAmcache, [switch]$NoHttpErr,
     [Alias('h')][switch]$Help
 )
 
@@ -365,6 +374,7 @@ ONLY IF SOMETHING IS NOT FOUND, OR IS SOMEWHERE ELSE
   -FileSystemPath <folder>  Folder with $MFT and $Extend\$J, or the CSV files of MFTECmd. none = skip
   -HayabusaPath <path>      Hayabusa program, its folder, or its CSV/JSON results. none = skip
   -AmcachePath <path>       Amcache.hve, its folder, or the CSV files of AmcacheParser. none = skip
+  -HttpErrPath <path>       HTTP.sys error logs (HTTPERR, refused requests). none = skip
   -ToolsPath <folder>       Folder with Hayabusa, MFTECmd.exe and AmcacheParser.exe. If left out: next to
                             this script, on the Desktop, and in PATH
 
@@ -375,6 +385,7 @@ SKIP A SOURCE (for this run only)
   -NoHayabusa               Do not run or read Hayabusa
   -NoMft                    No file history from $MFT and $J
   -NoAmcache                No SHA1 from Amcache
+  -NoHttpErr                No HTTP.sys error logs (refused requests)
 
 HOW MUCH IT READS AND SHOWS
   -EventScan <mode>         Aggressive (default) = all event logs, Lightweight = main ones, None = skip
@@ -414,7 +425,7 @@ foreach ($c in @(
         @('NoIisLogs', $NoIisLogs, 'IisLogPath', $IisLogPath), @('NoEventLogs', $NoEventLogs, 'EventLogPath', $EventLogPath),
         @('NoEventLogs', $NoEventLogs, 'EventScan', $EventScan), @('NoEventLogs', $NoEventLogs, 'HayabusaPath', $HayabusaPath),
         @('NoHayabusa', $NoHayabusa, 'HayabusaPath', $HayabusaPath), @('NoMft', $NoMft, 'FileSystemPath', $FileSystemPath),
-        @('NoAmcache', $NoAmcache, 'AmcachePath', $AmcachePath))) {
+        @('NoAmcache', $NoAmcache, 'AmcachePath', $AmcachePath), @('NoHttpErr', $NoHttpErr, 'HttpErrPath', $HttpErrPath))) {
     $value = "$($c[3])".Trim()
     if ([bool]$c[1] -and $value -and $value -ine 'none') { Write-Host "[!] -$($c[0]) and -$($c[2]) cannot be used together. Leave one out." -ForegroundColor Red; return }
 }
@@ -425,6 +436,7 @@ if ($NoSysmon)    { $skipped += 'Sysmon (-NoSysmon)' }
 if ($NoHayabusa)  { $HayabusaPath = 'none';   $skipped += 'Hayabusa (-NoHayabusa)' }
 if ($NoMft)       { $FileSystemPath = 'none'; $skipped += '$MFT and $J (-NoMft)' }
 if ($NoAmcache)   { $AmcachePath = 'none';    $skipped += 'Amcache (-NoAmcache)' }
+if ($NoHttpErr)  { $HttpErrPath = 'none';   $skipped += 'HTTP.sys error logs (-NoHttpErr)' }
 if (-not $Mode) { $Mode = 'Full' }
 if (-not $Format) { $Format = 'CSV' }
 if (-not $EventScan) { $EventScan = 'Aggressive' }
@@ -437,6 +449,7 @@ $HayabusaPath = ConvertTo-CleanPath $HayabusaPath
 $OutputDir    = ConvertTo-CleanPath $OutputDir
 $FileSystemPath = ConvertTo-CleanPath $FileSystemPath
 $AmcachePath  = ConvertTo-CleanPath $AmcachePath
+$HttpErrPath = ConvertTo-CleanPath $HttpErrPath
 $ToolsPath    = ConvertTo-CleanPath $ToolsPath
 if ($ToolsPath -and -not (Test-Path -LiteralPath $ToolsPath -PathType Container)) { Write-Host "[!] Folder not found: $ToolsPath" -ForegroundColor Red; return }
 
@@ -562,12 +575,15 @@ if ($AmcachePath) {
     }
 }
 if ($IisLogPath -eq 'none') { $IisLogPath = '' }
-foreach ($p in @($CompiledPath, $IisLogPath, $EventLogPath, $HayabusaPath)) {
+if ($HttpErrPath -eq 'none') { $HttpErrPath = '' }
+elseif (-not $HttpErrPath -and $area) { $HttpErrPath = "$(Join-Path $area 'Windows\System32\LogFiles\HTTPERR' | Where-Object { Test-Path -LiteralPath $_ -PathType Container })" }
+foreach ($p in @($CompiledPath, $IisLogPath, $EventLogPath, $HayabusaPath, $HttpErrPath)) {
     if ($p -and -not (Test-Path -LiteralPath $p)) { Write-Host "[!] Path not found: $p" -ForegroundColor Red; return }
 }
 $CompiledPath = (Resolve-Path -LiteralPath $CompiledPath).ProviderPath
 if ($EventLogPath) { $EventLogPath = (Resolve-Path -LiteralPath $EventLogPath).ProviderPath }
 if ($IisLogPath) { $IisLogPath = (Resolve-Path -LiteralPath $IisLogPath).ProviderPath }
+if ($HttpErrPath) { $HttpErrPath = (Resolve-Path -LiteralPath $HttpErrPath).ProviderPath }
 
 if ($HayabusaPath) {
     $HayabusaPath = (Resolve-Path -LiteralPath $HayabusaPath).ProviderPath
@@ -584,7 +600,7 @@ if (-not $OutputDir) {
     $OutputDir = Join-Path $desktop ('NemesIIS_Hunter_' + (Get-Date).ToString('yyyyMMdd_HHmmss', $inv))
 }
 $OutputDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDir)
-foreach ($p in @($CompiledPath, $IisLogPath, $EventLogPath, $AmcachePath) + @(if ($mftFile -and $FileSystemPath.Length -gt 3) { $FileSystemPath })) {
+foreach ($p in @($CompiledPath, $IisLogPath, $EventLogPath, $AmcachePath, $HttpErrPath) + @(if ($mftFile -and $FileSystemPath.Length -gt 3) { $FileSystemPath })) {
     if ($p -and ($OutputDir.TrimEnd('\') + '\').StartsWith($p.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) {
         Write-Host '[!] The output folder is inside the evidence folder. Choose another one with -OutputDir.' -ForegroundColor Red
         return
@@ -593,6 +609,7 @@ foreach ($p in @($CompiledPath, $IisLogPath, $EventLogPath, $AmcachePath) + @(if
 
 Show-Step "    Compiled files : $CompiledPath"
 Show-Step "    IIS logs       : $(if ($IisLogPath) { $IisLogPath } else { '(none)' })"
+Show-Step "    HTTPERR logs   : $(if ($HttpErrPath) { $HttpErrPath } else { '(none)' })"
 Show-Step "    Event logs     : $(if ($EventLogPath) { "$EventLogPath ($EventScan)" } else { '(none)' })"
 Show-Step "    Hayabusa       : $(if ($HayabusaPath) { $HayabusaPath } else { '(none)' })"
 Show-Step "    File system    : $(if ($FileSystemPath) { "$FileSystemPath$(if ($fsTool) { " (with $fsTool)" })" } else { '(none)' })"
@@ -634,12 +651,13 @@ $requests  = New-Object 'Collections.Generic.List[object]'
 $lineTotal = 0
 $standard  = 'date time s-sitename s-computername s-ip cs-method cs-uri-stem cs-uri-query cs-uri s-port cs-username c-ip c-port cs-version cs(User-Agent) cs(Cookie) cs(Referer) cs-host sc-status sc-substatus sc-win32-status sc-bytes cs-bytes time-taken s-siteid s-reason s-queuename' -split ' '
 $logs = @()
-if ($IisLogPath) {
+if ($IisLogPath -or $HttpErrPath) {
     Show-Step '[*] Reading IIS logs...' -ForegroundColor Cyan
     $listErrors = @()
-    $logs = @(Get-ChildItem -LiteralPath $IisLogPath -Recurse -Force -File -ErrorAction SilentlyContinue -ErrorVariable +listErrors | Where-Object { $_.Extension -eq '.log' } | Sort-Object FullName)
+    $logs = @(if ($IisLogPath) { Get-ChildItem -LiteralPath $IisLogPath -Recurse -Force -File -ErrorAction SilentlyContinue -ErrorVariable +listErrors | Where-Object { $_.Extension -eq '.log' } | Sort-Object FullName })
+    if ($HttpErrPath) { $logs += @(Get-ChildItem -LiteralPath $HttpErrPath -Recurse -Force -File -ErrorAction SilentlyContinue -ErrorVariable +listErrors | Where-Object { $_.Name -like 'httperr*.log' } | Sort-Object FullName) }
     if ($listErrors.Count) { Add-Warning "$($listErrors.Count) item(s) under the IIS log folder could not be listed." }
-    if (-not $logs.Count) { Add-Warning 'No .log files found in the IIS log path.' }
+    if (-not $logs.Count) { Add-Warning 'No .log files found in the IIS or HTTPERR log path.' }
     foreach ($log in $logs) {
         $reader = $null
         try {
@@ -693,7 +711,7 @@ if ($IisLogPath) {
                     Time = $(if ($okTime) { $time } else { $null }); SourceIP = & $get 'c-ip'; Method = & $get 'cs-method'
                     Status = & $get 'sc-status'; UserAgent = & $get 'cs(User-Agent)'; URI = $uri; Extra = $extra
                     Score = $reqScore; Signs = ($reqSigns -join ','); Log = $log.FullName; Line = $n
-                    Id = $(if ($decoded -match $reUrlId) { $Matches[1] } else { '' }); Used = $false
+                    Id = $(if ($decoded -match $reUrlId) { $Matches[1] } else { '' }); Used = $false; Refused = ($log.Name -like 'httperr*')
                 })
             }
             if ($noHeader) { Add-Warning "$($log.Name): $noHeader line(s) without a #Fields header were not checked." }
@@ -708,7 +726,7 @@ if ($IisLogPath) {
 # ---------- 3a. Exact match on the request ID ----------
 $byId = @{}
 foreach ($r in $requests) {
-    if (-not $r.Id) { continue }
+    if (-not $r.Id -or $r.Refused) { continue }
     if (-not $byId.ContainsKey($r.Id)) { $byId[$r.Id] = New-Object 'Collections.Generic.List[object]' }
     $byId[$r.Id].Add($r)
 }
@@ -746,7 +764,7 @@ $early = if ($rounded) { 2 } else { 1 }
 $pairs = @(foreach ($f in $injected) {
     if ($f.Match -eq 'Exact') { continue }
     foreach ($r in $requests) {
-        if ($r.Used -or $null -eq $r.Time -or ($r.Id -and $f.HasId)) { continue }   # two different IDs can never match
+        if ($r.Used -or $r.Refused -or $null -eq $r.Time -or ($r.Id -and $f.HasId)) { continue }   # two different IDs can never match
         $gap = ($r.Time - $f.Time).TotalSeconds - $offset
         if ($gap -ge -$early -and $gap -le $MaxGapSeconds) { [PSCustomObject]@{ File = $f; Request = $r; Gap = [Math]::Abs($gap) } }
     }
@@ -770,7 +788,7 @@ foreach ($p in @($pairs | Sort-Object Gap, { $_.File.Time }, { $_.Request.Line }
 # A compiled page runs again each time the same request is sent, also by another IP.
 $pageOf = @{}
 foreach ($f in $injected) { if ($f.Match -eq 'Exact' -and $f.Request.Id) { $pageOf[$f.Request.Id] = $f } }
-$repeats = @($requests | Where-Object { -not $_.Used -and $_.Id -and $_.Time -and $_.Status -match '^[25]' -and $pageOf.ContainsKey($_.Id) } | ForEach-Object {
+$repeats = @($requests | Where-Object { -not $_.Used -and -not $_.Refused -and $_.Id -and $_.Time -and $_.Status -match '^[25]' -and $pageOf.ContainsKey($_.Id) } | ForEach-Object {
     $f = $pageOf[$_.Id]; [PSCustomObject]@{ Path = $f.Path; Time = $f.Time; Payload = $f.Payload; Match = 'Repeat'; Request = $_ }
 })
 $timeline = @(@($injected) + $repeats | ForEach-Object {
@@ -792,7 +810,7 @@ foreach ($r in $requests) { if ($r.Used -and $r.Id) { $matchedIds[$r.Id] = $true
 $unmatched = @($requests | Where-Object { -not $_.Used } | Sort-Object Time, Log, Line | ForEach-Object {
     [PSCustomObject][ordered]@{
         TimeUtc = Format-Utc $_.Time; Level = $(if ($_.Score -ge 5) { 'Attack' } else { 'Suspicious' })
-        Note = $(if ($_.Id -and $matchedIds.ContainsKey($_.Id)) { 'Repeat of a matched request' } else { 'No .compiled file found' })
+        Note = $(if ($_.Refused) { 'Refused by HTTP.sys, never reached ASP.NET' } elseif ($_.Id -and $matchedIds.ContainsKey($_.Id)) { 'Repeat of a matched request' } else { 'No .compiled file found' })
         SourceIP = $_.SourceIP; Status = $_.Status; Method = $_.Method; RequestId = $_.Id; Signs = $_.Signs
         URI = ConvertTo-SafeText $_.URI; UserAgent = ConvertTo-SafeText $_.UserAgent; ExtraLogFields = ConvertTo-SafeText $_.Extra
         IisLog = $_.Log; IisLine = $_.Line
@@ -2570,6 +2588,7 @@ $summary = @(
     "Compiled folder     : $CompiledPath"
     "Skipped by choice   : $(if ($skipped.Count) { ($skipped -join ', ') + '. Nothing found in a skipped source proves nothing.' } else { '-' })"
     "IIS logs            : $(if ($IisLogPath) { $IisLogPath } else { '(skipped)' })"
+    "HTTPERR logs        : $(if ($HttpErrPath) { $HttpErrPath } else { '(skipped)' })"
     "Files               : $($files.Count) read, $($injected.Count) with injected content"
     "Matches             : $($byMatch -join ', ')"
     "Unmatched requests  : $($unmatched.Count)"

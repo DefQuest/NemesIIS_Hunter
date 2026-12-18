@@ -69,6 +69,7 @@ The tool says how it knows something, so you can check it.
 |---|---|---|
 | `.compiled` files | Yes | `Windows\Microsoft.NET\...\Temporary ASP.NET Files` |
 | IIS logs | For IP addresses | `inetpub\logs\LogFiles`, or the folder named in the IIS settings |
+| HTTP.sys error log (HTTPERR) | Requests refused before ASP.NET ran: more IPs, never a page | `Windows\System32\LogFiles\HTTPERR` |
 | Event logs | For what ran on the server. Best with Sysmon | `Windows\System32\winevt\Logs` |
 | `$MFT` and `$J` | Optional | Root of the drive and `$Extend` |
 | `Amcache.hve` | Optional | `Windows\AppCompat\Programs` |
@@ -91,7 +92,7 @@ Put them next to the script or on the Desktop, or give their folder with `-Tools
 | `-OutputDir <folder>` | Where to save the results |
 | `-EventScan Lightweight` | Reads only the main event logs, which is faster |
 | `-Format JSON` | JSON instead of CSV |
-| `-NoIisLogs`, `-NoEventLogs`, `-NoSysmon`, `-NoHayabusa`, `-NoMft`, `-NoAmcache` | Skip one source for this run. See the usage guide |
+| `-NoIisLogs`, `-NoEventLogs`, `-NoSysmon`, `-NoHayabusa`, `-NoMft`, `-NoAmcache`, `-NoHttpErr` | Skip one source for this run. See the usage guide |
 
 `.\NemesIIS_Hunter.ps1 -Help` lists all of them, and `Get-Help .\NemesIIS_Hunter.ps1 -Full` explains every column.
 
