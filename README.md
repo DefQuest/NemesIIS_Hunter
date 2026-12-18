@@ -91,6 +91,7 @@ Put them next to the script or on the Desktop, or give their folder with `-Tools
 | `-OutputDir <folder>` | Where to save the results |
 | `-EventScan Lightweight` | Reads only the main event logs, which is faster |
 | `-Format JSON` | JSON instead of CSV |
+| `-NoIisLogs`, `-NoEventLogs`, `-NoSysmon`, `-NoHayabusa`, `-NoMft`, `-NoAmcache` | Skip one source for this run. See the usage guide |
 
 `.\NemesIIS_Hunter.ps1 -Help` lists all of them, and `Get-Help .\NemesIIS_Hunter.ps1 -Full` explains every column.
 

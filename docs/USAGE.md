@@ -111,6 +111,23 @@ Only if something is not found or is somewhere else:
 | `-AmcachePath <path>` | `Amcache.hve`, its folder, or AmcacheParser CSV files. `none` = skip |
 | `-FileTimeOffsetHours <n>`, `-MaxGapSeconds <n>` | Time matching. Rarely needed |
 
+### Skip a source
+
+These skip one source for this run only. Do not give a skip switch together with a path or setting for the same source: the tool stops and says so. `none` in a path option also skips.
+
+| Option | What it does |
+|---|---|
+| `-NoIisLogs` | Do not read the IIS logs. Then there are no IP addresses |
+| `-NoEventLogs` | Do not read the event logs or run Hayabusa. Same as `-EventScan None` |
+| `-NoSysmon` | Read the event logs, but not the Sysmon log |
+| `-NoHayabusa` | Do not run or read Hayabusa |
+| `-NoMft` | No file history from `$MFT` and `$J` |
+| `-NoAmcache` | No SHA1 hashes from Amcache |
+
+`Summary.txt` lists what was skipped under "Skipped by choice". Nothing found in a skipped source proves anything either way.
+
+Example: `.\NemesIIS_Hunter.ps1 -Path "D:\case\Artifacts" -NoMft -NoAmcache`
+
 Example with everything:
 
 ```powershell
@@ -160,6 +177,10 @@ The tool flags requests and events that **look** like the attack. These can be h
 | `Tried only` attackers with 4xx/5xx answers | A scan that failed. The score still counts it | The `Status` column. 404 and 403 mean it did not work |
 | `Probable` / `Ambiguous` matches | No request ID, so a request was chosen by time. Busy servers have many requests in the same seconds | Compare times. The tool warns when file times are rounded to 2 seconds |
 | `Time window only` event or `Not tied to the attacker` technique | The event happened during an attack window but nothing links it to the attacker. Normal admin work in that window shows up | Look at the user, process and parent |
+| `DOWNLOAD AND RUN` on a PowerShell line: `iex (irm ...)`, `Invoke-Expression (Invoke-WebRequest ...)` (T1105, `Confirmed`) | Some install and admin scripts do this on purpose | Look at the URL and who ran the command. `Confirmed` means the command line shows the download and run, not that it did harm |
+| `POWERSHELL DOWNLOAD CRADLE` from Windows PowerShell event 400 (`HostApplication`) | The same download-and-run typed in a PowerShell window. Installers and admins do this too | Check the URL and the user. Its link to an attacker IP is only by time window unless the event names the IP |
+| `Defender detected SuspVbBreakOut` (Defender 1116/1117, T1190) | Defender reports this VBScript pattern, which exploit code also uses. A file with that pattern can be harmless | Check the file name and path in the event |
+| `ASP.NET ERROR ON ATTACK PAGE` (Application 1309/1310, T1190, `Likely`) | A page with a compile error in the ASP.NET system folders. A broken page can cause this too | Compare the time with the attacker's requests |
 | `Hayabusa hint` | Only the tag of a Sigma rule says it. A tag describes the rule, not this case | Read the alert, ignore the tag if it does not fit |
 | `Windows name outside Windows folders` (T1036.005, `Likely`) | A file named like `windowsupdate*.exe` outside the usual folders. Third-party software can do this | Check the path and the signature |
 | Files or events from `.NET`, ASP.NET, PowerShell | Normal activity (compilers `csc.exe`, `vbc.exe`, DISM, PowerShell caches). The tool knows many of these and leaves them out, but an unusual server setup can still show some | Check parent process and command line |
@@ -173,6 +194,7 @@ The tool flags requests and events that **look** like the attack. These can be h
 | `Found more than one collection` | Choose one with `-Path` or `-CompiledPath` |
 | `No IIS logs were found` / `Several IIS log folders` | Give `-IisLogPath`. Without IIS logs there are no IP addresses |
 | `No Sysmon log found` | Fewer file and network events. Not an error |
+| `-NoX and -Y cannot be used together. Leave one out.` | A skip switch was given with a path or setting for the same source. Remove one of them |
 | `MFTECmd.exe was not found` | No file history. Put it next to the script or use `-ToolsPath`. Ask first before installing tools |
 | `Amcache.hve was in use when it was copied` | Its log files are missing, so the newest entries may be missing |
 | `Event logs skipped: no attack time was found` | No attack request was found, so there was no time to search around |

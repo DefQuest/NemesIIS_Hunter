@@ -91,6 +91,24 @@
     Amcache.hve, its folder, or a folder with the CSV files AmcacheParser made from it. It gives the SHA1 of
     programs when Sysmon did not log it.
 
+.PARAMETER NoIisLogs
+    Do not read the IIS logs. Then there are no IP addresses. The same as -IisLogPath none.
+
+.PARAMETER NoEventLogs
+    Do not read the event logs, so Hayabusa does not run either. The same as -EventScan None.
+
+.PARAMETER NoSysmon
+    Read the event logs, but not the Sysmon log. Hayabusa alerts on Sysmon events are left out too.
+
+.PARAMETER NoHayabusa
+    Do not run or read Hayabusa. The same as -HayabusaPath none.
+
+.PARAMETER NoMft
+    No file history from $MFT and $J. The same as -FileSystemPath none.
+
+.PARAMETER NoAmcache
+    No SHA1 from Amcache. The same as -AmcachePath none.
+
 .PARAMETER ToolsPath
     A folder with the tools (MFTECmd.exe, AmcacheParser.exe, Hayabusa), searched with its subfolders. If left
     out, they are looked for next to the script, on the Desktop and in PATH: the two .exe files up to 3 folders
@@ -134,6 +152,7 @@ param(
     [double]$FileTimeOffsetHours,
     [ValidateRange(0, 3600)][int]$MaxGapSeconds = 5,
     [switch]$Quiet,
+    [switch]$NoIisLogs, [switch]$NoEventLogs, [switch]$NoSysmon, [switch]$NoHayabusa, [switch]$NoMft, [switch]$NoAmcache,
     [Alias('h')][switch]$Help
 )
 
@@ -341,13 +360,21 @@ START WITH
 
 ONLY IF SOMETHING IS NOT FOUND, OR IS SOMEWHERE ELSE
   -CompiledPath <folder>    'Temporary ASP.NET Files' folder
-  -IisLogPath <path>        IIS logs
+  -IisLogPath <path>        IIS logs. none = skip
   -EventLogPath <folder>    Windows event logs (.evtx)
   -FileSystemPath <folder>  Folder with $MFT and $Extend\$J, or the CSV files of MFTECmd. none = skip
   -HayabusaPath <path>      Hayabusa program, its folder, or its CSV/JSON results. none = skip
   -AmcachePath <path>       Amcache.hve, its folder, or the CSV files of AmcacheParser. none = skip
   -ToolsPath <folder>       Folder with Hayabusa, MFTECmd.exe and AmcacheParser.exe. If left out: next to
                             this script, on the Desktop, and in PATH
+
+SKIP A SOURCE (for this run only)
+  -NoIisLogs                Do not read the IIS logs (then there are no IP addresses)
+  -NoEventLogs              Do not read event logs or run Hayabusa (same as -EventScan None)
+  -NoSysmon                 Read the event logs, but not the Sysmon log
+  -NoHayabusa               Do not run or read Hayabusa
+  -NoMft                    No file history from $MFT and $J
+  -NoAmcache                No SHA1 from Amcache
 
 HOW MUCH IT READS AND SHOWS
   -EventScan <mode>         Aggressive (default) = all event logs, Lightweight = main ones, None = skip
@@ -382,6 +409,22 @@ if (-not $Quiet) { Show-NemesIISBanner } else { Show-Step "`n  NemesIIS Hunter v
 foreach ($c in @(@('Mode', $Mode, 'Brief', 'Full'), @('Format', $Format, 'CSV', 'JSON'), @('EventScan', $EventScan, 'Lightweight', 'Aggressive'))) {
     if ($c[1] -and $c[1] -ne $(if ($c[0] -eq 'EventScan') { 'None' }) -and $c[1] -notin $c[2], $c[3]) { Write-Host "[!] -$($c[0]) must be $($c[2]) or $($c[3])." -ForegroundColor Red; return }
 }
+# A skip switch with a real path or setting for the same source is a conflict. "none" is allowed.
+foreach ($c in @(
+        @('NoIisLogs', $NoIisLogs, 'IisLogPath', $IisLogPath), @('NoEventLogs', $NoEventLogs, 'EventLogPath', $EventLogPath),
+        @('NoEventLogs', $NoEventLogs, 'EventScan', $EventScan), @('NoEventLogs', $NoEventLogs, 'HayabusaPath', $HayabusaPath),
+        @('NoHayabusa', $NoHayabusa, 'HayabusaPath', $HayabusaPath), @('NoMft', $NoMft, 'FileSystemPath', $FileSystemPath),
+        @('NoAmcache', $NoAmcache, 'AmcachePath', $AmcachePath))) {
+    $value = "$($c[3])".Trim()
+    if ([bool]$c[1] -and $value -and $value -ine 'none') { Write-Host "[!] -$($c[0]) and -$($c[2]) cannot be used together. Leave one out." -ForegroundColor Red; return }
+}
+$skipped = @()
+if ($NoIisLogs)   { $IisLogPath = 'none';     $skipped += 'IIS logs (-NoIisLogs)' }
+if ($NoEventLogs) { $EventScan = 'None';      $skipped += 'event logs and Hayabusa (-NoEventLogs)' }
+if ($NoSysmon)    { $skipped += 'Sysmon (-NoSysmon)' }
+if ($NoHayabusa)  { $HayabusaPath = 'none';   $skipped += 'Hayabusa (-NoHayabusa)' }
+if ($NoMft)       { $FileSystemPath = 'none'; $skipped += '$MFT and $J (-NoMft)' }
+if ($NoAmcache)   { $AmcachePath = 'none';    $skipped += 'Amcache (-NoAmcache)' }
 if (-not $Mode) { $Mode = 'Full' }
 if (-not $Format) { $Format = 'CSV' }
 if (-not $EventScan) { $EventScan = 'Aggressive' }
@@ -518,6 +561,7 @@ if ($AmcachePath) {
         if (-not $amcacheTool) { $notes.Add('AmcacheParser.exe was not found, so FileSHA1 comes from Sysmon only. Put it next to this script or on the Desktop, or give its folder with -ToolsPath.'); $AmcachePath = '' }
     }
 }
+if ($IisLogPath -eq 'none') { $IisLogPath = '' }
 foreach ($p in @($CompiledPath, $IisLogPath, $EventLogPath, $HayabusaPath)) {
     if ($p -and -not (Test-Path -LiteralPath $p)) { Write-Host "[!] Path not found: $p" -ForegroundColor Red; return }
 }
@@ -553,6 +597,7 @@ Show-Step "    Event logs     : $(if ($EventLogPath) { "$EventLogPath ($EventSca
 Show-Step "    Hayabusa       : $(if ($HayabusaPath) { $HayabusaPath } else { '(none)' })"
 Show-Step "    File system    : $(if ($FileSystemPath) { "$FileSystemPath$(if ($fsTool) { " (with $fsTool)" })" } else { '(none)' })"
 Show-Step "    Amcache        : $(if ($amcacheFile) { "$amcacheFile (with $amcacheTool)" } elseif ($AmcachePath) { $AmcachePath } else { '(none)' })"
+if ($skipped.Count) { Show-Step "    Skipped        : $($skipped -join ', ')" }
 Show-Step "    Results        : $OutputDir`n"
 
 # ---------- 1. .compiled files ----------
@@ -1051,11 +1096,11 @@ elseif ($EventLogPath) {
     $reNames = if ($names.Count) { '(?i)(?<!\w)(' + (($names | ForEach-Object { [regex]::Escape($_) }) -join '|') + ')(?!\w)' } else { $null }
     $reIps   = if ($badIps.Count) { '(?i)(?<![\w.:])(::ffff:)?(' + (($badIps | ForEach-Object { [regex]::Escape($_) }) -join '|') + ')(?![\w.:]*\w)' } else { $null }
 
-    $logFiles = @(Get-ChildItem -LiteralPath $EventLogPath -Recurse -Force -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in '.evtx', '.xml' } | Sort-Object FullName)
+    $logFiles = @(Get-ChildItem -LiteralPath $EventLogPath -Recurse -Force -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in '.evtx', '.xml' } | Where-Object { -not ($NoSysmon -and $_.BaseName -match 'Sysmon') } | Sort-Object FullName)
     $security = @($logFiles | Where-Object { $_.BaseName -eq 'Security' })
     $sysmon   = @($logFiles | Where-Object { $_.BaseName -match 'Sysmon' })
     if (-not $security.Count) { Add-Warning 'No Security event log found.' }
-    if (-not $sysmon.Count)   { Add-Warning 'No Sysmon log found, so file and network events will be limited.' }
+    if (-not $sysmon.Count -and -not $NoSysmon) { Add-Warning 'No Sysmon log found, so file and network events will be limited.' }
 
     $emptyLogs = @(); $readFrom = @{}; $repaired = @(); $onlyChannel = @{}
     $canRepair = $true
@@ -1255,6 +1300,8 @@ elseif ($EventLogPath) {
         }
 
         $text = @($f.Keys | ForEach-Object { "$_=$($f[$_])" }) -join '; '
+        $ha = ''      # the command of a PowerShell 400 start: may be the only trace of a download cradle
+        if ($e.Channel -eq 'Windows PowerShell' -and $e.Id -eq 400) { foreach ($v in $f.Values) { if ("$v" -match '(?m)^\s*HostApplication=(.+?)\s*$') { $ha = $Matches[1]; break } } }
         $hits = @()      # strongest first
         $file = if ($reNames -and $text -match $reNames) { $Matches[1] } else { '' }
         if (& $cleared $e) { $hits += , @('High', 'LOG CLEARED') }
@@ -1262,12 +1309,14 @@ elseif ($EventLogPath) {
         elseif ($isWeb -and $isStart) { $hits += , @('High', 'WEB COMMAND') }
         elseif ($isWeb) { $hits += , @('High', 'WEB COMMAND ACTIVITY') }
         if ($file) { $hits += , @('High', 'KNOWN OUTPUT FILE') }
+        if ($e.Channel -eq 'Application' -and $e.Id -in 1309, 1310 -and $e.Xml -match '(?i)WinSxS|aspnet_webadmin|Shared[\s+]+Sub') { $hits += , @('Medium', 'ASP.NET ERROR ON ATTACK PAGE') }
         if ($reIps -and $text -match $reIps) { $hits += , @('Medium', 'ATTACKER IP') }
         if ($aggressive) {
             if ($e.Channel -eq 'Security' -and $accountIds.ContainsKey($e.Id)) { $hits += , @('Medium', $accountIds[$e.Id].ToUpper()) }
             if ($e.Channel -eq 'System' -and $e.Id -eq 7045) { $hits += , @('Medium', 'SERVICE INSTALLED') }
             if ($e.Channel -like '*Windows Defender*' -and ($e.Id -in 1116, 1117, 5001 -or ($e.Id -eq 5007 -and $text -match '(?i)\\Exclusions\\|\\Real-Time Protection\\|Disable'))) { $hits += , @('Medium', 'DEFENDER') }
             if ($e.Channel -in 'Application', 'System' -and $e.Xml -match '(?i)w3wp|ASP\.NET|Provider Name=[''"](Microsoft-Windows-)?(WAS|W3SVC|IIS)') { $hits += , @('Low', 'WEB SERVER EVENT') }
+            if ($ha -and $ha -match '(?i)(?<![\w-])(iex|Invoke-Expression)(?![\w-])' -and $ha -match '(?i)(?<![\w-])(irm|iwr|Invoke-RestMethod|Invoke-WebRequest)(?![\w-])|DownloadString|Net\.WebClient' -and $ha -match '(?i)https?://') { $hits += , @('Medium', 'POWERSHELL DOWNLOAD CRADLE') }
             if ($e.Channel -like '*PowerShell*' -and $e.Id -in 400, 800, 4103, 4104) { $hits += , @('Low', 'POWERSHELL') }
         }
         if ($isStart -and -not $isWeb -and $process -match '\\(cmd|powershell|pwsh)\.exe$') { $hits += , @('Low', 'SHELL, NOT FROM WEB SERVER') }
@@ -1299,6 +1348,13 @@ elseif ($EventLogPath) {
             if ($e.Id -eq 4100) {
                 $problem = Get-OneLine (("$($f['Payload'])" -replace '(?s)^.*?Error Message = ', '') -replace '(?s)Fully Qualified Error ID.*$', '')
                 if ($problem -and -not @($recent | Where-Object { $_[1] -eq $problem }).Count) { $action = 'POWERSHELL ERROR'; $details = Get-Short $problem 500; $shown.Add(@($e.Time, $problem)) }
+            }
+            elseif ($e.Id -eq 400 -and $best[1] -eq 'POWERSHELL DOWNLOAD CRADLE') {
+                $line = Get-OneLine $ha
+                if (-not @($recent | Where-Object { Test-Within $line $_[1] }).Count) {
+                    $action = 'HOST COMMAND'; $process = ($line -split '\s+')[0]; $command = $ha; $details = Get-Short $line 2000
+                    $shown.Add(@($e.Time, $line))
+                }
             }
             elseif ($e.Id -eq 4104 -and "$($f['MessageNumber'])" -in '', '1') {
                 $isBuiltIn = Test-BuiltInScript $command "$($f['Path'])"
@@ -1555,6 +1611,7 @@ if ($HayabusaPath -and $windows.Count) {
     $alerts = @(foreach ($a in $rows) {
         $level = $levels[$a.Level]
         if (-not $level) { continue }
+        if ($NoSysmon -and "$($a.Channel)" -like '*Sysmon*') { continue }
         $at = [DateTimeOffset]::MinValue; $stamp = $a.Timestamp
         if ($stamp -match $short) {
             if ($null -eq $dayFirst -and $Matches[1] -ne $Matches[2]) { $badTime++; continue }
@@ -2162,7 +2219,7 @@ function Get-PartTechniques($Part) {
     $get = $null
     if ($p -eq 'certutil' -and $a -match '(?i)[-/](urlcache|verifyctl|url)\b' -and $a -match '(?i)(https?|ftp)://') { $get = @('Confirmed', 'certutil downloads a file', $(if ($a -match '("[^"]+"|\S+)\s*$' -and $Matches[1] -notmatch '://') { $Matches[1] })) }
     elseif ((& $has 'Invoke-WebRequest|iwr|Invoke-RestMethod|irm') -or ($p -in 'curl', 'wget' -and $a -match '://')) {
-        $out = & $argument 'OutFile|o|output'; $get = if ($out) { @('Confirmed', 'Downloads a file', $out) } else { @('Likely', 'Gets something from the web; not shown what it does with it', '') }
+        $out = & $argument 'OutFile|o|output'; $get = if ($out) { @('Confirmed', 'Downloads a file', $out) } elseif (& $has 'IEX|Invoke-Expression') { @('Confirmed', 'Downloads code and runs it in memory', '') } else { @('Likely', 'Gets something from the web; not shown what it does with it', '') }
     }
     elseif ($b -match '(?i)\.DownloadFile\s*\(') { $get = @('Confirmed', 'Downloads a file', $(if ($s -match '(?i)DownloadFile\s*\([^,]+,\s*("[^"]+"|''[^'']+'')') { $Matches[1] })) }
     elseif ($b -match '(?i)\.Download(String|Data)\s*\(') { $get = if (& $has 'IEX|Invoke-Expression') { @('Confirmed', 'Downloads code and runs it in memory', '') } else { @('Likely', 'Downloads text into memory; not shown what it does with it', '') } }
@@ -2319,10 +2376,11 @@ foreach ($item in $rowItems) {
             '^ADDED TO A GROUP' { 'T1098.007|Confirmed|An account was added to a group' }
             '^SCHEDULED TASK' { 'T1053.005|Confirmed|A scheduled task was created or changed' }
             '^SERVICE INSTALLED' { 'T1543.003|Confirmed|A service was installed' }
-            '^DEFENDER' { if ("$($h.Event.Id)" -eq '5001') { 'T1685|Confirmed|Defender protection was turned off' } elseif ("$($h.Event.Id)" -eq '5007') { 'T1685|Likely|Defender settings were changed' } }
+            '^ASP\.NET ERROR ON ATTACK PAGE' { if ("$($h.Event.Id)" -eq '1310') { 'T1190|Likely|ASP.NET could not compile the attack page, so this injected code did not run|Failed' } else { 'T1190|Likely|ASP.NET reported an error for the attack page; the code ran before this error|Ran, result not logged' } }
+            '^DEFENDER' { if ("$($h.Event.Id)" -in '1116', '1117' -and "$($h.Details)$($h.Event.Xml)" -match '(?i)SuspVbBreakOut') { "T1190|Confirmed|Defender detected the VB break-out of this attack|$(if ("$($h.Event.Id)" -eq '1117') { 'Stopped by Defender' } else { 'Detected by Defender' })" } elseif ("$($h.Event.Id)" -eq '5001') { 'T1685|Confirmed|Defender protection was turned off' } elseif ("$($h.Event.Id)" -eq '5007') { 'T1685|Likely|Defender settings were changed' } }
             '^HOST EVENT \(Sysmon 13\)' { if ($h.Details -match '(?i)\\CurrentVersion\\Run(Once)?\\') { 'T1547.001|Confirmed|A program was added that starts at every sign-in' } }
         }
-        foreach ($x in @($eventHit)) { if ($x) { $x = $x -split '\|'; & $add $x[0] $x[1] $x[2] 'Worked' } }
+        foreach ($x in @($eventHit)) { if ($x) { $x = $x -split '\|'; & $add $x[0] $x[1] $x[2] $(if ($x.Count -gt 3) { $x[3] } else { 'Worked' }) } }
         if ($h.Action -match '^(HOST COMMAND|HOST SCRIPT|HAYABUSA ALERT)' -and $row.IPBasis -ne 'Time window only' -and -not @($hits | Where-Object { $_.Id -notin 'T1059.001', 'T1059.003' }).Count) {
             $unmapped.Add([PSCustomObject]@{ Row = $row; Time = $when; Why = $(if ($patch) { 'Installs a Windows update. ATT&CK has no technique for that.' } else { 'No rule fits. Look at it by hand.' }) })
         }
@@ -2510,6 +2568,7 @@ if ($FileSystemPath) { Save-Rows $fileHistory 'File_History' }
 $summary = @(
     "NemesIIS Hunter v4.0 - run $(Format-Utc (Get-Date).ToUniversalTime()) UTC"
     "Compiled folder     : $CompiledPath"
+    "Skipped by choice   : $(if ($skipped.Count) { ($skipped -join ', ') + '. Nothing found in a skipped source proves nothing.' } else { '-' })"
     "IIS logs            : $(if ($IisLogPath) { $IisLogPath } else { '(skipped)' })"
     "Files               : $($files.Count) read, $($injected.Count) with injected content"
     "Matches             : $($byMatch -join ', ')"
