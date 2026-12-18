@@ -423,11 +423,11 @@ IP, level and technique with the first and last time, the result, and the proof 
 `Install_NemesIIS_Hunter.ps1`:
 
 1. The script is stored as gzip then Base64 in a here-string (`$PayloadB64`, starts at `:24`).
-2. `$ExpectedSHA256` (`:1113`) is the fingerprint of the script.
-3. It decodes the Base64 (`:1124`), unzips it in memory (`:1127`-`:1131`), computes SHA-256
-   (`:1135`-`:1138`) and compares (`:1140`).
+2. `$ExpectedSHA256` (`:1117`) is the fingerprint of the script.
+3. It decodes the Base64 (`:1128`), unzips it in memory (`:1131`-`:1135`), computes SHA-256
+   (`:1139`-`:1142`) and compares (`:1144`).
 4. Only if equal it writes `NemesIIS_Hunter.ps1` to `-Destination` (default: the installer's
-   folder). Otherwise it throws `Installer payload is corrupt or tampered.` (`:1144`).
+   folder). Otherwise it throws `Installer payload is corrupt or tampered.` (`:1148`).
 
 **When you change the script you must rebuild the installer** (new payload and new
 `$ExpectedSHA256`), or it will refuse to install.
