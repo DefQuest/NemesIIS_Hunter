@@ -65,7 +65,7 @@ function Build-Replica($d, $shiftHours, $withId) {
 }
 
 'Replica of the 45 events'
-$d = New-Case 'replica'; $truth = Build-Replica $d 0 $true; $r = Run $d @{ Mode = 'Full' }; $t = $r.Timeline
+$d = New-Case 'replica'; $truth = Build-Replica $d 0 $true; $r = Run $d; $t = $r.Timeline
 Check 'files in timeline' $t.Count 45
 Check 'all exact' @($t | ? { $_.Match -eq 'Exact' }).Count 45
 Check 'every file has its true request' @($t | ? { $truth[(Split-Path $_.CompiledFile -Leaf)] -eq $_.RequestId }).Count 45
@@ -747,6 +747,8 @@ Check 'conflict: NoEventLogs with EventLogPath' ($msg -match '-NoEventLogs and -
 $msg = (& $tool -CompiledPath "$d\c" -IisLogPath "$d\l" -FileSystemPath "$d\csv" -NoMft -OutputDir "$d\conflict3" *>&1 | Out-String)
 Check 'conflict: NoMft with FileSystemPath' ($msg -match '-NoMft and -FileSystemPath cannot be used together') True
 $msg = (& $tool -Help *>&1 | Out-String)
+$modeMsg = try { (& $tool -CompiledPath "$d\c" -Mode Full -OutputDir "$d\modegone" *>&1 | Out-String) } catch { $_.Exception.Message }
+Check '-Mode is gone (parameter not found)' ($modeMsg -match "cannot be found that matches parameter name 'Mode'") True
 Check 'help lists the skip switches' "$($msg -match 'SKIP A SOURCE')$($msg -match '-NoMft')" 'TrueTrue'
 
 'Skip Sysmon'

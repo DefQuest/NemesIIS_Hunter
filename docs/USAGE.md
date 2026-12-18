@@ -99,7 +99,6 @@ With no arguments the tool prints help and searches nothing. `-Help` also prints
 | `-Quiet` | Shows only the summary at the end. Progress goes to `Run_Log.txt` |
 | `-EventScan Lightweight` | Reads only the main event logs. Faster. (`Aggressive` is the default, `None` skips event logs) |
 | `-Format JSON` | JSON instead of CSV |
-| `-Mode Brief` | Does not print the payloads on screen (`Full` is the default) |
 | `-ToolsPath <folder>` | Folder with Hayabusa, `MFTECmd.exe`, `AmcacheParser.exe` |
 
 Only if something is not found or is somewhere else:

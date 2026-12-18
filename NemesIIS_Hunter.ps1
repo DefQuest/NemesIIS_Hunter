@@ -66,9 +66,6 @@
     If left out, the current folder, the script's folder and the Desktop are searched, in that order.
     To check the computer the script runs on, give -Path C:\
 
-.PARAMETER Mode
-    Full (default) also prints the payloads on screen. Brief does not. The files are the same.
-
 .PARAMETER EventScan
     Aggressive is the default. None skips the event logs.
     Lightweight  Security 4688 and Sysmon 1, 3, 11, from 2 minutes before to 10 minutes after the attack.
@@ -149,7 +146,6 @@ param(
     [string]$CompiledPath,
     [string]$IisLogPath,
     [string]$OutputDir,
-    [string]$Mode,
     [string]$Format,
     [string]$EventLogPath,
     [string]$EventScan,
@@ -389,7 +385,6 @@ SKIP A SOURCE (for this run only)
 
 HOW MUCH IT READS AND SHOWS
   -EventScan <mode>         Aggressive (default) = all event logs, Lightweight = main ones, None = skip
-  -Mode <mode>              Full (default) = also prints the payloads, Brief = does not
   -Quiet                    Shows only the summary at the end
 
 RESULTS
@@ -417,7 +412,7 @@ if (-not $PSBoundParameters.Count) { Show-Usage; Write-Host "[!] No argument giv
 # ---------- Input ----------
 if (-not $Quiet) { Show-NemesIISBanner } else { Show-Step "`n  NemesIIS Hunter v4.0  |  CVE-2026-142748`n" -ForegroundColor Cyan }
 
-foreach ($c in @(@('Mode', $Mode, 'Brief', 'Full'), @('Format', $Format, 'CSV', 'JSON'), @('EventScan', $EventScan, 'Lightweight', 'Aggressive'))) {
+foreach ($c in @(@('Format', $Format, 'CSV', 'JSON'), @('EventScan', $EventScan, 'Lightweight', 'Aggressive'))) {
     if ($c[1] -and $c[1] -ne $(if ($c[0] -eq 'EventScan') { 'None' }) -and $c[1] -notin $c[2], $c[3]) { Write-Host "[!] -$($c[0]) must be $($c[2]) or $($c[3])." -ForegroundColor Red; return }
 }
 # A skip switch with a real path or setting for the same source is a conflict. "none" is allowed.
@@ -437,7 +432,6 @@ if ($NoHayabusa)  { $HayabusaPath = 'none';   $skipped += 'Hayabusa (-NoHayabusa
 if ($NoMft)       { $FileSystemPath = 'none'; $skipped += '$MFT and $J (-NoMft)' }
 if ($NoAmcache)   { $AmcachePath = 'none';    $skipped += 'Amcache (-NoAmcache)' }
 if ($NoHttpErr)  { $HttpErrPath = 'none';   $skipped += 'HTTP.sys error logs (-NoHttpErr)' }
-if (-not $Mode) { $Mode = 'Full' }
 if (-not $Format) { $Format = 'CSV' }
 if (-not $EventScan) { $EventScan = 'Aggressive' }
 
@@ -2618,12 +2612,6 @@ if (-not $Quiet) {
     $show = @('Step', 'EventTimeUtc') + @(if ($rowsOfIp.Count -gt 1) { 'AttackerIPs' }) + @('Source', 'Action', @{ Name = 'MITRE'; Expression = { @([regex]::Matches("$($_.MITRE)", 'T\d{4}(\.\d{3})?') | ForEach-Object { $_.Value }) -join ',' } }, 'User', 'Details')
     if ($combined.Count) { $combined | Format-Table $show -AutoSize | Out-String -Width 200 | Write-Host }
     else { Write-Host 'No injected .compiled files found.' }
-    if ($Mode -eq 'Full') {
-        foreach ($t in @($timeline | Where-Object { $_.Match -ne 'Repeat' })) {
-            Write-Host "[$($t.EventTimeUtc)] $($t.Action)  $(Split-Path $t.CompiledFile -Leaf)" -ForegroundColor Cyan
-            Write-Host "    $($t.Payload)"
-        }
-    }
     if ($EventLogPath) {
         Write-Host "`n========== EVENT LOGS: HIGH AND MEDIUM (UTC) ==========" -ForegroundColor Green
         $top = @($hostEvents | Where-Object { $_.Strength -ne 'Low' })
