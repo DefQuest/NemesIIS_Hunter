@@ -7,6 +7,9 @@
 - New: download-and-run in memory (`iex (irm ...)`) is `Confirmed` T1105.
 - New: skip one source for a run with `-NoIisLogs`, `-NoEventLogs`, `-NoSysmon`, `-NoHayabusa`, `-NoMft` or `-NoAmcache`.
 - Removed: `-Mode`. It only controlled whether payloads were printed to the console. The files were the same, so the option is gone. Use `-Quiet` to reduce console output.
+- Changed: `.xml` event logs are read as a stream of XML fragments. Files from `wevtutil qe /f:xml` (no root element) and logs cut off partway now work; the events read before the damage are kept, with a warning. A file with a DTD is still refused, with a clear message. Event XML is read without DTD or external resolver, with size limits.
+- Changed: the web request score has more signs from the Sigma rule: a curly quote with a line separator, double-encoded separators and quotes, `#Const`/`#EndIf`/`Sub New`/`:",1)`/`=HttpContext.` (only with other signs), and `/../` variants (only with a long URI and VB code). A plain `/../` is still ignored.
+- Changed: faster request lookup by request ID, and CSV cells that start with `=`, `+`, `-` or `@` get a leading quote.
 ## 4.0
 
 First public version.

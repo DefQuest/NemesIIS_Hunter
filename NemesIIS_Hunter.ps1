@@ -209,8 +209,12 @@ $reQuotes   = '[\u201c\u201d\uff02]'
 $reDots     = '[/\\]\.{3,}(?=[/\\])'
 $reVbCode   = 'Shared[\s+]+Sub|End[\s+]+Sub|Process\.Start|HttpContext\.Current|Shell[\s]*\(|CreateObject[\s]*\('
 $reUrlId    = "'([0-9A-Za-z]{6,64})(?=[/\\])"
-$fastFilter = New-Object regex ('%25[0-9a-fA-F]{2}|\.{3,}|WinSxS|aspnet_webadmin|%E2%80|%C2%85|%EF%BC%82|%u20|%u0085|%uff02|[\u0085\u2028\u2029\u201c\u201d\uff02]|Shared.{1,3}Sub|End.{1,3}Sub|Process\.Start|HttpContext'), 'IgnoreCase, Compiled'
+$fastFilter = New-Object regex ('%25[0-9a-fA-F]{2}|\.{3,}|WinSxS|aspnet_webadmin|%E2%80|%C2%85|%EF%BC%82|%u20|%u0085|%uff02|[\u0085\u2028\u2029\u201c\u201d\uff02]|Shared.{1,3}Sub|End.{1,3}Sub|Process\.Start|HttpContext|#Const|%23Const|#EndIf|%23EndIf|Sub.{1,3}New|%22,1|",1\)'), 'IgnoreCase, Compiled'
 $reDoubleEnc   = '%25[0-9a-fA-F]{2}'   # %25xx double-encoded byte
+# VB tokens that are normal words or code in many places ("Sub New", a #Const line): never a sign alone, only with other signs.
+# They are NOT part of $reVbCode, which is also used on compiled files, where "Sub New" is in every VB class.
+$reVbWeak      = '#Const|#EndIf|Sub[\s+]+New|:",1\)|=HttpContext\.'
+$reTraversal   = '[/\\]\.\.[\s+]*[/\\]'  # /../  /..\  /.. /  /..+/  (%2e%2e, %5c and %20 are decoded first). A plain /../ alone is ignored.
 $reOverlongUni = '%[Cc][0-9a-fA-F]%[Aa-fA-F][0-9a-fA-F]'  # e.g. %C0%AF overlong /
 $reCmdInQuery  = '(?i)(cmd|powershell|pwsh|wscript|cscript|certutil|curl|wget|shutdown\s+/[rRsS]|chcp|net\s+stop|whoami|ipconfig|systeminfo|reg\s+query)[=&+%/ ]'
 $reSuspectUA   = '(?i)(sqlmap|nikto|nmap|masscan|havij|acunetix|burpsuite|dirsearch|gobuster|nuclei|zgrab|curl/[0-7]|python-requests|go-http-client|libwww-perl|scrapy|wget/[0-9])'
@@ -220,14 +224,36 @@ $reWeirdVerb   = '^(?!GET|POST|HEAD|OPTIONS|PUT|DELETE|PATCH|TRACE|CONNECT)'
 function Get-UriScore([string]$Uri) {
     $score = 0
     $signs = @()
-    if ($Uri -match $reDots)            { $score += 3; $signs += 'dot-segments' }
-    if ($Uri -match 'WinSxS')           { $score += 3; $signs += 'WinSxS' }
+    # The tool decodes a URI once before it gets here. $again is the second decoding: it shows what double encoding hides.
+    $again = if ($Uri.Contains('%')) { ConvertFrom-PercentEncoding $Uri } else { $Uri }
+    $dots = $Uri -match $reDots
+    $winsxs = $Uri -match 'WinSxS'
+    if ($dots)                          { $score += 3; $signs += 'dot-segments' }
+    if ($winsxs)                        { $score += 3; $signs += 'WinSxS' }
     if ($Uri -match 'aspnet_webadmin')  { $score += 2; $signs += 'aspnet_webadmin' }
+    # A line separator or quote that is still encoded after one decoding (%25E2%2580%25A8) is counted once, as the same sign.
+    $sep = $true
     if ($Uri -match $reLineSep)         { $score += 3; $signs += 'unicode-line-break' }
+    elseif ($again -match $reLineSep)   { $score += 3; $signs += 'double-enc-line-break' }
+    else                                { $sep = $false }
+    $quote = $true
     if ($Uri -match $reQuotes)          { $score += 1; $signs += 'unicode-quote' }
-    if ($Uri -match $reVbCode)          { $score += 3; $signs += 'vb-code' }
+    elseif ($again -match $reQuotes)    { $score += 1; $signs += 'double-enc-quote' }
+    else                                { $quote = $false }
+    # A curly or fullwidth quote with a line separator in one URI is the shape of this exploit: a short probe alone is Attack.
+    if ($sep -and $quote)               { $score += 2; $signs += 'quote+line-break' }
+    $vb = $Uri -match $reVbCode
+    if ($vb)                            { $score += 3; $signs += 'vb-code' }
+    $weak = ($Uri -match $reVbWeak) -or ($again -match $reVbWeak)
+    # A weak VB token counts only when another strong sign is there too (quotes alone do not count: "Sub New York" in a search).
+    if ($weak -and ($vb -or $sep -or $dots -or $winsxs)) { $score += 2; $signs += 'vb-token' }
+    # Two VB preprocessor directives together (#Const and #EndIf) are code, not a word: Suspicious on their own.
+    if ($Uri -match '#Const' -and $Uri -match '#EndIf') { $score += 3; $signs += 'vb-directives' }
     if ($Uri -match '/\(X\(')           { $score += 1; $signs += 'cookieless-X' }
-    if ($Uri.Length -ge 150)            { $score += 1; $signs += 'long-path' }
+    $long = $Uri.Length -ge 150
+    if ($long)                          { $score += 1; $signs += 'long-path' }
+    # Traversal (/../ and its encoded forms) is a sign only with a long URI and a VB token, as in the Sigma rule. Alone it is ignored.
+    if ($long -and ($vb -or $weak) -and (($Uri -match $reTraversal) -or ($again -match $reTraversal))) { $score += 4; $signs += 'traversal+vb+long' }
     if ($Uri -match $reDoubleEnc)        { $score += 3; $signs += 'double-enc' }
     if ($Uri -match $reOverlongUni)      { $score += 3; $signs += 'overlong-uni' }
     if ($Uri -match $reCmdInQuery)       { $score += 2; $signs += 'cmd-in-query' }
@@ -725,10 +751,10 @@ foreach ($r in $requests) {
     $byId[$r.Id].Add($r)
 }
 foreach ($f in $files) {
-    $hit = @($byId.Keys | Where-Object { $f.Words.Contains($_) })
+    $hit = New-Object 'Collections.Generic.List[object]'; foreach ($word in $f.Words) { if ($byId.ContainsKey($word)) { $hit.AddRange($byId[$word]) } }
     if (-not $hit.Count) { continue }
     # The first request with an ID is taken as the one that caused the compile.
-    $f.Request = @($hit | ForEach-Object { $byId[$_] } | Sort-Object Time, Log, Line)[0]
+    $f.Request = @($hit | Sort-Object Time, Log, Line)[0]
     $f.Request.Used = $true
     $f.Match = 'Exact'
     $f.Suspicious = $true
@@ -901,7 +927,69 @@ function Join-Ips($List) { @($List | Select-Object -Unique | Sort-Object) -join 
 # ---------- 5. Event logs (optional) ----------
 function Read-EventXml([string]$Path, [string]$XPath, [switch]$One, [switch]$Newest) {
     if ([IO.Path]::GetExtension($Path) -eq '.xml') {        # Event Viewer "Save as XML"
-        foreach ($m in [regex]::Matches([IO.File]::ReadAllText($Path), '(?s)<Event[ >].*?</Event>')) { $m.Value }
+        # Read as a stream of XML fragments, not as one document: Event Viewer saves <Events> with a root, but
+        # "wevtutil qe /f:xml" writes <Event> elements one after another with no root, and a log can be cut off.
+        # No DTD, no external resolver, a size limit, and no DOM of the whole file. Events read before a problem are kept.
+        # Then apply the same query, -One and -Newest as for an .evtx file, so an .xml log behaves like the log it was saved from.
+        $name = [IO.Path]::GetFileName($Path)
+        $settings = New-Object Xml.XmlReaderSettings
+        $settings.ConformanceLevel = [Xml.ConformanceLevel]::Fragment
+        $settings.DtdProcessing = [Xml.DtdProcessing]::Prohibit
+        $settings.XmlResolver = $null
+        $settings.MaxCharactersInDocument = 268435456      # 256 MB: reading stops there (the events before it are kept)
+        $channel = if ($XPath -match "Channel='([^']*)'") { $Matches[1] } else { '' }
+        $ids = @([regex]::Matches($XPath, 'EventID\s*=\s*(\d+)') | ForEach-Object { [int]$_.Groups[1].Value })
+        $ranges = @([regex]::Matches($XPath, "SystemTime\s*>=\s*'([^']+)'\s+and\s+@SystemTime\s*<=\s*'([^']+)'") | ForEach-Object {
+            $from = [datetime]::MinValue; $to = [datetime]::MinValue
+            $ok = [datetime]::TryParse($_.Groups[1].Value, $inv, [Globalization.DateTimeStyles]'AssumeUniversal, AdjustToUniversal', [ref]$from) -and
+                  [datetime]::TryParse($_.Groups[2].Value, $inv, [Globalization.DateTimeStyles]'AssumeUniversal, AdjustToUniversal', [ref]$to)
+            if ($ok) { [PSCustomObject]@{ From = $from; To = $to } }
+        })
+        $out = New-Object 'Collections.Generic.List[object]'
+        $seen = 0; $reader = $null; $failure = $null
+        try {
+            $reader = [Xml.XmlReader]::Create($Path, $settings)
+            $more = $reader.Read()
+            while ($more) {
+                if ($reader.NodeType -ne [Xml.XmlNodeType]::Element -or $reader.LocalName -ne 'Event') { $more = $reader.Read(); continue }
+                # ReadSubtree stops at the end of this Event. ReadOuterXml on the main reader would already read the next node,
+                # and damage right after an event (cut-off, DTD) would lose this complete event too.
+                $sub = $reader.ReadSubtree(); [void]$sub.Read(); $xml = $sub.ReadOuterXml(); $sub.Dispose()
+                $seen++
+                if ($channel -and $xml -notmatch ('<Channel>' + [regex]::Escape($channel) + '</Channel>')) { continue }
+                if ($ids.Count) {
+                    $id = if ($xml -match '<EventID[^>]*>(\d+)<') { [int]$Matches[1] } else { 0 }
+                    if ($ids -notcontains $id) { continue }
+                }
+                $time = [datetime]::MinValue; $okTime = $false
+                if ($ranges.Count -or $Newest) {
+                    $okTime = ($xml -match 'SystemTime=[''"]([^''"]+)') -and [datetime]::TryParse($Matches[1], $inv, [Globalization.DateTimeStyles]'AssumeUniversal, AdjustToUniversal', [ref]$time)
+                    if (-not $okTime) { $time = [datetime]::MinValue }
+                }
+                if ($ranges.Count -and -not ($okTime -and @($ranges | Where-Object { $time -ge $_.From -and $time -le $_.To }).Count)) { continue }
+                if ($Newest) { $out.Add([PSCustomObject]@{ Xml = $xml; Time = $time }) }
+                else { $xml; if ($One) { break } }       # in file order: pass on at once, stop after the first for -One
+            }
+        } catch [Xml.XmlException] { $failure = $_.Exception }
+        finally { if ($reader) { $reader.Dispose() } }
+        if ($failure) {
+            # A DTD is refused (security): when nothing could be read before it, say so clearly instead of showing the .NET error.
+            $head = ''
+            if (-not $seen) { try { $fs = [IO.File]::OpenRead($Path); try { $buf = New-Object byte[] 65536; $n = $fs.Read($buf, 0, $buf.Length); $head = [Text.Encoding]::ASCII.GetString($buf, 0, $n) -replace "`0", '' } finally { $fs.Dispose() } } catch { } }
+            if (-not $seen -and ($head -match '<!DOCTYPE' -or $failure.Message -match 'DTD')) { throw "$name contains a DTD and was not read (refused for security, a DTD can expand entities or load files)." }
+            $why = ($failure.Message -replace '\s+', ' ').Trim()
+            $key = "$Path|$seen"
+            if (-not $script:xmlWarned) { $script:xmlWarned = @{} }
+            if (-not $script:xmlWarned.ContainsKey($key)) {      # a log is read several times: say it once
+                $script:xmlWarned[$key] = $true
+                Add-Warning "$name is damaged or cut off, or too large: $seen event(s) were read before the problem and kept, the rest was not read ($why)"
+            }
+        }
+        if ($Newest) {
+            $sorted = @($out | Sort-Object Time -Descending)
+            if ($One) { $sorted = @($sorted | Select-Object -First 1) }
+            foreach ($e in $sorted) { $e.Xml }
+        }
         return
     }
     $reader = $null
@@ -1034,9 +1122,15 @@ function ConvertFrom-EventXml([string]$Xml, [string]$File) {
 
 function Get-EventFields([string]$Xml) {
     $h = [ordered]@{}
+    # Event XML is evidence, so it is parsed without a DTD, without an external resolver and with a size limit.
+    $settings = New-Object Xml.XmlReaderSettings
+    $settings.DtdProcessing = [Xml.DtdProcessing]::Prohibit
+    $settings.XmlResolver = $null
+    $settings.MaxCharactersInDocument = 8388608       # 8 MB is far above any real event record
     $doc = New-Object Xml.XmlDocument
     $doc.XmlResolver = $null
-    $doc.LoadXml($Xml)
+    $reader = [Xml.XmlReader]::Create((New-Object IO.StringReader $Xml), $settings)
+    try { $doc.Load($reader) } finally { $reader.Dispose() }
     $n = 0
     foreach ($node in $doc.SelectNodes("//*[local-name()='EventData' or local-name()='UserData']//*[not(*)]")) {
         $n++
@@ -2542,7 +2636,16 @@ $attackerRows = @($attackers.Values | Sort-Object @{ Expression = 'Rank'; Descen
 function Save-Rows($Rows, [string]$Name) {
     $path = Join-Path $OutputDir "$Name.$($Format.ToLower())"
     if ($Format -eq 'JSON') { [IO.File]::WriteAllText($path, $(if ($Rows.Count) { ConvertTo-Json -InputObject @($Rows) -Depth 4 } else { '[]' })) }
-    elseif ($Rows.Count) { $Rows | Export-Csv -LiteralPath $path -NoTypeInformation -Encoding UTF8 }
+    elseif ($Rows.Count) {
+        # A spreadsheet treats a cell that starts with =, +, @ or - as a formula. Clean every text cell here, at the
+        # boundary, so no output field can slip through. JSON keeps its typed values, so it is written unchanged.
+        $safe = @(foreach ($row in $Rows) {
+            $copy = [ordered]@{}
+            foreach ($p in $row.PSObject.Properties) { $copy[$p.Name] = if ($p.Value -is [string]) { ConvertTo-SafeText $p.Value } else { $p.Value } }
+            [PSCustomObject]$copy
+        })
+        $safe | Export-Csv -LiteralPath $path -NoTypeInformation -Encoding UTF8
+    }
     else { [IO.File]::WriteAllText($path, "No results`r`n") }
 }
 foreach ($old in 'Host_Events', 'Hayabusa_Alerts', 'File_History') { foreach ($ext in 'csv', 'json') { $oldFile = Join-Path $OutputDir "$old.$ext"; if ([IO.File]::Exists($oldFile)) { [IO.File]::Delete($oldFile) } } }      # from an earlier run into the same folder
