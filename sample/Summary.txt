@@ -1,4 +1,4 @@
-NemesIIS Hunter v4.2 - run 2026-12-20 22:47:45 UTC
+NemesIIS Hunter v4.2 - run 2026-12-20 22:58:11 UTC
 Compiled folder     : D:\sample\c
 Skipped by choice   : -
 IIS logs            : D:\sample\l

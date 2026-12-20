@@ -172,6 +172,7 @@ param(
 
 # Keep this file UTF-8 with BOM: the banner uses box characters, and PowerShell 5.1 misreads them without a BOM.
 $ErrorActionPreference = 'Stop'
+$toolVersion = '4.2'      # one place for the version: the help comment at the top is the only other copy
 $inv      = [Globalization.CultureInfo]::InvariantCulture
 $warnings = New-Object 'Collections.Generic.List[string]'
 $notes    = New-Object 'Collections.Generic.List[string]'      # good to know, nothing to fix
@@ -383,7 +384,7 @@ function Show-NemesIISBanner {
 
 # ---------- Help ----------
 function Show-Usage {
-    Write-Host "`n  NemesIIS Hunter v4.2  |  CVE-2026-142748" -ForegroundColor Cyan
+    Write-Host "`n  NemesIIS Hunter v$toolVersion  |  CVE-2026-142748" -ForegroundColor Cyan
     foreach ($line in @'
 
 HOW IT WORKS
@@ -452,7 +453,7 @@ if ($Help -or $Path -in '--help', '/?', '/h', '/help', 'help') { Show-Usage; ret
 if (-not $PSBoundParameters.Count) { Show-Usage; Write-Host "[!] No argument given, so nothing was searched. Give at least -Path <folder>.`n" -ForegroundColor Red; return }
 
 # ---------- Input ----------
-if (-not $Quiet) { Show-NemesIISBanner } else { Show-Step "`n  NemesIIS Hunter v4.2  |  CVE-2026-142748`n" -ForegroundColor Cyan }
+if (-not $Quiet) { Show-NemesIISBanner } else { Show-Step "`n  NemesIIS Hunter v$toolVersion  |  CVE-2026-142748`n" -ForegroundColor Cyan }
 
 foreach ($c in @(@('Format', $Format, 'CSV', 'JSON'), @('EventScan', $EventScan, 'Lightweight', 'Aggressive'))) {
     if ($c[1] -and $c[1] -ne $(if ($c[0] -eq 'EventScan') { 'None' }) -and $c[1] -notin $c[2], $c[3]) { Write-Host "[!] -$($c[0]) must be $($c[2]) or $($c[3])." -ForegroundColor Red; return }
@@ -2869,7 +2870,7 @@ function ConvertTo-GraphPayload {
     }
     $hostName = @($hostEvents | ForEach-Object { $_.Computer } | Where-Object { $_ } | Select-Object -First 1)[0]
     $sources = [ordered]@{ iis = [bool]$IisLogPath; httpErr = [bool]$HttpErrPath; events = [bool]$EventLogPath; sysmon = ([bool]$EventLogPath -and -not $NoSysmon); hayabusa = [bool]$HayabusaPath; mft = [bool]$FileSystemPath; amcache = [bool]$AmcachePath }
-    $meta = [ordered]@{ tool = 'NemesIIS Hunter'; version = '4.1'; runUtc = (Format-Utc (Get-Date).ToUniversalTime()); cve = 'CVE-2026-142748'; host = "$hostName"; sources = $sources }
+    $meta = [ordered]@{ tool = 'NemesIIS Hunter'; version = $toolVersion; runUtc = (Format-Utc (Get-Date).ToUniversalTime()); cve = 'CVE-2026-142748'; host = "$hostName"; sources = $sources }
     $meta.capped = $total -gt $kept.Count; $meta.total = $total; $meta.shown = $kept.Count; $meta.warnings = $warnings.Count
     $edgeList = @($edges | ForEach-Object { $_ })      # @(`$list) of a generic list fails on Windows PowerShell 5.1
     $unmatchedList = @($unmatched | ForEach-Object {
@@ -3801,7 +3802,7 @@ $graphFile = Join-Path $OutputDir 'Attack_Timeline.html'
 if ($graph) { Export-AttackTimelineHtml $graph $graphFile } elseif ([IO.File]::Exists($graphFile)) { [IO.File]::Delete($graphFile) }      # from an earlier run
 
 $summary = @(
-    "NemesIIS Hunter v4.2 - run $(Format-Utc (Get-Date).ToUniversalTime()) UTC"
+    "NemesIIS Hunter v$toolVersion - run $(Format-Utc (Get-Date).ToUniversalTime()) UTC"
     "Compiled folder     : $CompiledPath"
     "Skipped by choice   : $(if ($skipped.Count) { ($skipped -join ', ') + '. Nothing found in a skipped source proves nothing.' } else { '-' })"
     "IIS logs            : $(if ($IisLogPath) { $IisLogPath } else { '(skipped)' })"
