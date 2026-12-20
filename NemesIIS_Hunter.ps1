@@ -2993,8 +2993,12 @@ body.no-filters #filters { display: none; }
 #filters label.sub2 { padding-left: 40px; font-size: 12px; }
 #filters label .cnt { margin-left: auto; color: var(--ink-2); font-size: 12px; font-variant-numeric: tabular-nums; }
 #filters label.off { opacity: .5; }
-.iprow { display: flex; align-items: center; gap: 6px; }
-.iprow label { flex: 1; min-width: 0; }
+.iprow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 6px; row-gap: 1px; padding: 2px 0; }
+.iprow label { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 0; cursor: pointer; }
+.iprow .ipname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.iprow .meta { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; padding-left: 22px; min-width: 0; }
+.iprow .meta .chip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.iprow .meta .cnt { margin-left: auto; color: var(--ink-2); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .iprow button.only { background: none; border: 1px solid var(--border); border-radius: 5px; color: var(--ink-2); font-size: 11px; padding: 1px 6px; cursor: pointer; white-space: nowrap; }
 .iprow button.only:hover { color: var(--ink); border-color: var(--ink-2); }
 #filters .sw { width: 12px; height: 12px; border-radius: 3px; flex: none; }
@@ -3324,13 +3328,18 @@ function buildFilters(vis) {
   [3, 2, 1].forEach(function (s) { at.appendChild(filterLine(null, STRENGTH_LONG[s], S.str[s], function (v) { S.str[s] = v; }, count(function (n) { return n.strength === s; }))); });
   f.appendChild(el('h3', null, 'Attacker IP'));
   allIps.forEach(function (ip) {
-    var chip = null; if (ipResult[ip]) { chip = el('span', 'chip lv-' + levelOf(ipResult[ip]), ipResult[ip]); }
-    var line = filterLine(null, ip, S.ips[ip], function (v) { S.ips[ip] = v; }, count(function (n) { return n.ips.indexOf(ip) >= 0; }), null, chip);
-    line.querySelector('span').classList.add('mono');
-    var row = el('div', 'iprow'); row.appendChild(line);
+    var row = el('div', 'iprow');
+    var lab = el('label');
+    var cb = el('input'); cb.type = 'checkbox'; cb.checked = !!S.ips[ip];
+    cb.addEventListener('change', function () { S.ips[ip] = cb.checked; S.preset = 'custom'; render(); });
+    lab.appendChild(cb); lab.appendChild(el('span', 'ipname mono', ip)); row.appendChild(lab);
     var only = el('button', 'only', 'Only this IP'); only.type = 'button'; only.title = 'Show only this IP';
     only.addEventListener('click', function () { allIps.forEach(function (x) { S.ips[x] = (x === ip); }); S.noIp = false; S.preset = 'custom'; render(); });
-    row.appendChild(only); f.appendChild(row);
+    row.appendChild(only);
+    var meta = el('div', 'meta');
+    if (ipResult[ip]) meta.appendChild(el('span', 'chip lv-' + levelOf(ipResult[ip]), ipResult[ip]));
+    meta.appendChild(el('span', 'cnt', count(function (n) { return n.ips.indexOf(ip) >= 0; })));
+    row.appendChild(meta); f.appendChild(row);
   });
   f.appendChild(filterLine(null, 'No IP named', S.noIp, function (v) { S.noIp = v; }, count(function (n) { return !n.ips.length; })));
   var rb = el('button', 'reset', 'Reset filters'); rb.type = 'button'; rb.addEventListener('click', function () { preset(S.view === 'manager' ? 'core' : 'all'); render(); }); f.appendChild(rb);

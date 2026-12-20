@@ -1,10 +1,10 @@
-NemesIIS Hunter v4.1 - run 2026-12-20 14:50:06 UTC
+NemesIIS Hunter v4.2 - run 2026-12-20 22:47:45 UTC
 Compiled folder     : D:\sample\c
 Skipped by choice   : -
 IIS logs            : D:\sample\l
 HTTPERR logs        : D:\sample\h
 Files               : 6 read, 6 with injected content
-Matches             : Exact 6, Probable 0, Ambiguous 0, None 0, Repeat 0
+Matches             : Exact 6, Probable 0, Ambiguous 0, None 0, Repeat 0, No file 0
 Unmatched requests  : 2
 First / last (UTC)  : 2026-11-20 10:00:00 / 2026-11-20 10:50:00
 Attackers           : 1 IP(s) tried, 1 ran commands
