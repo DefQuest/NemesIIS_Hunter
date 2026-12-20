@@ -27,6 +27,7 @@ scenario.
 | `RequestsNoFile` | Attack requests with a page ID but no `.compiled` file. |
 | `Events` | Extra host events: `Process`, `Network`, `FileCreate`, `Logon`, `Service`, `LogClear`, and later more kinds. The builder adds the Sysmon 1 and 4688 events of every `Compiled` row itself. |
 | `Files` | `$J`/`$MFT` entries: path, time, and `New` or `Delete`. A path without a date is on the lab day. |
+| `OldLogs` | A week of older IIS logs: `Days`, `From`, lines per day, the most probe lines per day, and `RotatedDay` (one file whose header changes in the middle). An existing log is never overwritten. |
 | `Amcache` | Amcache rows: path, SHA1, entry time. |
 | `Alerts` | Hayabusa results: level, rule title, computer, channel, event ID, and the text that names the event. |
 | `Truth` | What the tool must report, per attacker: result and request count. |

@@ -27,6 +27,9 @@ pages, and `-BaseDate` to move the whole day.
   - one `default.aspx.<hex>.compiled` page per `Compiled` row.
 - `C\inetpub\logs\LogFiles\W3SVC1\u_ex<yymmdd>.log` - normal browsing, scanner
   probes, one request per compiled row, and the requests that have no page file.
+  A week of older logs (normal traffic and scanner noise, see the scenario's
+  `OldLogs`) is written next to it by `tests/Build-OldIisLogs.ps1`; the day of
+  the attack is never overwritten.
 - `C\Windows\System32\LogFiles\HTTPERR\httperr1.log` - the refused request.
 - `C\Windows\System32\winevt\Logs\Security.xml`, `Sysmon.xml`, `System.xml` -
   event logs in time order, with the process starts that the web server's

@@ -77,6 +77,7 @@ foreach ($r in $ordered) {
 }
 [IO.File]::WriteAllLines((Join-Path $logDir "u_ex$($script:LabT0.ToString('yyMMdd')).log"), [string[]]$logLines)
 $count.Iis = $ordered.Count
+if ($s.OldLogs) { & (Join-Path $PSScriptRoot 'Build-OldIisLogs.ps1') -OldLogs $s.OldLogs -OutFolder $logDir | Out-Null }
 
 $errDir = Join-Path $c 'Windows\System32\LogFiles\HTTPERR'
 [void][IO.Directory]::CreateDirectory($errDir)
@@ -140,7 +141,7 @@ for ($i = 0; $i -lt 10; $i++) {
     Add-Event 'System' 7036 $t (Ev 'System' 7036 (HT $t) ([ordered]@{ param1 = 'Windows Update'; param2 = 'running' })) 'Service state'
 }
 
-$logFiles = [ordered]@{ 'Security' = 'Security'; 'Sysmon' = $sm; 'System' = 'System' }
+$logFiles = [ordered]@{ 'Security' = 'Security'; 'Sysmon' = $sm; 'System' = 'System'; 'Microsoft-Windows-Bits-Client%4Operational' = 'Microsoft-Windows-Bits-Client/Operational' }
 $logFolder = Join-Path $c 'Windows\System32\winevt\Logs'
 [void][IO.Directory]::CreateDirectory($logFolder)
 foreach ($name in $logFiles.Keys) {
