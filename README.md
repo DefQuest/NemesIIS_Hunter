@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="NemesIIS Hunter - CVE-2026-142748 - v4.1" width="720">
+  <img src="docs/banner.svg" alt="NemesIIS Hunter - CVE-2026-142748" width="720">
 </p>
 
 # NemesIIS Hunter
@@ -58,6 +58,10 @@ A live example built from the sample case is in [`sample/Attack_Timeline.html`](
 The same page's **Unmatched requests** tab: every refused, repeated or unmatched request, counted by reason and by IP, in a sortable table.
 
 ![Unmatched requests tab: reason and IP counts above a sortable table](docs/attack-unmatched-requests.png)
+
+A short demo of the page, as a GIF: the graph, a selected node, the Manager view and the Unmatched requests tab.
+
+![Animated demo of the attack graph page](docs/attack-graph-demo.gif)
 
 ## How sure is each result?
 
