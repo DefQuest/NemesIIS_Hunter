@@ -959,6 +959,49 @@ Check 'broken tree: the task command is linked to the attacker' "$($task.Attacke
 $he = @($r.Host_Events)
 Check 'broken tree: known tools never become steps' @($r.Timeline | ? { $_.Details -like '*ClientLibrary*' -or $_.Details -like '*urlcache*' }).Count 0
 
+'Full chain'
+$sc = Import-PowerShellDataFile (Join-Path $PSScriptRoot 'Scenarios\FullChain.psd1')
+$builder = Join-Path $PSScriptRoot 'Build-LabArtifacts.ps1'
+$full = Join-Path $root 'full'
+& $builder -Scenario (Join-Path $PSScriptRoot 'Scenarios\FullChain.psd1') -Out $full | Out-Null
+& $tool -Path $full -EventScan Aggressive -FileSystemPath "$full\C\csv" -AmcachePath "$full\C\amc" -HayabusaPath "$full\Hayabusa.json" -OutputDir "$full\out" *> "$root\console-full.txt"
+$r = @{ Text = [IO.File]::ReadAllText("$full\out\Summary.txt"); Console = [IO.File]::ReadAllText("$root\console-full.txt") }
+foreach ($x in 'Timeline', 'Unmatched_Requests', 'All_Compiled_Files', 'Host_Events', 'Hayabusa_Alerts', 'Attackers', 'File_History', 'MITRE_Techniques') {
+    $r[$x] = @(if (-not (Test-Path -LiteralPath "$full\out\$x.csv") -or [IO.File]::ReadAllText("$full\out\$x.csv") -like 'No results*') { @() } else { @(Import-Csv -LiteralPath "$full\out\$x.csv") })
+}
+$att = @{}; foreach ($a in $r.Attackers) { $att[$a.IP] = $a }
+Check 'full chain: three attackers with their results' (@('A', 'B', 'C' | ? { $att[$sc.Attackers[$_]].Result -ne $sc.Truth[$_].Result }).Count) 0
+Check 'full chain: request counts' "$($att[$sc.Attackers.A].AttackRequests)/$($att[$sc.Attackers.B].AttackRequests)/$($att[$sc.Attackers.C].AttackRequests)" "$($sc.Truth.A.Requests)/$($sc.Truth.B.Requests)/$($sc.Truth.C.Requests)"
+$webA = @($r.Timeline | ? { $_.Source -eq 'WEB' -and $_.AttackerIPs -eq $sc.Attackers.A })
+Check 'full chain: attacker A steps in order' (($webA | % { $_.RequestId }) -join ',') ((@($sc.Compiled | ? { $_.Attacker -eq 'A' } | % { $_.ID })) -join ',')
+$i2 = 0; while ($i2 -lt $r.Timeline.Count -and -not ($r.Timeline[$i2].Source -eq 'WEB' -and $r.Timeline[$i2].RequestId -eq 'aaaa0002')) { $i2++ }
+$prevWeb = @($r.Timeline[0..($i2 - 1)] | ? { $_.Source -eq 'WEB' })[-1]
+Check 'full chain: step with command and read-back' "$($r.Timeline[$i2].Action)|$($prevWeb.Action)" 'FILE READ|COMMAND'
+$lat = @($r.Timeline | ? { $_.Source -eq 'HOST' -and $_.Details -like '*\\FILE01\C$*' })[0]
+Check 'full chain: lateral movement linked to A' "$($lat.AttackerIPs)|$($lat.IPBasis -ne 'Time window only')" "$($sc.Attackers.A)|True"
+Check 'full chain: exfiltration linked to A' "$([bool]@($r.Timeline | ? { $_.Details -like '*curl -T*' -and $_.AttackerIPs -eq $sc.Attackers.A })) $([bool]@($r.Timeline | ? { $_.Details -like '*certutil -urlcache*' -and $_.AttackerIPs -eq $sc.Attackers.A }))" 'True True'
+Check 'full chain: log clear reported' ([bool]($r.Text -match 'LOG CLEARED' -or @($r.Timeline | ? { $_.Action -eq 'LOG CLEARED' }).Count)) True
+$task = @($r.Timeline | ? { $_.Details -eq $sc.Truth.TaskRunCommand })[0]
+Check 'full chain: B task survives a broken tree' $task.AttackerIPs $sc.Attackers.B
+Check 'full chain: noise is not tied to an attacker' @($r.Timeline | ? { $_.AttackerIPs -match '198\.51\.100\.(50|99)|192\.0\.2\.' }).Count 0
+Check 'full chain: other attacks are not listed' @($r.Unmatched_Requests | ? { $_.URI -match 'OR\+1%3D1|jndi|/admin' -or $_.UserAgent -match 'jndi|sqlmap' }).Count 0
+Check 'full chain: refused request listed, never a row' "$(@($r.Unmatched_Requests | ? { $_.Note -like 'Refused*' }).Count) $(@($r.Timeline | ? { $_.Status -eq '400' -or $_.URI -like '*x%E2%80%A8*' }).Count)" '1 0'
+Check 'full chain: FILE01 events present' ([bool](@($r.Host_Events | ? { $_.Computer -eq 'FILE01' }).Count)) True
+$u = @($r.Timeline | ? { $_.Action -eq 'FILE CREATED' -and $_.Details -like '*\upd.exe' })[0]
+Check 'full chain: SHA1 from Amcache' "$($u.FileSHA1 -eq $sc.Amcache[0].SHA1) $($u.FileSHA1Source -like 'Amcache*')" 'True True'
+$life = @($r.File_History | ? { $_.Path -eq '\Windows\Temp\upd.exe' })[0]
+Check 'full chain: file life' "$([bool]$life.CreatedUtc) $([bool]$life.DeletedUtc)" 'True True'
+$g = Read-Graph "$full\out"
+$lanes = @($g.Data.nodes | % { $_.lane } | Select-Object -Unique)
+$ids = @{}; $g.Data.nodes | % { $ids[$_.id] = $true }
+Check 'full chain: graph' "$(@($sc.Truth.GraphLanes | ? { $_ -in $lanes }).Count) $(@($g.Data.edges | ? { -not ($ids.ContainsKey($_.from) -and $ids.ContainsKey($_.to)) }).Count) $(@($g.Data.nodes | ? { $_.lane -eq 'ip' }).Count)" "$($sc.Truth.GraphLanes.Count) 0 3"
+$noc = Join-Path $root 'full_noc'
+& $builder -Scenario (Join-Path $PSScriptRoot 'Scenarios\FullChain.psd1') -Out $noc -WithoutCompiled | Out-Null
+& $tool -Path $noc -EventScan Aggressive -FileSystemPath "$noc\C\csv" -AmcachePath "$noc\C\amc" -HayabusaPath "$noc\Hayabusa.json" -OutputDir "$noc\out" *> "$root\console-noc.txt"
+$att2 = @{}; foreach ($a in @(Import-Csv "$noc\out\Attackers.csv")) { $att2[$a.IP] = $a }
+$g2 = Read-Graph "$noc\out"
+Check 'full chain without .compiled: A and B still found' "$($att2[$sc.Attackers.A].Result)|$($att2[$sc.Attackers.B].Result)|$($att2[$sc.Attackers.C].Result)|$(@($g2.Data.nodes | ? { $_.lane -eq 'compiled' }).Count)" 'May have worked|May have worked|Tried only|0'
+
 # Windows can keep a log open for a few seconds after it was read.
 foreach ($try in 1..30) { try { Remove-Item -LiteralPath $root -Recurse -Force; break } catch { if ($try -eq 30) { "Could not delete $root" } else { Start-Sleep 1 } } }
 if ($script:fail) { "`n$($script:fail) FAILED"; exit 1 } else { "`nAll checks passed" }
