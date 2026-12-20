@@ -55,6 +55,10 @@ A live example built from the sample case is in [`sample/Attack_Timeline.html`](
 
 ![Attack graph page: summary cards, the graph of the made-up case and the filters](docs/attack-graph-html.png)
 
+The same page's **Unmatched requests** tab: every refused, repeated or unmatched request, counted by reason and by IP, in a sortable table.
+
+![Unmatched requests tab: reason and IP counts above a sortable table](docs/attack-unmatched-requests.png)
+
 ## How sure is each result?
 
 The tool says how it knows something, so you can check it.
