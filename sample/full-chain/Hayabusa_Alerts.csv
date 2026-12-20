@@ -1,0 +1,2 @@
+"TimeUtc","Level","Rule","Relation","AttackerIPs","IPCount","Step","TimelineAction","TimelineTimeUtc","TimelineRecordId","Computer","Channel","EventId","RecordId","MitreTags","Details","RuleFile","EventLog"
+"2026-11-20 10:10:10.400","medium","Web Shell Create Scheduled Task","Same event","203.0.113.11","1","16","HOST COMMAND","2026-11-20 10:10:10","32","WEB01","Microsoft-Windows-Sysmon/Operational","1","32","T1053.005","Cmdline: schtasks /create","",""
