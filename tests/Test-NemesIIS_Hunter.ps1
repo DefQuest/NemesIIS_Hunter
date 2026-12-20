@@ -916,6 +916,8 @@ Check 'graph: every edge joins two nodes' @($g.Data.edges | ? { -not $ids.Contai
 $page = @($nodes | ? { $_.lane -eq 'compiled' })[0]; $req = $ids[$page.parent]
 Check 'graph: page <- request <- attacker IP' "$($req.lane)/$($ids[$req.parent].lane)/$($ids[$req.parent].label)" 'web/ip/203.0.113.10'
 Check 'graph: order follows the timeline' (@($nodes | Sort-Object { [int]$_.order } | % { $_.order }) -join ',') ((0..($nodes.Count - 1)) -join ',')
+$viol = 0; $prevE = $null; foreach ($n in @($nodes | Sort-Object { [int]$_.order })) { if ($null -ne $prevE -and $n.utcEpochMs -lt ($prevE - 1000)) { $viol++ }; $prevE = $n.utcEpochMs }
+Check 'graph: time never goes backwards along order' $viol 0
 Check 'graph: refused request in the side tab, not a node' "$(@($nodes | ? { $_.lane -eq 'refused' }).Count)/$(@($g.Data.unmatched | ? { $_.note -like 'Refused*' } | % { "$($_.ip)/$($_.status)" }))" '0/203.0.113.10/400'
 Check 'graph: text cannot end the script block' "$(([regex]::Matches($g.Html, '</script>')).Count)/$(([regex]::Matches($g.Html, '<!--')).Count)" '2/0'
 Check 'graph: attacker text kept exactly' (@($nodes | ? { "$($_.uri)" -like "*</script><!--<img/src=x/onerror=alert(1)>*" }).Count -ge 1) True
@@ -935,6 +937,9 @@ Add-Compiled $d7 'default.aspx.a.compiled' (Code 'C') 'aaaa0001' $T0.AddMinutes(
 $r7 = Run $d7 @{ EventLogPath = "$d7\e"; EventScan = 'Aggressive' }; $g7 = Read-Graph "$d7\out"
 $cmd7 = @($g7.Data.nodes | ? { $_.lane -eq 'cmd' -and $_.detail -like '*enc*' })[0]
 Check 'graph: leading apostrophe removed from a -enc command' "$(@($r7.Timeline | ? { $_.Details -like "'-enc*" }).Count)/$($cmd7.detail)" '1/-enc SQBFAFgA'
+Check 'graph: host command becomes one cmd node' "$(@($g7.Data.nodes | ? { $_.lane -eq 'cmd' }).Count)/$(@($r7.Timeline | ? { $_.Source -eq 'HOST' }).Count)" '1/1'
+$n7 = @{}; foreach ($x in $g7.Data.nodes) { $n7[$x.id] = $x }; $c7 = $n7[$cmd7.parent]; $w7 = $n7[$c7.parent]; $i7 = $n7[$w7.parent]
+Check 'graph: host command <- page <- request <- IP' "$($c7.lane)/$($w7.lane)/$($i7.lane)/$($i7.label)" 'compiled/web/ip/203.0.113.10'
 $env:NEMESIIS_GRAPH_CAP = '5'; $ntfs = Join-Path $root 'ntfs'
 $rc = Run $ntfs @{ EventLogPath = "$ntfs\e"; FileSystemPath = "$ntfs\csv"; EventScan = 'Aggressive' }
 Remove-Item Env:NEMESIIS_GRAPH_CAP -ErrorAction SilentlyContinue
