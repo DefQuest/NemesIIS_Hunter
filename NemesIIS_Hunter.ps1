@@ -300,6 +300,10 @@ function Get-PayloadInfo([string]$Payload) {
 $winDir = '(?i)^(?:\\\?\?\\)?(?:[a-z]:|\\Device\\[^\\]+)\\Windows\\'
 $netDir = 'Microsoft\.NET\\Framework(?:64)?\\v[\d.]+\\'
 function Test-WebServer([string]$File) { $File -match ($winDir + '(?:System32|SysWOW64)\\inetsrv\\w3wp\.exe$') }
+# Programs an attacker often starts: they get a note when nothing ties them to the web server.
+function Test-KnownTool([string]$Process) {
+    (($Process -split '\\')[-1] -replace '(?i)\.exe$', '') -in 'cmd', 'powershell', 'pwsh', 'bitsadmin', 'curl', 'wget', 'cscript', 'wscript', 'certutil', 'mshta', 'net', 'net1', 'rundll32', 'regsvr32', 'schtasks', 'sc'
+}
 
 # The compilers that ASP.NET and PowerShell start by themselves, and the console window of a command.
 function Test-Helper([string]$File, [string]$Parent, [string]$Command) {
@@ -1229,6 +1233,7 @@ $sysmonSeen = @{}; $hashOfEvent = @{}; $amcacheSeen = @{}; $writeTimes = @{}    
 $hostRows = New-Object 'Collections.Generic.List[object]'      # host events that go into the timeline
 $found = New-Object 'Collections.Generic.List[object]'         # every finding, to tie to an IP
 $roots = New-Object 'Collections.Generic.List[object]'         # processes the web server started directly
+$spawned = New-Object 'Collections.Generic.List[object]'      # tasks and services a web command made Windows start later
 $leftOut = @(); $between = @()
 $dismStarts = @{}      # folders of DISM, with the time it started there
 $infoOf = @{}; $startsOf = @{}      # what is known about each event, and process starts by process ID
@@ -1411,13 +1416,20 @@ elseif ($EventLogPath) {
             $newPid = "$(if ($isSysmon) { $f['ProcessId'] } else { $f['NewProcessId'] })"
             if ($newPid -match '^0x') { $newPid = "$([Convert]::ToInt64($newPid, 16))" }
             $pidKey = "$($e.Computer)|$newPid"
+            # Started later by Windows itself (a task or a service): still the web server's doing.
+            $linkedRoot = $false
+            if (-not $isWeb -and $command -and $spawned.Count) {
+                $lineNow = Get-OneLine $command
+                $made = @($spawned | Where-Object { Test-Within $_.Command $lineNow })[0]
+                if ($made) { $isWeb = $true; $linkedRoot = $true; $fromWeb[$key] = $true; $root = $made.Root }
+            }
             $twin = if ($e.Twin) { $infoOf["$($e.Twin.Computer)|$($e.Twin.Id)|$($e.Twin.Record)"] }
             if ($twin) { $isWeb = $twin.IsWeb; $root = $twin.Root; $user = $twin.User; $fromWeb[$key] = $isWeb -or (Test-WebServer $process); $userOf[$key] = $user }
             $webPids[$pidKey] = $isWeb
 
             # Which command started this? The top one is tied to the web request that fits its start time.
             if ($isWeb -and -not $twin) {
-                if (-not (Test-WebServer $parent)) { $root = $rootOf[$parentKey] }
+                if (-not (Test-WebServer $parent) -and -not $linkedRoot) { $root = $rootOf[$parentKey] }
                 if (-not $root -and -not $isHelper) {
                     $name = ($process -split '\\')[-1] -replace '(?i)\.exe$', ''
                     # Which request, and so which IP, is decided below, when all commands are known.
@@ -1426,6 +1438,12 @@ elseif ($EventLogPath) {
                 }
             }
             $rootOf[$key] = $root; $rootOfPid[$pidKey] = $root; $helperIds[$key] = $isHelper
+            if ($isWeb -and $root -and $command) {
+                foreach ($m in [regex]::Matches($command, '(?i)(?:/tr|binPath=)\s+(?:"([^"]+)"|(\S+))')) {
+                    $made = if ($m.Groups[1].Success) { $m.Groups[1].Value } else { $m.Groups[2].Value }
+                    if ($made) { $spawned.Add([PSCustomObject]@{ Command = (Get-OneLine $made); Root = $root }) }
+                }
+            }
         } elseif ($isSysmon) {
             $process = "$($f['Image'])"; $user = "$($f['User'])"; $guid = "$($f['ProcessGuid'])"
             if ($e.Id -in 8, 10) {      # one process acting on another: use the one doing it
@@ -1475,7 +1493,7 @@ elseif ($EventLogPath) {
             if ($ha -and $ha -match '(?i)(?<![\w-])(iex|Invoke-Expression)(?![\w-])' -and $ha -match '(?i)(?<![\w-])(irm|iwr|Invoke-RestMethod|Invoke-WebRequest)(?![\w-])|DownloadString|Net\.WebClient' -and $ha -match '(?i)https?://') { $hits += , @('Medium', 'POWERSHELL DOWNLOAD CRADLE') }
             if ($e.Channel -like '*PowerShell*' -and $e.Id -in 400, 800, 4103, 4104) { $hits += , @('Low', 'POWERSHELL') }
         }
-        if ($isStart -and -not $isWeb -and $process -match '\\(cmd|powershell|pwsh)\.exe$') { $hits += , @('Low', 'SHELL, NOT FROM WEB SERVER') }
+        if ($isStart -and -not $isWeb -and (Test-KnownTool $process)) { $hits += , @('Low', 'KNOWN TOOL, NOT FROM WEB SERVER') }
         if (-not $hits.Count) { continue }
         $best = @(@('High', 'Medium', 'Low') | ForEach-Object { $level = $_; $hits | Where-Object { $_[0] -eq $level } | ForEach-Object { , $_ } })[0]
 
