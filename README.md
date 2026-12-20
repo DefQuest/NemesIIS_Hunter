@@ -1,4 +1,4 @@
-<p align="center">
+﻿<p align="center">
   <img src="docs/banner.svg" alt="NemesIIS Hunter - CVE-2026-142748" width="720">
 </p>
 
@@ -13,7 +13,7 @@
 
 Finds out what an attacker did on an IIS server through **NemesIIS (CVE-2026-142748)**, and writes it as one timeline.
 
-It starts from the `.compiled` files that ASP.NET leaves behind, finds the web request behind each one, and follows what that request did on the server. It is one PowerShell script, it only reads the evidence, and it needs no installation.
+It starts from the `.compiled` files that ASP.NET leaves behind (or, if they are gone, from the attack requests in the IIS logs), finds the web request behind each one, and follows what that request did on the server. It is one PowerShell script, it only reads the evidence, and it needs no installation.
 
 ![How it works: each kind of evidence answers one question, and the answers become one timeline](docs/how-it-works.svg)
 
@@ -69,7 +69,7 @@ The tool says how it knows something, so you can check it.
 
 | Column | Values |
 |---|---|
-| `Match` (request and `.compiled` file) | **Exact**: the same request ID is in both. **Probable**: no ID, but only one fits the time. **Ambiguous**: several fit. **None** |
+| `Match` (request and `.compiled` file) | **Exact**: the same request ID is in both. **Probable**: no ID, but only one fits the time. **Ambiguous**: several fit. **No file**: the request looks like the attack, but no `.compiled` file was found for it. **None** |
 | `IPBasis` (event and IP address) | From strong to weak: the request itself, reading the command's output, the only IP that fits the time, the IP named in the event. **Time window only** is weak |
 | `MITRE` | **Confirmed**: the command, event or file shows it. **Likely**: needs interpretation. **Not tied to the attacker**: only the time fits. **Hayabusa hint**: only a rule's tag says so. A failure is added, as in `[Confirmed, probably failed]` |
 | `FileSHA1Source` | Sysmon or Amcache. *Not recorded* means no log has the hash |

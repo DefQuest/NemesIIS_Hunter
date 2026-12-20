@@ -1,4 +1,12 @@
-# Change log
+﻿# Change log
+
+## 4.2
+
+- New: runs without `.compiled` files when the IIS logs hold the attack. The collection is found by its other files, and attack requests without a page file become timeline rows (match value `No file`), which never raise an attacker's result above "May have worked".
+- New: skip the `.compiled` files for a run with `-NoCompiled`.
+- New: a process that Windows starts later from a task or service a web command created is linked to that command's request, instead of only by time.
+- New: the note for programs an attacker often starts covers more of them (`bitsadmin`, `certutil`, `mshta`, `rundll32`, `regsvr32`, `schtasks`, `sc`, `net`, `net1`, `curl`, `cscript`, `wscript`, `wget`).
+- Changed: a run with no `.compiled` files and no attack request now stops with a message instead of writing an empty result.
 
 ## 4.1
 

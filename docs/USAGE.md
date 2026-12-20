@@ -1,4 +1,4 @@
-# How to use NemesIIS Hunter
+﻿# How to use NemesIIS Hunter
 
 A step-by-step guide for people who have never used it.
 
@@ -11,7 +11,7 @@ You need:
 
 - A Windows computer with **Windows PowerShell 5.1** (the one that comes with Windows).
 - Your evidence copied to a folder, for example `D:\case\Artifacts`.
-  The tool needs at least the `.compiled` files. It works best with IIS logs and event logs too.
+  The tool needs at least the `.compiled` files, or the attack requests in the IIS logs. It works best with IIS logs and event logs too.
 - Optional: Hayabusa, MFTECmd and AmcacheParser. They are separate projects and are not
   included. **Never download tools you did not plan to use.** The tool does not download anything.
 
@@ -258,7 +258,7 @@ The tool flags requests and events that **look** like the attack. These can be h
 
 | Message | What it means |
 |---|---|
-| `No 'Temporary ASP.NET Files' folder with .compiled files was found` | Wrong `-Path`, or the evidence has no `.compiled` files. Give the right folder |
+| `No attack was found: there are no .compiled files and no attack request in the IIS logs.` | Wrong `-Path`, or the evidence has neither. Give `-IisLogPath` or the right `-Path`. Give the right folder |
 | `Found more than one collection` | Choose one with `-Path` or `-CompiledPath` |
 | `No IIS logs were found` / `Several IIS log folders` | Give `-IisLogPath`. Without IIS logs there are no IP addresses |
 | `No Sysmon log found` | Fewer file and network events. Not an error |

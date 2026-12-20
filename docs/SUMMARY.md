@@ -1,4 +1,4 @@
-# NemesIIS Hunter in one page
+﻿# NemesIIS Hunter in one page
 
 > Results can contain false positives. Always check every finding against the raw
 > evidence before you report it. See [USAGE.md](USAGE.md#known-false-positives).
@@ -25,7 +25,7 @@ evidence folder is.
 
 | Evidence | Needed? | What it tells the tool |
 |---|---|---|
-| `.compiled` files (`Temporary ASP.NET Files`) | **Yes** | Which pages were compiled with injected code, and what that code does |
+| `.compiled` files (`Temporary ASP.NET Files`) | **No**, if the IIS logs hold the attack | Which pages were compiled with injected code, and what that code does |
 | IIS logs (`.log`) | For IP addresses | Which web request caused each file, and who sent it |
 | Event logs (`.evtx`), best with Sysmon | Optional | What ran on the server after the request |
 | `$MFT` and `$J` | Optional | Files created, renamed, deleted |
