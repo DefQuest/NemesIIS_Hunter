@@ -270,5 +270,5 @@ The tool flags requests and events that **look** like the attack. These can be h
 
 ## Reporting a problem
 
-Open an issue on GitHub. Give the version (v4.1) and the message you got.
+Open an issue on GitHub. Give the version (v4.2) and the message you got.
 Do not attach real evidence.

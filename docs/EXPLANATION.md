@@ -1,6 +1,6 @@
 # How NemesIIS Hunter works
 
-A walk through `NemesIIS_Hunter.ps1` (v4.1, about 3700 lines), in the order the script runs.
+A walk through `NemesIIS_Hunter.ps1` (v4.2, about 3850 lines), in the order the script runs.
 `NemesIIS_Hunter.ps1:220` means "file `NemesIIS_Hunter.ps1`, line 220".
 Line numbers are primarily from v4.0; the attack graph added in v4.1 (section 18) moved
 the lines after it.
