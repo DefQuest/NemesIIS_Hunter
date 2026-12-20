@@ -941,6 +941,7 @@ $g = Read-Graph "$d\out"
 Check 'request only rows: graph lanes' "$(@($g.Data.nodes | ? { $_.lane -eq 'web' }).Count)/$(@($g.Data.nodes | ? { $_.lane -eq 'compiled' }).Count)" '4/0'
 Check 'request only rows: graph edge strength 2' (@($g.Data.edges | ? { $_.strength -eq 2 }).Count -gt 0) True
 
+
 # Windows can keep a log open for a few seconds after it was read.
 foreach ($try in 1..30) { try { Remove-Item -LiteralPath $root -Recurse -Force; break } catch { if ($try -eq 30) { "Could not delete $root" } else { Start-Sleep 1 } } }
 if ($script:fail) { "`n$($script:fail) FAILED"; exit 1 } else { "`nAll checks passed" }
