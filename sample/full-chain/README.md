@@ -22,7 +22,7 @@ Without the forensic tools, leave out `-ToolsPath`: the builder then writes the
 ## What to open first
 
 1. `Summary.txt`: the three attackers and their results, then the MITRE list.
-2. `Attack_Timeline.html`, in the Manager view: A's nine-step chain, B's four
+2. `Attack_Timeline.html`, in the Manager view: A's fourteen-step chain, B's four
    steps, and the requests that stayed unmatched.
 
 `Timeline.csv` is the same table as text, `Host_Events.csv` has every host

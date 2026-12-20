@@ -995,6 +995,23 @@ $g = Read-Graph "$full\out"
 $lanes = @($g.Data.nodes | % { $_.lane } | Select-Object -Unique)
 $ids = @{}; $g.Data.nodes | % { $ids[$_.id] = $true }
 Check 'full chain: graph' "$(@($sc.Truth.GraphLanes | ? { $_ -in $lanes }).Count) $(@($g.Data.edges | ? { -not ($ids.ContainsKey($_.from) -and $ids.ContainsKey($_.to)) }).Count) $(@($g.Data.nodes | ? { $_.lane -eq 'ip' }).Count)" "$($sc.Truth.GraphLanes.Count) 0 3"
+Check 'ext: local user created' ([bool](@($r.Timeline | ? { $_.Details -like '*svc_help*' -and $_.MITRE -like '*T1136*' }).Count)) True
+$mk = @($r.Timeline | ? { $_.Details -like '*machine.config*' })[0]; $sam = @($r.Timeline | ? { $_.Details -like '*SAM.hiv*' })[0]
+Check 'ext: machine keys and hives copied' "$($mk.AttackerIPs) $($sam.AttackerIPs)" "$($sc.Attackers.A) $($sc.Attackers.A)"
+Check 'ext: BITS job' ([bool](@($r.Timeline | ? { $_.Details -like '*job1*' -and $_.MITRE -like '*T1197*' }).Count)) True
+$ws = @($r.Timeline | ? { $_.Action -eq 'FILE CREATED' -and $_.Details -like '*updates.aspx*' })[0]
+Check 'ext: web shell' "$([bool]$ws) $(@($r.Timeline | ? { $_.CompiledFile -like '*updates.aspx*' }).Count)" 'True 0'
+Check 'ext: firewall disabled' ([bool](@($r.Timeline | ? { $_.Details -like '*advfirewall*' }).Count)) True
+Check 'ext: old logs do not become steps' @($r.Timeline | ? { $_.Source -eq 'WEB' -and $_.EventTimeUtc -lt '2026-11-20' }).Count 0
+$logFilesIn = @(Get-ChildItem "$full\C\inetpub\logs\LogFiles\W3SVC1" -Filter *.log) + @(Get-Item "$full\C\Windows\System32\LogFiles\HTTPERR\httperr1.log")
+$logRows = 0; foreach ($f in $logFilesIn) { $logRows += @([IO.File]::ReadAllLines($f.FullName) | ? { $_ -and $_ -notlike '#*' }).Count }
+Check 'ext: the tool read all logs' "$($logFilesIn.Count - 1) $([int]([regex]::Match($r.Console, '\[\+\] (\d+) log lines').Groups[1].Value) -eq $logRows)" '8 True'
+$fullb = Join-Path $root 'full_before'
+& $builder -Scenario (Join-Path $PSScriptRoot 'Scenarios\FullChain.psd1') -Out $fullb | Out-Null
+Add-Content -LiteralPath "$fullb\C\inetpub\logs\LogFiles\W3SVC1\u_ex261114.log" -Value "2026-11-14 12:00:00 10.0.0.5 GET /Default.aspx - 80 - $($sc.Attackers.A) Mozilla/5.0 - 200 0 0 5"
+& $tool -Path $fullb -EventScan Aggressive -FileSystemPath "$fullb\C\csv" -AmcachePath "$fullb\C\amc" -HayabusaPath "$fullb\Hayabusa.json" -OutputDir "$fullb\out" *> "$root\console-before.txt"
+$attb = @{}; foreach ($a in @(Import-Csv "$fullb\out\Attackers.csv")) { $attb[$a.IP] = $a }
+Check 'ext: old logs are counted' ([bool]([int]$attb[$sc.Attackers.A].RequestsBeforeAttack -gt 0)) True
 $noc = Join-Path $root 'full_noc'
 & $builder -Scenario (Join-Path $PSScriptRoot 'Scenarios\FullChain.psd1') -Out $noc -WithoutCompiled | Out-Null
 & $tool -Path $noc -EventScan Aggressive -FileSystemPath "$noc\C\csv" -AmcachePath "$noc\C\amc" -HayabusaPath "$noc\Hayabusa.json" -OutputDir "$noc\out" *> "$root\console-noc.txt"
