@@ -12,6 +12,7 @@
       Ambiguous  No ID available. Several candidates fit; the closest unused one is shown.
       None       No request fits.
       Repeat     The same request was sent again after its page was compiled, so the page ran again.
+      No file    The request looks like the attack, but no .compiled file was found for it.
 
     Several attackers are kept apart by IP. Each IP has its own time window, from its first to its last
     attack request. Windows of IPs that only tried and failed are not searched.
@@ -855,14 +856,18 @@ foreach ($f in $injected) { if ($f.Match -eq 'Exact' -and $f.Request.Id) { $page
 $repeats = @($requests | Where-Object { -not $_.Used -and -not $_.Refused -and $_.Id -and $_.Time -and $_.Status -match '^[25]' -and $pageOf.ContainsKey($_.Id) } | ForEach-Object {
     $f = $pageOf[$_.Id]; [PSCustomObject]@{ Path = $f.Path; Time = $f.Time; Payload = $f.Payload; Match = 'Repeat'; Request = $_ }
 })
-$timeline = @(@($injected) + $repeats | ForEach-Object {
-    $r = $_.Request; $info = Get-PayloadInfo $_.Payload
+# Attack requests with no page file: kept as rows, marked so, and never raising an attacker's result.
+$fileless = @($requests | Where-Object { -not $_.Used -and -not $_.Refused -and $_.Time -and $_.Score -ge 5 -and -not ($_.Id -and $pageOf.ContainsKey($_.Id)) } | ForEach-Object {
+    [PSCustomObject]@{ Path = ''; Time = $_.Time; Payload = ''; Match = 'No file'; Request = $_ }
+})
+$timeline = @(@($injected) + $repeats + $fileless | ForEach-Object {
+    $r = $_.Request; $info = if ($_.Path) { Get-PayloadInfo $_.Payload } else { [PSCustomObject]@{ Action = ''; Details = 'No .compiled file was found, so it is not known what the page did.'; Capabilities = @(); Files = @() } }
     $fileUtc = $_.Time.AddSeconds($offset)
     [PSCustomObject][ordered]@{
         EventTimeUtc = Format-Utc $(if ($r -and $r.Time) { $r.Time } else { $fileUtc })
         Action = $info.Action; Details = ConvertTo-SafeText $info.Details; Match = $_.Match
         SourceIP = $r.SourceIP; Status = $r.Status; Method = $r.Method
-        CompiledTimeUtc = Format-Utc $fileUtc; IisTimeUtc = Format-Utc $r.Time; RequestId = $r.Id
+        CompiledTimeUtc = $(if ($_.Path) { Format-Utc $fileUtc } else { '' }); IisTimeUtc = Format-Utc $r.Time; RequestId = $r.Id
         URI = ConvertTo-SafeText $r.URI; UserAgent = ConvertTo-SafeText $r.UserAgent; ExtraLogFields = ConvertTo-SafeText $r.Extra
         Capabilities = $info.Capabilities; Files = ConvertTo-SafeText $info.Files; Payload = ConvertTo-SafeText ($_.Payload -replace '\s*[\r\n\u0085\u2028\u2029]+\s*', ' | ')
         CompiledFile = $_.Path; IisLog = $r.Log; IisLine = $r.Line
@@ -884,7 +889,7 @@ $allFiles = @($files | Sort-Object Time | ForEach-Object {
     [PSCustomObject][ordered]@{ FileTimeUtc = Format-Utc $_.Time.AddSeconds($offset); Injected = $_.Suspicious; Match = $_.Match; CompiledFile = $_.Path; SHA256 = $_.SHA256 }
 })
 
-$byMatch = @('Exact', 'Probable', 'Ambiguous', 'None', 'Repeat') | ForEach-Object { $m = $_; "$m $(@($timeline | Where-Object { $_.Match -eq $m }).Count)" }
+$byMatch = @('Exact', 'Probable', 'Ambiguous', 'None', 'Repeat', 'No file') | ForEach-Object { $m = $_; "$m $(@($timeline | Where-Object { $_.Match -eq $m }).Count)" }
 $times   = @(@($timeline | ForEach-Object { $_.EventTimeUtc }) + @($unmatched | Where-Object { $_.Level -eq 'Attack' } | ForEach-Object { $_.TimeUtc }) | Where-Object { $_ } | Sort-Object)
 $ips     = @($requests | Where-Object { $_.SourceIP -and ($_.Used -or $_.Score -ge 5) } | Group-Object SourceIP | Sort-Object Count -Descending | ForEach-Object { "$($_.Name) ($($_.Count))" })
 $badIps  = @($requests | Where-Object { $_.SourceIP -and ($_.Used -or $_.Score -ge 5) } | ForEach-Object { $_.SourceIP } | Select-Object -Unique)
@@ -943,7 +948,8 @@ $webRows = @($timeline | ForEach-Object {
 # Time windows: only of IPs whose attack worked or may have worked. Others are noise.
 foreach ($a in $attackers.Values) {
     $a.Rows = @($webRows | Where-Object { $_.IPs -contains $a.IP })
-    $a.Rank = if (@($a.Rows | Where-Object { $_.IPs.Count -eq 1 }).Count) { 4 } elseif ($a.Rows.Count) { 3 } elseif (@($a.Requests | Where-Object { $_.Status -match '^2' }).Count) { 2 } else { 1 }
+    $strong = @($a.Rows | Where-Object { $_.Row.Match -ne 'No file' })      # a request without a page proves nothing alone
+    $a.Rank = if (@($strong | Where-Object { $_.IPs.Count -eq 1 }).Count) { 4 } elseif ($strong.Count) { 3 } elseif (@($a.Requests | Where-Object { $_.Status -match '^2' }).Count) { 2 } else { 1 }
     $a.Result = @('', 'Tried only', 'May have worked', 'Code may have run (other IPs fit too)', 'Code ran')[$a.Rank]
 }
 $windows = @($attackers.Values | Where-Object { $_.Rank -ge 2 -and $_.First } | ForEach-Object { [PSCustomObject]@{ IP = $_.IP; First = $_.First; Last = $_.Last } })
@@ -2702,7 +2708,7 @@ function Get-GraphEpoch([long]$Ticks) { [long][Math]::Floor(($Ticks - 6213559680
 function Get-GraphStrength($Row, [string]$Why) {      # 3 strong, 2 medium, 1 weak: the weakest sign wins
     $count = 0; [void][int]::TryParse("$($Row.IPCount)", [ref]$count)
     if ("$($Row.Match)" -in 'Ambiguous', 'None' -or "$($Row.IPBasis)" -eq 'Time window only' -or $count -gt 1 -or $Why -eq 'Same step only') { return 1 }
-    if ("$($Row.Match)" -in 'Probable', 'Repeat' -or $Why -eq 'Closest time') { return 2 }
+    if ("$($Row.Match)" -in 'Probable', 'Repeat', 'No file' -or $Why -eq 'Closest time') { return 2 }
     3
 }
 function New-GraphNode([string]$Lane, [string]$Kind, $Row, [double]$Order, [long]$Epoch, [string]$Label, [string]$Detail) {
@@ -3749,6 +3755,7 @@ foreach ($row in $combined) { foreach ($ip in @($row.AttackerIPs -split ', ' | W
 if ($rowsOfIp.Count -gt 1) {
     [void][IO.Directory]::CreateDirectory($byIp)
     foreach ($ip in $rowsOfIp.Keys) {
+        if (-not @($rowsOfIp[$ip] | Where-Object { $_.Match -ne 'No file' }).Count) { continue }      # an IP that only tried gets no timeline
         $number = @{}
         $rows = @($rowsOfIp[$ip] | ForEach-Object {
             $copy = $_.PSObject.Copy()

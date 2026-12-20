@@ -89,7 +89,7 @@ Add-Compiled $d 'other.aspx.c.compiled' "System.IO.File.WriteAllText(${lq}C:\ine
     (LogLine $t1.AddHours(3).AddSeconds(1) "/x$tail"),
     '#Fields: date time c-ip cs-method cs-uri-stem sc-status X-Forwarded-For',
     "2026-11-20 10:05:00 198.51.100.99 GET /%27cccc3333$tail 500 192.0.2.44", "2026-11-20 10:06:00 198.51.100.99 GET /$tail"))
-$r = Run $d; $by = @{}; $r.Timeline | % { $by[(Split-Path $_.CompiledFile -Leaf)] = $_ }
+$r = Run $d; $by = @{}; $r.Timeline | ? { $_.CompiledFile } | % { $by[(Split-Path $_.CompiledFile -Leaf)] = $_ }
 Check 'file days later gets no IP' "$($by['default.aspx.b.compiled'].Match)|$($by['default.aspx.b.compiled'].SourceIP)" 'None|'
 Check 'lone file and request are Probable' $by['default.aspx.e.compiled'].Match 'Probable'
 Check 'mid-file header change' "$($by['other.aspx.c.compiled'].SourceIP) $($by['other.aspx.c.compiled'].Status)" '198.51.100.99 500'
@@ -917,6 +917,29 @@ if (Get-Command node -ErrorAction SilentlyContinue) {      # developer check onl
     $js = [regex]::Matches($g.Html, '(?s)<script>(.*?)</script>')[0].Groups[1].Value; [IO.File]::WriteAllText("$root\page.js", $js)
     & node --check "$root\page.js" *> $null; Check 'graph: page script parses (node)' $LASTEXITCODE 0
 }
+
+
+'Requests without a page file'
+$d = New-Case 'reqrows'; [void][IO.Directory]::CreateDirectory("$d\h")
+[IO.File]::WriteAllLines("$d\l\u_ex.log", [string[]]@($hdr,
+    (LogLine (At '10:00:00') "/'aaaa0001$tail" 200),
+    (LogLine (At '10:00:05') "/'aaaa0002$tail" 200),
+    (LogLine (At '10:00:09') "/'aaaa0003$tail" 404),
+    (LogLine (At '10:10:00') "/'bbbb0001$tail" 200 '198.51.100.77')))
+[IO.File]::WriteAllLines("$d\h\httperr1.log", [string[]]@('#Software: Microsoft HTTP API 2.0', '#Fields: date time c-ip c-port s-ip s-port cs-version cs-method cs-uri sc-status s-siteid s-reason s-queuename', "$($T0.AddMinutes(10).AddSeconds(2).ToString('yyyy-MM-dd HH:mm:ss')) 203.0.113.10 49152 10.0.0.5 80 HTTP/1.1 GET /(X(A))/x%E2%80%A8.aspx 400 1 URL -"))
+$r = Run $d @{ HttpErrPath = "$d\h" }
+$web = @($r.Timeline | ? { $_.Source -eq 'WEB' })
+Check 'request only rows: one per attack request' $web.Count 4
+Check 'request only rows: marked and with no action' "$(@($web | ? { $_.Match -eq 'No file' }).Count) $(@($web | ? { $_.Action }).Count)" '4 0'
+Check 'request only rows: a 404 is kept' @($web | ? { $_.Status -eq '404' }).Count 1
+Check 'request only rows: each carries its own IP' @($web | ? { $_.AttackerIPs -ne $_.SourceIP -or $_.IPCount -ne 1 }).Count 0
+Check 'request only rows: never Code ran' @($r.Attackers | ? { $_.Result -like 'Code*' }).Count 0
+Check 'request only rows: May have worked' (@($r.Attackers | ? { $_.IP -eq '203.0.113.10' })[0].Result) 'May have worked'
+Check 'request only rows: refused listed, not a row' "$(@($web | ? { $_.Status -eq '400' }).Count) $(@($r.Unmatched_Requests | ? { $_.Note -like 'Refused*' }).Count)" '0 1'
+Check 'request only rows: counted in the summary' ($r.Text -match 'No file 4') True
+$g = Read-Graph "$d\out"
+Check 'request only rows: graph lanes' "$(@($g.Data.nodes | ? { $_.lane -eq 'web' }).Count)/$(@($g.Data.nodes | ? { $_.lane -eq 'compiled' }).Count)" '4/0'
+Check 'request only rows: graph edge strength 2' (@($g.Data.edges | ? { $_.strength -eq 2 }).Count -gt 0) True
 
 # Windows can keep a log open for a few seconds after it was read.
 foreach ($try in 1..30) { try { Remove-Item -LiteralPath $root -Recurse -Force; break } catch { if ($try -eq 30) { "Could not delete $root" } else { Start-Sleep 1 } } }
