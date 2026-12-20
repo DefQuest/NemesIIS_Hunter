@@ -49,7 +49,7 @@ If more than one IP is in the timeline, each also gets its own in the `By_IP` fo
 
 ### The same case as a graph
 
-Open `Attack_Timeline.html` from the results folder in Edge, Chrome or Firefox. It needs no internet. The page draws the attack in lanes, from attacker IP through web request and injected page to commands, file changes and alerts. Click any node to see the link, the ATT&CK technique and the raw evidence. Switch to Manager view for the short story and the core chain, or print it as a PDF report.
+Open `Attack_Timeline.html` from the results folder in Edge, Chrome or Firefox. It needs no internet. The page draws the attack in lanes, from attacker IP through web request and injected page to commands, file changes and alerts. Click any node to see the link, the ATT&CK technique and the raw evidence. Switch to Manager view for the short story and the core chain, or print it as a PDF report. The **Unmatched requests** tab lists every suspicious request that never became an attack step — HTTP.sys refusals, repeats, and requests with no `.compiled` file — grouped by IP, so failed probes and scans stay visible without cluttering the timeline.
 
 A live example built from the sample case is in [`sample/Attack_Timeline.html`](sample/Attack_Timeline.html): download it and open it in a browser.
 

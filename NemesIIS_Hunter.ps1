@@ -2731,15 +2731,8 @@ function ConvertTo-GraphPayload {
             }
         }
     }
-    # Refused requests of attacker IPs: never linked, so they stand alone.
-    $attackerIps = @{}; foreach ($a in $attackerRows) { $attackerIps[$a.IP] = $a }
+    # Refused and other unmatched requests are shown in the side tab, not on the timeline.
     $placeAt = { param([long]$Epoch) $before = @($nodes | Where-Object { $_.utcEpochMs -le $Epoch } | ForEach-Object { $_.order } | Measure-Object -Maximum).Maximum; if ($null -eq $before) { -10 } else { $before + 0.25 } }
-    foreach ($u in @($unmatched | Where-Object { $_.Note -like 'Refused*' -and $attackerIps.ContainsKey("$($_.SourceIP)") })) {
-        $time = [datetime]::ParseExact($u.TimeUtc, 'yyyy-MM-dd HH:mm:ss', $inv, $utc); $epoch = Get-GraphEpoch $time.Ticks; $uri = Get-GraphText "$($u.URI)"
-        $node = New-GraphNode 'refused' 'REFUSED' $null (& $placeAt $epoch) $epoch ("HTTP.sys $($u.Status) $(Get-GraphCut $uri 24)".Trim()) $uri
-        $node.utc = $u.TimeUtc; $node.ips = @($u.SourceIP); $node.ipBasis = 'Request'; $node.status = "$($u.Status)"; $node.method = "$($u.Method)"; $node.uri = $uri
-        $node.userAgent = Get-GraphText "$($u.UserAgent)"; $node.evidence = "$($u.IisLog) line $($u.IisLine)"; $node.raw = $node.uri; $node.why = 'Not linked'; & $add $node
-    }
     # One node per attacker IP, just before its first item.
     $ipNode = @{}
     foreach ($a in $attackerRows) {
@@ -2773,13 +2766,16 @@ function ConvertTo-GraphPayload {
         }
     }
     foreach ($node in $nodes) { if (-not $node.parent -and -not $node.strength) { $node.strength = Get-GraphStrength ([PSCustomObject]@{ IPBasis = $node.ipBasis; IPCount = $node.ips.Count; Match = $node.match }) '' } }
-    # Too many items make the page slow: drop file changes, then deletions, oldest first. All stay in the CSV files.
+    # Too many items make the page slow: drop file changes, then deletions, oldest first, then other items if still over. All stay in the CSV files.
     $total = $nodes.Count; $kept = $nodes
     if ($total -gt $graphNodeCap) {
         $drop = @{}; $over = $total - $graphNodeCap
         foreach ($op in 'changed', 'deleted') { foreach ($n1 in @($nodes | Where-Object { $_.fileOp -eq $op } | Sort-Object { $_.order })) { if ($drop.Count -ge $over) { break }; $drop[$n1.id] = $true } }
+        if ($drop.Count -lt $over) { foreach ($n1 in @($nodes | Where-Object { $_.lane -eq 'file' -and -not $drop.ContainsKey($_.id) } | Sort-Object { $_.order })) { if ($drop.Count -ge $over) { break }; $drop[$n1.id] = $true } }
+        if ($drop.Count -lt $over) { foreach ($lane in 'alert', 'compiled') { foreach ($n1 in @($nodes | Where-Object { $_.lane -eq $lane -and -not $drop.ContainsKey($_.id) } | Sort-Object { $_.order })) { if ($drop.Count -ge $over) { break }; $drop[$n1.id] = $true } } }
+        if ($drop.Count -lt $over) { foreach ($n1 in @($nodes | Where-Object { -not $drop.ContainsKey($_.id) } | Sort-Object { $_.order })) { if ($drop.Count -ge $over) { break }; $drop[$n1.id] = $true } }
         $kept = @($nodes | Where-Object { -not $drop.ContainsKey($_.id) }); $edges = @($edges | Where-Object { -not $drop.ContainsKey($_.to) -and -not $drop.ContainsKey($_.from) })
-        if ($drop.Count) { Add-Warning "Attack_Timeline.html shows $($kept.Count) of $total items (file changes and deletions left out). All are in the CSV files." }
+        Add-Warning "Attack_Timeline.html shows $($kept.Count) of $total items (oldest items left out; file changes and deletions first). All are in the CSV files."
     }
     $kept = @($kept | Sort-Object { $_.order }); for ($j = 0; $j -lt $kept.Count; $j++) { $kept[$j].order = $j }
 
@@ -2805,6 +2801,7 @@ function ConvertTo-GraphPayload {
         commands = @($kept | Where-Object { $_.lane -eq 'cmd' }).Count; filesCreated = @($kept | Where-Object { $_.fileOp -eq 'created' }).Count
         filesDeleted = @($kept | Where-Object { $_.fileOp -eq 'deleted' }).Count; alerts = @($kept | Where-Object { $_.lane -eq 'alert' }).Count
         confirmedTechniques = @($techniqueRows | Where-Object { $_.Level -eq 'Confirmed' } | ForEach-Object { $_.TechniqueId } | Select-Object -Unique | Sort-Object)
+        unmatchedCount = $unmatched.Count
         story = $story; caveat = 'Results can contain false positives. Check every finding against the raw evidence before you report it.'
     }
     $hostName = @($hostEvents | ForEach-Object { $_.Computer } | Where-Object { $_ } | Select-Object -First 1)[0]
@@ -2812,10 +2809,12 @@ function ConvertTo-GraphPayload {
     $meta = [ordered]@{ tool = 'NemesIIS Hunter'; version = '4.1'; runUtc = (Format-Utc (Get-Date).ToUniversalTime()); cve = 'CVE-2026-142748'; host = "$hostName"; sources = $sources }
     $meta.capped = $total -gt $kept.Count; $meta.total = $total; $meta.shown = $kept.Count; $meta.warnings = $warnings.Count
     $edgeList = @($edges | ForEach-Object { $_ })      # @(`$list) of a generic list fails on Windows PowerShell 5.1
+    $unmatchedList = @($unmatched | ForEach-Object {
+        [ordered]@{ utc = "$($_.TimeUtc)"; level = "$($_.Level)"; note = "$($_.Note)"; ip = "$($_.SourceIP)"; status = "$($_.Status)"; method = "$($_.Method)"; id = "$($_.RequestId)"; signs = "$($_.Signs)"; uri = Get-GraphText "$($_.URI)"; ua = Get-GraphText "$($_.UserAgent)"; log = "$($_.IisLog)"; line = "$($_.IisLine)" }
+    })
     $lanes = @(
         [ordered]@{ key = 'ip'; label = 'Attacker' }
         [ordered]@{ key = 'web'; label = 'Web request' }
-        [ordered]@{ key = 'refused'; label = 'Refused by HTTP.sys' }
         [ordered]@{ key = 'compiled'; label = 'Injected page (.compiled)' }
         [ordered]@{ key = 'cmd'; label = 'Command / program' }
         [ordered]@{ key = 'file'; label = 'File change' }
@@ -2824,7 +2823,7 @@ function ConvertTo-GraphPayload {
     $tacticOrder = @('Reconnaissance', 'Resource Development', 'Initial Access', 'Execution', 'Persistence', 'Privilege Escalation', 'Stealth', 'Defense Impairment', 'Defense Evasion', 'Credential Access', 'Discovery', 'Lateral Movement', 'Collection', 'Command and Control', 'Exfiltration', 'Impact', 'Unmapped')
     $usedTactics = @($kept | ForEach-Object { $_.mitreTactics } | Where-Object { $_ } | Select-Object -Unique)
     $tactics = @($tacticOrder | Where-Object { $usedTactics -contains $_ })
-    [ordered]@{ schema = 1; meta = $meta; summary = $summary; lanes = $lanes; tactics = $tactics; nodes = $kept; edges = $edgeList }
+    [ordered]@{ schema = 1; meta = $meta; summary = $summary; lanes = $lanes; tactics = $tactics; nodes = $kept; edges = $edgeList; unmatched = $unmatchedList }
 }
 function Export-AttackTimelineHtml($Graph, [string]$Path) {
     $json = ConvertTo-Json -InputObject $Graph -Depth 8 -Compress
@@ -2846,7 +2845,7 @@ $graphTemplate = @'
   color-scheme: light;
   --page: #f4f6f9; --surface: #ffffff; --surface-2: #f9fafb; --ink: #191919; --ink-2: #666666;
   --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,.10); --edge: #666666; --bridge: #0e7490;
-  --l-ip: #257de0; --l-web: #f47230; --l-refused: #00b894; --l-compiled: #f2a600; --l-cmd: #ee7fac; --l-file: #008a17; --l-alert: #6a4ce2;
+  --l-ip: #257de0; --l-web: #f47230; --l-compiled: #f2a600; --l-cmd: #ee7fac; --l-file: #008a17; --l-alert: #6a4ce2;
   --on-compiled: #0b0b0b;
   --rib-strong: #257de0; --rib-mid: #84b9f3;
   --wm-letters: #012456; --wm-shadow: #012456; --wm-box: #0e7490; --wm-text: #012456; --wm-opacity: .05;
@@ -2858,7 +2857,7 @@ $graphTemplate = @'
     color-scheme: dark;
     --page: #0b1424; --surface: #0f1b2d; --surface-2: #13233a; --ink: #e6edf3; --ink-2: #9fb0c3;
     --grid: #1e2e45; --axis: #34465f; --border: rgba(255,255,255,.10); --edge: #9fb0c3; --bridge: #3bd6f5;
-    --l-ip: #338ced; --l-web: #e76624; --l-refused: #00a888; --l-compiled: #d28e05; --l-cmd: #e24d8b; --l-file: #0aac23; --l-alert: #9887ef;
+    --l-ip: #338ced; --l-web: #e76624; --l-compiled: #d28e05; --l-cmd: #e24d8b; --l-file: #0aac23; --l-alert: #9887ef;
     --on-compiled: #ffffff; --rib-strong: #338ced; --rib-mid: #1757ac;
     --wm-letters: #ffe14d; --wm-shadow: #b8a22e; --wm-box: #3bd6f5; --wm-text: #e6edf3; --wm-opacity: .06;
   }
@@ -2867,7 +2866,7 @@ $graphTemplate = @'
   color-scheme: dark;
   --page: #0b1424; --surface: #0f1b2d; --surface-2: #13233a; --ink: #e6edf3; --ink-2: #9fb0c3;
   --grid: #1e2e45; --axis: #34465f; --border: rgba(255,255,255,.10); --edge: #9fb0c3; --bridge: #3bd6f5;
-  --l-ip: #338ced; --l-web: #e76624; --l-refused: #00a888; --l-compiled: #d28e05; --l-cmd: #e24d8b; --l-file: #0aac23; --l-alert: #9887ef;
+  --l-ip: #338ced; --l-web: #e76624; --l-compiled: #d28e05; --l-cmd: #e24d8b; --l-file: #0aac23; --l-alert: #9887ef;
   --on-compiled: #ffffff; --rib-strong: #338ced; --rib-mid: #1757ac;
   --wm-letters: #ffe14d; --wm-shadow: #b8a22e; --wm-box: #3bd6f5; --wm-text: #e6edf3; --wm-opacity: .06;
 }
@@ -2955,7 +2954,16 @@ body.no-filters #filters { display: none; }
 #labels .clickable { pointer-events: auto; cursor: pointer; }
 [hidden] { display: none !important; }
 #empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--ink-2); z-index: 3; text-align: center; padding: 20px; }
-#tableView { max-height: 560px; overflow: auto; }
+#tableView, #failedView { max-height: 560px; overflow: auto; }
+body.onfailed #filters { display: none; }
+#failedView .none { color: var(--ink-2); padding: 12px; }
+#failedView .fsum { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+#failedView .fhead { font-size: 13px; }
+#failedView .fchips, #failedView .fips { display: flex; flex-wrap: wrap; gap: 6px; }
+#failedView .fchip { font-size: 12px; padding: 2px 8px; border: 1px solid var(--border); border-radius: 12px; color: var(--ink); }
+#failedView .fchip.mono { font-variant-numeric: tabular-nums; }
+#failedView th { cursor: pointer; }
+#failedView th:hover { color: var(--ink); }
 table { border-collapse: collapse; width: 100%; }
 th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
 th { position: sticky; top: 0; background: var(--surface); color: var(--ink-2); font-weight: 600; font-size: 12px; }
@@ -2980,7 +2988,7 @@ svg text { font-family: system-ui, "Segoe UI", sans-serif; }
 .node { cursor: pointer; }
 .node .shape { stroke: var(--surface); stroke-width: 2; }
 .n-ip .shape { fill: var(--l-ip); } .n-ip .ring { fill: none; stroke: var(--l-ip); stroke-width: 1.5; }
-.n-web .shape { fill: var(--l-web); } .n-refused .shape { fill: var(--l-refused); } .n-compiled .shape { fill: var(--l-compiled); }
+.n-web .shape { fill: var(--l-web); } .n-compiled .shape { fill: var(--l-compiled); }
 .n-cmd .shape { fill: var(--l-cmd); } .n-file .shape { fill: var(--l-file); } .n-alert .shape { fill: var(--l-alert); }
 .node .glyph { fill: #ffffff; font-size: 10px; font-weight: 700; pointer-events: none; }
 .n-compiled .glyph { fill: var(--on-compiled); }
@@ -3030,7 +3038,7 @@ footer { padding: 6px 20px 20px; color: var(--ink-2); font-size: 12px; }
   :root, :root[data-theme="dark"] {
     color-scheme: light; --page: #ffffff; --surface: #ffffff; --surface-2: #f4f6f9; --ink: #191919; --ink-2: #555555; --grid: #dddddd; --axis: #bbbbbb;
     --border: rgba(11,11,11,.18); --edge: #555555; --bridge: #0e7490;
-    --l-ip: #257de0; --l-web: #f47230; --l-refused: #00b894; --l-compiled: #f2a600; --l-cmd: #ee7fac; --l-file: #008a17; --l-alert: #6a4ce2; --on-compiled: #0b0b0b;
+    --l-ip: #257de0; --l-web: #f47230; --l-compiled: #f2a600; --l-cmd: #ee7fac; --l-file: #008a17; --l-alert: #6a4ce2; --on-compiled: #0b0b0b;
     --rib-strong: #257de0; --rib-mid: #84b9f3; --wm-letters: #012456; --wm-shadow: #012456; --wm-box: #0e7490; --wm-text: #012456; --wm-opacity: .07;
   }
   body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -3101,6 +3109,7 @@ footer { padding: 6px 20px 20px; color: var(--ink-2); font-size: 12px; }
       <span class="seg" role="group" aria-label="Tabs">
         <button type="button" id="tGraph" aria-pressed="true">Graph</button>
         <button type="button" id="tTable" aria-pressed="false">Evidence table</button>
+        <button type="button" id="tFailed" aria-pressed="false">Unmatched requests</button>
       </span>
     </div>
     <div id="graphView">
@@ -3110,6 +3119,7 @@ footer { padding: 6px 20px 20px; color: var(--ink-2); font-size: 12px; }
       <div id="empty" hidden></div>
     </div>
     <div id="tableView" hidden></div>
+    <div id="failedView" hidden></div>
     <div id="legend" aria-label="Legend"></div>
   </section>
   <aside id="inspector" class="panel" hidden aria-label="Details of the selected item"></aside>
@@ -3123,7 +3133,7 @@ footer { padding: 6px 20px 20px; color: var(--ink-2); font-size: 12px; }
 var D = JSON.parse(document.getElementById('graph-data').textContent);
 var SVG = 'http://www.w3.org/2000/svg';
 var LANES = [
-  { key: 'ip', label: 'Attacker' }, { key: 'web', label: 'Web request' }, { key: 'refused', label: 'Refused by HTTP.sys' },
+  { key: 'ip', label: 'Attacker' }, { key: 'web', label: 'Web request' },
   { key: 'compiled', label: 'Injected page (.compiled)' }, { key: 'cmd', label: 'Command / program' }, { key: 'file', label: 'File change' },
   { key: 'alert', label: 'Alert (Sigma / Hayabusa)' }
 ];
@@ -3138,7 +3148,7 @@ var WHY = { 'Same record': 'the same log record', 'IP of the request': 'the IP i
 var LEVEL_ICON = { good: '\u2713', warning: '!', serious: '\u25B2', critical: '\u2B23' };
 var LABEL_W = 200, SLOT = 64, GAP = 30, LANE_H = 78, LANE_MIN = 26, TOP = 24, AXIS_H = 40;
 
-var nodes = D.nodes || [], edges = D.edges || [], meta = D.meta || {}, sum = D.summary || {};
+var nodes = D.nodes || [], edges = D.edges || [], meta = D.meta || {}, sum = D.summary || {}, unmatched = D.unmatched || [];
 var byId = {}, children = {};
 nodes.forEach(function (n) { byId[n.id] = n; n.ips = n.ips || []; n.mitre = n.mitre || []; n.mitreIds = n.mitreIds || []; n.mitreTactics = n.mitreTactics || []; n.strength = n.strength || 3; });
 nodes.forEach(function (n) { if (n.parent && byId[n.parent]) { (children[n.parent] = children[n.parent] || []).push(n.id); } });
@@ -3181,8 +3191,8 @@ function setAll(v) {
 }
 function preset(name) {
   setAll(true); S.preset = name;
-  if (name === 'core') { S.lanes.refused = false; S.ops.changed = false; S.ops.deleted = false; S.onlyLed = true; }
-  if (name === 'webfiles') { S.lanes.cmd = false; S.lanes.alert = false; S.lanes.refused = false; }
+  if (name === 'core') { S.ops.changed = false; S.ops.deleted = false; S.onlyLed = true; S.str[1] = false; }
+  if (name === 'webfiles') { S.lanes.cmd = false; S.lanes.alert = false; }
 }
 function isVisible(n) {
   if (!S.lanes[n.lane]) return false;
@@ -3200,7 +3210,7 @@ function buildHeader() {
   $('hostName').textContent = meta.host ? '\u2014 ' + meta.host : '';
   $('runLine').textContent = (meta.tool || 'NemesIIS Hunter') + ' v' + (meta.version || '') + ' \u00B7 ' + (meta.cve || '') + ' \u00B7 generated ' + (meta.runUtc || '') + ' UTC';
   $('caveat').textContent = sum.caveat || '';
-  if (meta.capped) { var nb = $('notice'); nb.hidden = false; nb.textContent = 'This page shows ' + meta.shown + ' of ' + meta.total + ' items, to stay fast. File changes and deletions were left out first. All items are in Timeline.csv.'; }
+  if (meta.capped) { var nb = $('notice'); nb.hidden = false; nb.textContent = 'This page shows ' + meta.shown + ' of ' + meta.total + ' items, to stay fast. Oldest items were left out; file changes and deletions first. All items are in Timeline.csv.'; }
   var cards = $('cards'); cards.textContent = '';
   var lv = sum.worstResultLevel || 'good';
   var c = el('div', 'card status lv-' + lv); c.appendChild(el('div', 'k', 'How far the attacker got'));
@@ -3294,14 +3304,12 @@ function shape(n) {
   switch (n.lane) {
     case 'ip': g.appendChild(sv('circle', { r: 11, class: 'ring' })); s = sv('circle', { r: 7 }); break;
     case 'web': s = sv('rect', { x: -9, y: -7, width: 18, height: 14, rx: 4 }); break;
-    case 'refused': s = sv('rect', { x: -8, y: -8, width: 16, height: 16 }); break;
     case 'compiled': s = sv('path', { d: 'M-7,-9 H3 L7,-5 V9 H-7 Z' }); break;
     case 'cmd': s = sv('path', { d: 'M9,0 L4.5,7.8 H-4.5 L-9,0 L-4.5,-7.8 H4.5 Z' }); break;
     case 'file': s = sv('rect', { x: -7.5, y: -7.5, width: 15, height: 15, rx: 2 }); break;
     default: s = sv('path', { d: 'M0,-9 L9,7 H-9 Z' });
   }
   s.setAttribute('class', 'shape'); g.appendChild(s);
-  if (n.lane === 'refused') g.appendChild(sv('path', { d: 'M-6,6 L6,-6', stroke: '#ffffff', 'stroke-width': 2 }));
   if (n.lane === 'compiled') g.appendChild(sv('path', { d: 'M3,-9 V-5 H7', fill: 'none', stroke: 'var(--surface)', 'stroke-width': 1.2 }));
   if (n.lane === 'file') { var op = FILE_OPS.filter(function (o) { return o[0] === n.fileOp; })[0]; if (op) g.appendChild(sv('text', { class: 'glyph', 'text-anchor': 'middle', y: 3.5 }, op[2])); }
   return g;
@@ -3528,6 +3536,64 @@ function buildTable(list) {
   t.appendChild(tb); wrap.appendChild(t);
 }
 
+// ---------- unmatched / failed requests side tab ----------
+var fSort = { key: 't', dir: 1 };
+function fIp(u) { return u.ip || '(no IP)'; }
+function fSortKey(u, key) {
+  if (key === 'ip') { var m = (u.ip || '').match(/\d+/g); return m ? m.map(function (x) { return ('000' + x).slice(-3); }).join('.') : ''; }
+  if (key === 't') return u.utc || '';
+  return (u[key] || '') + '';
+}
+function buildFailed() {
+  var wrap = $('failedView'); wrap.textContent = '';
+  if (!unmatched.length) { wrap.appendChild(el('p', 'none', 'No unmatched requests. Every suspicious request was tied to an injected page.')); return; }
+  var byIp = {}, byNote = {};
+  unmatched.forEach(function (u) { var k = fIp(u); byIp[k] = (byIp[k] || 0) + 1; var n = u.note || '(unknown)'; byNote[n] = (byNote[n] || 0) + 1; });
+  var sum = el('div', 'fsum');
+  var head = el('div', 'fhead'); head.appendChild(el('strong', null, unmatched.length + ' unmatched request(s) — these never became an attack step in the graph.'));
+  sum.appendChild(head);
+  var chips = el('div', 'fchips');
+  Object.keys(byNote).sort(function (a, b) { return byNote[b] - byNote[a]; }).forEach(function (t) {
+    var c = el('span', 'fchip'); c.appendChild(document.createTextNode(t + ' \u00d7 ' + byNote[t])); chips.appendChild(c);
+  });
+  sum.appendChild(chips);
+  var ips = el('div', 'fips');
+  Object.keys(byIp).sort(function (a, b) { return byIp[b] - byIp[a]; }).forEach(function (ip) {
+    var c = el('span', 'fchip mono'); c.appendChild(document.createTextNode(ip + ' \u00d7 ' + byIp[ip])); ips.appendChild(c);
+  });
+  sum.appendChild(ips);
+  wrap.appendChild(sum);
+  var cols = [['t', 'Time (UTC)'], ['note', 'What'], ['level', 'Level'], ['ip', 'IP'], ['method', 'Method'], ['status', 'Status'], ['id', 'ID'], ['uri', 'Request'], ['ua', 'User-Agent'], ['signs', 'Signs'], ['src', 'Source']];
+  var t = el('table'), th = el('thead'), tr = el('tr');
+  cols.forEach(function (c) {
+    var h = el('th', null, c[1]); h.dataset.k = c[0];
+    if (c[0] === fSort.key) h.appendChild(document.createTextNode(fSort.dir === 1 ? ' \u25B2' : ' \u25BC'));
+    h.addEventListener('click', function () { var same = fSort.key === c[0]; fSort.key = c[0]; fSort.dir = same ? -fSort.dir : 1; buildFailed(); });
+    tr.appendChild(h);
+  });
+  th.appendChild(tr); t.appendChild(th);
+  var tb = el('tbody');
+  unmatched.slice().sort(function (a, b) {
+    var va = fSortKey(a, fSort.key), vb = fSortKey(b, fSort.key);
+    if (va < vb) return -fSort.dir; if (va > vb) return fSort.dir; return 0;
+  }).forEach(function (u) {
+    var r = el('tr');
+    r.appendChild(el('td', null, u.utc || ''));
+    r.appendChild(el('td', null, u.note || ''));
+    var lv = el('td'); if (u.level) lv.appendChild(el('span', 'chip lv-' + (u.level === 'Attack' ? 'critical' : 'warning'), u.level)); r.appendChild(lv);
+    r.appendChild(el('td', 'mono', fIp(u)));
+    r.appendChild(el('td', null, u.method || ''));
+    r.appendChild(el('td', null, u.status || ''));
+    r.appendChild(el('td', 'mono', u.id || ''));
+    r.appendChild(el('td', 'mono', cut(u.uri || '', 120)));
+    r.appendChild(el('td', 'mono', cut(u.ua || '', 60)));
+    r.appendChild(el('td', null, u.signs || ''));
+    r.appendChild(el('td', 'mono', (u.log ? u.log + ' line ' + u.line : '')));
+    tb.appendChild(r);
+  });
+  t.appendChild(tb); wrap.appendChild(t);
+}
+
 // ---------- legend ----------
 function buildLegend() {
   var lg = $('legend'); lg.textContent = '';
@@ -3553,9 +3619,17 @@ function buildLegend() {
 function markButtons() {
   document.querySelectorAll('[data-preset]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.preset === S.preset)); });
   $('vManager').setAttribute('aria-pressed', String(S.view === 'manager')); $('vAnalyst').setAttribute('aria-pressed', String(S.view === 'analyst'));
-  $('tGraph').setAttribute('aria-pressed', String(S.tab === 'graph')); $('tTable').setAttribute('aria-pressed', String(S.tab === 'table'));
+  $('tGraph').setAttribute('aria-pressed', String(S.tab === 'graph')); $('tTable').setAttribute('aria-pressed', String(S.tab === 'table')); $('tFailed').setAttribute('aria-pressed', String(S.tab === 'failed'));
 }
-function setTab(t) { S.tab = t; $('graphView').hidden = t !== 'graph'; $('tableView').hidden = t !== 'table'; markButtons(); }
+function setTab(t) {
+  S.tab = t;
+  $('graphView').hidden = t !== 'graph';
+  $('tableView').hidden = t !== 'table';
+  $('failedView').hidden = t !== 'failed';
+  $('legend').hidden = t === 'failed';
+  document.body.classList.toggle('onfailed', t === 'failed');
+  markButtons();
+}
 function setView(v, keepPreset) {
   S.view = v; store('nh.view', v); document.body.classList.toggle('manager', v === 'manager');
   document.body.classList.toggle('no-filters', v === 'manager'); $('story').open = v === 'manager';
@@ -3587,6 +3661,7 @@ $('z100').addEventListener('click', function () { zoomTo(1); });
 $('zFit').addEventListener('click', fit);
 $('tGraph').addEventListener('click', function () { setTab('graph'); });
 $('tTable').addEventListener('click', function () { setTab('table'); });
+$('tFailed').addEventListener('click', function () { setTab('failed'); });
 var sc = $('graphScroll');
 sc.addEventListener('scroll', syncLabels);
 sc.addEventListener('wheel', function (e) {
@@ -3607,7 +3682,7 @@ window.addEventListener('beforeprint', function () { $('story').open = true; });
 
 // ---------- start ----------
 setTheme(store('nh.theme') || 'system');
-buildHeader(); buildLegend();
+buildHeader(); buildLegend(); buildFailed();
 setView(store('nh.view') === 'manager' ? 'manager' : 'analyst');
 })();
 </script>

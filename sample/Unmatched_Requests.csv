@@ -1,0 +1,3 @@
+﻿"TimeUtc","Level","Note","SourceIP","Status","Method","RequestId","Signs","URI","UserAgent","IisLog","IisLine"
+"2026-11-20 10:15:00","Suspicious","Refused by HTTP.sys, never reached ASP.NET","203.0.113.10","400","GET","","unicode-line-break","/x%E2%80%A8.aspx","","D:\sample\h\httperr1.log","3"
+"2026-11-20 10:25:00","Suspicious","No .compiled file found","203.0.113.10","404","GET","","unicode-line-break","/admin%E2%80%A8.aspx","python","D:\sample\l\u_ex.log","8"

@@ -181,10 +181,10 @@ The page opens in **Analyst view**. The header has a Manager / Analyst switch, a
 Light / Dark theme switch, **Print / PDF** and a **Filters** button for small screens.
 
 **Lanes.** Each row is one kind of object, top to bottom in the order of the attack:
-attacker IP, web request, request refused by HTTP.sys, injected page (`.compiled`),
-command or program, file change, and detection alert. Shape and label also tell the lanes
-apart, so color is never the only clue. An empty lane stays visible with `(none)`, so you
-know that source was checked. The lane label says the count.
+attacker IP, web request, injected page (`.compiled`), command or program, file change,
+and detection alert. Shape and label also tell the lanes apart, so color is never the
+only clue. An empty lane stays visible with `(none)`, so you know that source was
+checked. The lane label says the count.
 
 **Links.** Every arrow is a link the tool already made; the page never guesses by time.
 Line style shows how sure the link is: solid = exact, dashed = probable, dotted = weak
@@ -200,8 +200,8 @@ the graph:
 | Preset | What it shows |
 |---|---|
 | Show all | Everything |
-| Core attack chain | The attacker, web requests, pages that led to something, commands, created and renamed files, alerts. Hides changed/deleted files, refused requests and weak links |
-| Web + file changes | Attacker, web requests, pages and all file changes. Hides commands, alerts and refused requests |
+| Core attack chain | The attacker, web requests, pages that led to something, commands, created and renamed files, alerts. Hides changed/deleted files and weak links |
+| Web + file changes | Attacker, web requests, pages and all file changes. Hides commands and alerts |
 
 A preset only changes the checkboxes; you can adjust them afterwards. **Reset filters**
 puts them back.
@@ -223,6 +223,11 @@ nodes. Line styles and the `⋯` bridge marker still read in black and white.
 
 The bottom tab **Evidence** lists every visible node in timeline order as a table. It is
 the keyboard-friendly view: click a row to jump back to that node in the graph.
+
+The bottom tab **Unmatched** lists every suspicious request that never became a step in the
+graph — HTTP.sys refusals, repeats, and requests with no `.compiled` file. A summary strip
+counts each reason and each IP, and the table sorts by any column (click a header). These
+are the same rows as `Unmatched_Requests.csv`, so the timeline stays clean.
 
 If an attack has very many file changes, the graph may show fewer items than
 `Timeline.csv` to stay fast (up to 3000, dropping changed and deleted files first). The

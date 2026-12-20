@@ -916,7 +916,7 @@ Check 'graph: every edge joins two nodes' @($g.Data.edges | ? { -not $ids.Contai
 $page = @($nodes | ? { $_.lane -eq 'compiled' })[0]; $req = $ids[$page.parent]
 Check 'graph: page <- request <- attacker IP' "$($req.lane)/$($ids[$req.parent].lane)/$($ids[$req.parent].label)" 'web/ip/203.0.113.10'
 Check 'graph: order follows the timeline' (@($nodes | Sort-Object { [int]$_.order } | % { $_.order }) -join ',') ((0..($nodes.Count - 1)) -join ',')
-Check 'graph: refused HTTP.sys request of the attacker, alone' "$(@($nodes | ? { $_.lane -eq 'refused' }).Count)/$(@($nodes | ? { $_.lane -eq 'refused' -and $_.parent }).Count)" '1/0'
+Check 'graph: refused request in the side tab, not a node' "$(@($nodes | ? { $_.lane -eq 'refused' }).Count)/$(@($g.Data.unmatched | ? { $_.note -like 'Refused*' } | % { "$($_.ip)/$($_.status)" }))" '0/203.0.113.10/400'
 Check 'graph: text cannot end the script block' "$(([regex]::Matches($g.Html, '</script>')).Count)/$(([regex]::Matches($g.Html, '<!--')).Count)" '2/0'
 Check 'graph: attacker text kept exactly' (@($nodes | ? { "$($_.uri)" -like "*</script><!--<img/src=x/onerror=alert(1)>*" }).Count -ge 1) True
 Check 'graph: nothing loaded from the network' "$($g.Html -match '(?i)(src|href)\s*=\s*[\x22\x27]?(https?:)?//') $($g.Html -match 'Content-Security-Policy')" 'False True'
@@ -926,7 +926,7 @@ $null = Run $d @{ HttpErrPath = "$d\h"; Format = 'JSON' }
 Check 'graph: written with -Format JSON too' ([IO.File]::Exists("$d\out\Attack_Timeline.html")) True
 $r = Run $d @{ HttpErrPath = "$d\h"; NoHtmlGraph = $true }
 Check 'graph: -NoHtmlGraph removes the old file' "$([IO.File]::Exists("$d\out\Attack_Timeline.html")) $($r.Text -match 'Attack graph +: \(skipped\)')" 'False True'
-Check 'graph: payload declares lanes and tactics' "$(@($g.Data.lanes).Count)/$([bool]($g.Data.PSObject.Properties.Name -contains 'tactics'))" '7/True'
+Check 'graph: payload declares lanes and tactics' "$(@($g.Data.lanes).Count)/$([bool]($g.Data.PSObject.Properties.Name -contains 'tactics'))/$([bool]($g.Data.PSObject.Properties.Name -contains 'unmatched'))" '6/True/True'
 $ev7 = S1 '00:01:00.100' 91 "$sys32\WindowsPowerShell\v1.0\powershell.exe" '-enc SQBFAFgA' $sys 1 $w3 'w3wp.exe -ap x' $app
 $d7 = New-Case 'graph7'; [void][IO.Directory]::CreateDirectory("$d7\e")
 Add-Compiled $d7 'default.aspx.a.compiled' (Code 'C') 'aaaa0001' $T0.AddMinutes(1)

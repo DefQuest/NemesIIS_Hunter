@@ -505,12 +505,17 @@ Section 6b of `NemesIIS_Hunter.ps1`, near line 2655.
 **Payload build.** `ConvertTo-GraphPayload` runs *before* `Save-Rows` and before the
 `IisLine`/`EventRecordId` columns are removed, because the graph needs those raw record
 numbers for its evidence panel. It walks the same sorted order as the Timeline, never the
-display text of a time. Each Timeline row becomes one or more nodes in the seven lanes
-(`ip`, `web`, `refused`, `compiled`, `cmd`, `file`, `alert`). A WEB row becomes a `web`
+display text of a time. Each Timeline row becomes one or more nodes in the six lanes
+(`ip`, `web`, `compiled`, `cmd`, `file`, `alert`). A WEB row becomes a `web`
 node and, when it has a `.compiled` file, a `compiled` child. Host rows become `cmd` or
 `file` or `alert`; Hayabusa or other alert text on a row becomes an extra `alert` node.
-Each attacker IP becomes an `ip` root. Refused HTTP.sys requests of attacker IPs become
-stand-alone `refused` nodes. Rows can share a `Step`; the Step is the chain key.
+Each attacker IP becomes an `ip` root. Rows can share a `Step`; the Step is the chain key.
+
+**Unmatched requests.** Refused, repeated and unmatched requests are not drawn on the
+timeline. They go into the payload's `unmatched` list (the same rows as
+`Unmatched_Requests.csv`) and are shown in the page's **Unmatched requests** tab: a
+summary of reasons and IPs, then a sortable table. This keeps the attack chain clean
+while keeping failed probes and scans visible for general tracking.
 
 **Parent rules.** Parents come only from links the script already made: a web node points
 to its attacker IP when exactly one IP fits; a compiled node points to its web node (same
@@ -522,10 +527,11 @@ page. Edges carry strength 1-3 (weak / medium / strong) and the reason (`Request
 type, IP basis and IP count.
 
 **Cap.** If there are more than 3000 nodes (or `$env:NEMESIIS_GRAPH_CAP` in tests), the
-oldest `FILE CHANGED` then `FILE DELETED` nodes are dropped first, edges touching them are
-removed, `meta.capped` is set, a warning is added to `Summary.txt` and the page shows a
-notice. All rows remain in the CSV files. Node order is renumbered, and the summary uses
-the kept nodes.
+oldest nodes are dropped until the page is under the cap: `FILE CHANGED` then `FILE
+DELETED` first, then other file nodes, then alerts and pages, then anything else oldest
+first. Edges touching dropped nodes are removed, `meta.capped` is set, a warning is added
+to `Summary.txt` and the page shows a notice. All rows remain in the CSV files. Node
+order is renumbered, and the summary uses the kept nodes.
 
 **Safe text and safe embedding.** Every node text field goes through `Get-GraphText`,
 which undoes the leading `'` that `ConvertTo-SafeText` added for spreadsheet safety (only
@@ -555,6 +561,8 @@ nothing in it is expanded by PowerShell. It has:
 - inspector drawer with seven sections (what/who/how sure/link/file/web request/evidence),
   `textContent` only, copy buttons, Esc closes; Manager view trims to the first three;
 - Evidence tab with one row per visible node that jumps to the node in the graph;
+- Unmatched requests tab: reasons and per-IP counts, then a sortable table of every
+  refused, repeated or unmatched request (the `unmatched` payload list);
 - print stylesheet for A4 landscape, light colors, forced header background, story open,
   graph scaled to page width, footer with version/time/filters/count, evidence table last.
 

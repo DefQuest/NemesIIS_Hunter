@@ -1,9 +1,11 @@
-﻿NemesIIS Hunter v4.0 - run 2026-12-17 17:00:04 UTC
+NemesIIS Hunter v4.1 - run 2026-12-20 11:01:35 UTC
 Compiled folder     : D:\sample\c
+Skipped by choice   : -
 IIS logs            : D:\sample\l
+HTTPERR logs        : D:\sample\h
 Files               : 6 read, 6 with injected content
 Matches             : Exact 6, Probable 0, Ambiguous 0, None 0, Repeat 0
-Unmatched requests  : 0
+Unmatched requests  : 2
 First / last (UTC)  : 2026-11-20 10:00:00 / 2026-11-20 10:50:00
 Attackers           : 1 IP(s) tried, 1 ran commands
   * 203.0.113.10: Commands ran as SYSTEM, 2026-11-20 10:00:00 to 2026-11-20 10:50:00, 6 attack requests, 6 commands
@@ -17,7 +19,7 @@ MITRE ATT&CK v20.1 : 7 technique(s) confirmed, 0 likely; 0 seen but not tied to 
       T1686.003 Confirmed  Disable or Modify System Firewall: Windows Host Firewall [Defense Impairment]: Probably failed x1
       T1059.001 Confirmed  Command and Scripting Interpreter: PowerShell [Execution]: Ran, result not logged x2
 Source IPs          : 203.0.113.10
-Attacker IP in IIS  : 203.0.113.10 first seen 2026-11-20 10:00:00 (u_ex.log line 2), 0 of 6 requests came before its first attack request
+Attacker IP in IIS  : 203.0.113.10 first seen 2026-11-20 10:00:00 (u_ex.log line 2), 0 of 8 requests came before its first attack request
 File time offset    : 0 seconds added; median gap in exact matches: 0 s
 Event logs          : D:\sample\e (Lightweight)
 Event findings      : WEB COMMAND 8
@@ -27,6 +29,7 @@ Between attacks     : -
 Hayabusa            : from D:\sample\hb.csv; high 1; Same event 1
 File system         : (skipped)
 File hashes         : 0 timeline row(s) have a SHA1: 0 from Sysmon, 0 from Amcache. Amcache: (skipped)
+Attack graph        : Attack_Timeline.html, 22 item(s)
 Settings            : MaxGapSeconds=5
 Notes               : 0
 Warnings            : 1

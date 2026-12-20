@@ -2,7 +2,7 @@
 
 ## 4.1
 
-- New: interactive attack graph, `Attack_Timeline.html`. One offline HTML page with lanes, edge confidence, filters and presets, inspector with raw evidence, Evidence table, Manager view, print / PDF. Built before `IisLine`/`EventRecordId` are dropped; all text is escaped and inserted with `textContent` only. Skip with `-NoHtmlGraph`. Capped at 3000 items (changed/deleted files dropped first, with warning).
+- New: interactive attack graph, `Attack_Timeline.html`. One offline HTML page with lanes, edge confidence, filters and presets, inspector with raw evidence, Evidence table, an Unmatched requests tab (refused, repeated and unmatched requests, grouped by IP), Manager view, print / PDF. Built before `IisLine`/`EventRecordId` are dropped; all text is escaped and inserted with `textContent` only. Skip with `-NoHtmlGraph`. Capped at 3000 items (changed/deleted files dropped first, then oldest, with warning).
 - New: reads the HTTP.sys error logs (HTTPERR). Requests they refused are listed as unmatched, never as a page. Skip with `-NoHttpErr` or `-HttpErrPath none`.
 - New: Defender 1116/1117 `SuspVbBreakOut` (T1190), ASP.NET compile errors 1309/1310 (T1190), and Windows PowerShell 400 download-and-run commands (T1059.001, T1105).
 - New: download-and-run in memory (`iex (irm ...)`) is `Confirmed` T1105.
