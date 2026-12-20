@@ -120,7 +120,7 @@ This repository has no exploit. The tests contain made-up attack commands as tex
 .\tests\Test-NemesIIS_Hunter.ps1
 ```
 
-They build made-up evidence in the temporary folder, run the script on it and check the results. More checks run if you also give an `.evtx` file, the Hayabusa folder, and the folder with MFTECmd and AmcacheParser, in that order.
+It builds made-up evidence in the temporary folder, run the script on it and check the results. More checks run if you also give an `.evtx` file, the Hayabusa folder, and the folder with MFTECmd and AmcacheParser, in that order.
 
 ## Reporting a problem
 
