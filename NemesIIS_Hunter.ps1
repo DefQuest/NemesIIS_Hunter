@@ -92,6 +92,10 @@
 .PARAMETER NoIisLogs
     Do not read the IIS logs. Then there are no IP addresses. The same as -IisLogPath none.
 
+.PARAMETER NoCompiled
+    Do not read the .compiled files. Then there is no injected code in the results, and the IIS logs alone
+    say who attacked.
+
 .PARAMETER NoEventLogs
     Do not read the event logs, so Hayabusa does not run either. The same as -EventScan None.
 
@@ -161,7 +165,7 @@ param(
     [double]$FileTimeOffsetHours,
     [ValidateRange(0, 3600)][int]$MaxGapSeconds = 5,
     [switch]$Quiet,
-    [switch]$NoIisLogs, [switch]$NoEventLogs, [switch]$NoSysmon, [switch]$NoHayabusa, [switch]$NoMft, [switch]$NoAmcache, [switch]$NoHttpErr, [switch]$NoHtmlGraph,
+    [switch]$NoCompiled, [switch]$NoIisLogs, [switch]$NoEventLogs, [switch]$NoSysmon, [switch]$NoHayabusa, [switch]$NoMft, [switch]$NoAmcache, [switch]$NoHttpErr, [switch]$NoHtmlGraph,
     [Alias('h')][switch]$Help
 )
 
@@ -378,7 +382,8 @@ function Show-Usage {
     foreach ($line in @'
 
 HOW IT WORKS
-  1. Reads the .compiled files that the attack leaves in 'Temporary ASP.NET Files'.
+  1. Reads the .compiled files that the attack leaves in 'Temporary ASP.NET Files', if they are still
+     there. Without them it starts from the attack requests in the IIS logs.
   2. Finds the web request behind each one in the IIS logs, which gives the attacker's IP.
   3. Finds what that IP did on the server in the event logs, with Hayabusa alerts if you have it.
   4. Follows the files it dropped, renamed or deleted in $MFT and $J.
@@ -412,6 +417,7 @@ SKIP A SOURCE (for this run only)
   -NoMft                    No file history from $MFT and $J
   -NoAmcache                No SHA1 from Amcache
   -NoHttpErr                No HTTP.sys error logs (refused requests)
+  -NoCompiled               Do not read the .compiled files (then there is no injected code)
 
 HOW MUCH IT READS AND SHOWS
   -EventScan <mode>         Aggressive (default) = all event logs, Lightweight = main ones, None = skip
@@ -451,7 +457,7 @@ foreach ($c in @(
         @('NoIisLogs', $NoIisLogs, 'IisLogPath', $IisLogPath), @('NoEventLogs', $NoEventLogs, 'EventLogPath', $EventLogPath),
         @('NoEventLogs', $NoEventLogs, 'EventScan', $EventScan), @('NoEventLogs', $NoEventLogs, 'HayabusaPath', $HayabusaPath),
         @('NoHayabusa', $NoHayabusa, 'HayabusaPath', $HayabusaPath), @('NoMft', $NoMft, 'FileSystemPath', $FileSystemPath),
-        @('NoAmcache', $NoAmcache, 'AmcachePath', $AmcachePath), @('NoHttpErr', $NoHttpErr, 'HttpErrPath', $HttpErrPath))) {
+        @('NoAmcache', $NoAmcache, 'AmcachePath', $AmcachePath), @('NoHttpErr', $NoHttpErr, 'HttpErrPath', $HttpErrPath), @('NoCompiled', $NoCompiled, 'CompiledPath', $CompiledPath))) {
     $value = "$($c[3])".Trim()
     if ([bool]$c[1] -and $value -and $value -ine 'none') { Write-Host "[!] -$($c[0]) and -$($c[2]) cannot be used together. Leave one out." -ForegroundColor Red; return }
 }
@@ -463,6 +469,8 @@ if ($NoHayabusa)  { $HayabusaPath = 'none';   $skipped += 'Hayabusa (-NoHayabusa
 if ($NoMft)       { $FileSystemPath = 'none'; $skipped += '$MFT and $J (-NoMft)' }
 if ($NoAmcache)   { $AmcachePath = 'none';    $skipped += 'Amcache (-NoAmcache)' }
 if ($NoHttpErr)  { $HttpErrPath = 'none';   $skipped += 'HTTP.sys error logs (-NoHttpErr)' }
+if ($NoCompiled) { $CompiledPath = 'none'; $skipped += '.compiled files (-NoCompiled)' }
+if ($CompiledPath -eq 'none') { $CompiledPath = '' }
 if (-not $Format) { $Format = 'CSV' }
 if (-not $EventScan) { $EventScan = 'Aggressive' }
 
@@ -484,7 +492,7 @@ function Get-WindowsBase([string]$Folder) { if ($Folder -match '(?i)^(.+?)\\Wind
 
 $desktop = [Environment]::GetFolderPath('Desktop')
 $area = ''      # the collection the files belong to
-if (-not $CompiledPath) {
+if (-not $CompiledPath -and -not $NoCompiled) {
     $givenPath = $Path
     if ($Path) {
         if (-not (Test-Path -LiteralPath $Path -PathType Container)) { Write-Host "[!] Folder not found: $Path" -ForegroundColor Red; return }
@@ -506,18 +514,43 @@ if (-not $CompiledPath) {
     }
     if (-not $temps.Count) {
         Write-Host "[!] No 'Temporary ASP.NET Files' folder with .compiled files was found in: $($places -join '; ')" -ForegroundColor Red
-        Write-Host '    Give the folder with the collected files:  .\NemesIIS_Hunter.ps1 -Path "D:\case\Artifacts"'
+    } else {
+        $bases = @($temps | ForEach-Object { Get-WindowsBase $_ } | Select-Object -Unique)
+        if ($temps.Count -gt 1 -and ($bases.Count -gt 1 -or -not $bases[0])) {
+            Write-Host "[!] Found more than one collection. Choose one with -Path$(if (-not $bases[0]) { ' or -CompiledPath' }):" -ForegroundColor Red
+            $temps | ForEach-Object { Write-Host "    $_" }
+            return
+        }
+        $CompiledPath = if ($temps.Count -eq 1) { $temps[0] } else { Join-Path $bases[0] 'Windows\Microsoft.NET' }
+        $area = if ($bases[0]) { $bases[0] } else { $place }
+    }
+} elseif ($CompiledPath) { $area = Get-WindowsBase $CompiledPath }
+# Without a .compiled folder, the collection is found by its other files.
+if (-not $area) {
+    # -Path, or else the current folder, the script folder and the Desktop, as above.
+    $lookIn = @()
+    if ($Path) { $lookIn = @((Resolve-Path -LiteralPath $Path).ProviderPath) }
+    else {
+        $lookIn = @(@((Get-Location -PSProvider FileSystem).ProviderPath, $PSScriptRoot, $desktop) | Where-Object {
+            $_ -and $_.Length -gt 3 -and $_.TrimEnd('\') -ne $env:USERPROFILE -and -not "$_\".StartsWith("$env:windir\", [StringComparison]::OrdinalIgnoreCase)
+        } | Select-Object -Unique)
+    }
+    $marks = 'Windows\System32\inetsrv\config\applicationHost.config', 'inetpub\logs\LogFiles', 'Windows\System32\winevt\Logs', 'Windows\AppCompat\Programs\Amcache.hve', '$MFT'
+    $roots = @(foreach ($place in $lookIn) {
+        Get-ChildItem -LiteralPath $place -Recurse -Force -ErrorAction SilentlyContinue | ForEach-Object {
+            $hit = $_.FullName
+            foreach ($m in $marks) { if ($hit.EndsWith("\$m", [StringComparison]::OrdinalIgnoreCase)) { $hit.Substring(0, $hit.Length - $m.Length).TrimEnd('\') } }
+        }
+    })
+    $roots = @($roots | Where-Object { $_ } | Select-Object -Unique)
+    if ($roots.Count -gt 1) {
+        Write-Host '[!] Found more than one collection. Choose one with -Path:' -ForegroundColor Red
+        $roots | ForEach-Object { Write-Host "    $_" }
         return
     }
-    $bases = @($temps | ForEach-Object { Get-WindowsBase $_ } | Select-Object -Unique)
-    if ($temps.Count -gt 1 -and ($bases.Count -gt 1 -or -not $bases[0])) {
-        Write-Host "[!] Found more than one collection. Choose one with -Path$(if (-not $bases[0]) { ' or -CompiledPath' }):" -ForegroundColor Red
-        $temps | ForEach-Object { Write-Host "    $_" }
-        return
-    }
-    $CompiledPath = if ($temps.Count -eq 1) { $temps[0] } else { Join-Path $bases[0] 'Windows\Microsoft.NET' }
-    $area = if ($bases[0]) { $bases[0] } else { $place }
-} else { $area = Get-WindowsBase $CompiledPath }
+    $area = if ($roots.Count -eq 1) { $roots[0] } elseif ($Path) { (Resolve-Path -LiteralPath $Path).ProviderPath } else { '' }
+}
+if (-not $CompiledPath) { Add-Warning 'No .compiled files were found. The results come from the IIS logs, event logs and file system only.' }
 
 # Web and log folders that are not in C:\inetpub are named in the IIS settings, if those were collected.
 $webFolders = @('\inetpub\'); $iisSettings = ''
@@ -605,7 +638,7 @@ elseif (-not $HttpErrPath -and $area) { $HttpErrPath = "$(Join-Path $area 'Windo
 foreach ($p in @($CompiledPath, $IisLogPath, $EventLogPath, $HayabusaPath, $HttpErrPath)) {
     if ($p -and -not (Test-Path -LiteralPath $p)) { Write-Host "[!] Path not found: $p" -ForegroundColor Red; return }
 }
-$CompiledPath = (Resolve-Path -LiteralPath $CompiledPath).ProviderPath
+if ($CompiledPath) { $CompiledPath = (Resolve-Path -LiteralPath $CompiledPath).ProviderPath }
 if ($EventLogPath) { $EventLogPath = (Resolve-Path -LiteralPath $EventLogPath).ProviderPath }
 if ($IisLogPath) { $IisLogPath = (Resolve-Path -LiteralPath $IisLogPath).ProviderPath }
 if ($HttpErrPath) { $HttpErrPath = (Resolve-Path -LiteralPath $HttpErrPath).ProviderPath }
@@ -632,7 +665,7 @@ foreach ($p in @($CompiledPath, $IisLogPath, $EventLogPath, $AmcachePath, $HttpE
     }
 }
 
-Show-Step "    Compiled files : $CompiledPath"
+Show-Step "    Compiled files : $(if ($CompiledPath) { $CompiledPath } else { '(none)' })"
 Show-Step "    IIS logs       : $(if ($IisLogPath) { $IisLogPath } else { '(none)' })"
 Show-Step "    HTTPERR logs   : $(if ($HttpErrPath) { $HttpErrPath } else { '(none)' })"
 Show-Step "    Event logs     : $(if ($EventLogPath) { "$EventLogPath ($EventScan)" } else { '(none)' })"
@@ -646,7 +679,7 @@ Show-Step "    Results        : $OutputDir`n"
 Show-Step '[*] Reading .compiled files...' -ForegroundColor Cyan
 $files = New-Object 'Collections.Generic.List[object]'
 $listErrors = @()
-foreach ($f in @(Get-ChildItem -LiteralPath $CompiledPath -Recurse -Force -File -ErrorAction SilentlyContinue -ErrorVariable +listErrors | Where-Object { $_.Extension -eq '.compiled' })) {
+foreach ($f in @(if ($CompiledPath) { Get-ChildItem -LiteralPath $CompiledPath -Recurse -Force -File -ErrorAction SilentlyContinue -ErrorVariable +listErrors | Where-Object { $_.Extension -eq '.compiled' } })) {
     try {
         $raw  = [IO.File]::ReadAllText($f.FullName)
         $hash = (Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash
@@ -746,6 +779,12 @@ if ($IisLogPath -or $HttpErrPath) {
     }
     Show-Step "[+] $lineTotal log lines, $($requests.Count) suspicious requests"
     if (-not $requests.Count) { Add-Warning 'No suspicious IIS requests found. Results come from the .compiled files only.' }
+}
+
+if (-not $files.Count -and -not @($requests | Where-Object { $_.Score -ge 5 }).Count) {
+    Write-Host '[!] No attack was found: there are no .compiled files and no attack request in the IIS logs.' -ForegroundColor Red
+    Write-Host '    Give the folder with the collected files:  .\NemesIIS_Hunter.ps1 -Path "D:\case\Artifacts"'
+    return
 }
 
 # ---------- 3a. Exact match on the request ID ----------

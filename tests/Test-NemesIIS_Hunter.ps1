@@ -1,4 +1,4 @@
-# Builds made-up evidence, runs NemesIIS_Hunter.ps1 on it, and checks the results. Windows PowerShell 5.1.
+﻿# Builds made-up evidence, runs NemesIIS_Hunter.ps1 on it, and checks the results. Windows PowerShell 5.1.
 #   .\Test-NemesIIS_Hunter.ps1 [an .evtx file] [Hayabusa folder] [folder with MFTECmd.exe and AmcacheParser.exe]
 # The last two run the real tools. Attack commands in here are only text: nothing of them is ever started.
 # All IP addresses are documentation addresses. Antivirus can still complain about the text.
@@ -103,7 +103,7 @@ Check 'damaged line warned' ($r.Text -match 'wrong number of columns') True
 'No IIS hits, and nothing at all'
 $d = New-Case 'nolog'; Add-Compiled $d 'default.aspx.a.compiled' (Code 'C') 'aaaa1111' $t1
 Check 'file still reported' (Run $d).Timeline.Count 1
-$d = New-Case 'empty'; Check 'empty run finishes' (Run $d).Timeline.Count 0
+$d = New-Case 'empty'; $said = (& $tool -CompiledPath "$d\c" -OutputDir "$d\out" -HayabusaPath none -FileSystemPath none -EventScan None *>&1 | Out-String); Check 'empty run stops with a clear message' "$(Test-Path "$d\out") $($said -match 'No attack was found')" 'False True'
 & $tool -CompiledPath "`"$d\c`"" -IisLogPath "$d\l" -OutputDir "$d\c\out" *> $null
 Check 'refuses to write into evidence' @(Get-ChildItem -LiteralPath "$d\c").Count 0
 
@@ -313,7 +313,7 @@ $files = @(Get-ChildItem -LiteralPath "$d\My Case" -Recurse -Force).Count
 $said = Auto "$d\My Case" @(); Check 'no argument: help and a hint, nothing searched or saved' "$($said -match 'HOW IT WORKS') $($said -match 'No argument given') $($said -match 'Looking for') $(@(Get-ChildItem -LiteralPath "$d\My Case" -Recurse -Force).Count - $files)" 'True True False 0'
 foreach ($x in '-Help', '-h', '--help', '/?') { $said = Auto "$d\My Case" @($x); Check "$x" "$($said -match 'HOW IT WORKS') $($said -match 'No argument given|Looking for|\[!\]')" 'True False' }
 $tree = [Management.Automation.Language.Parser]::ParseFile($tool, [ref]$null, [ref]$null); $switches = @($tree.ParamBlock.Parameters | ? { $_.StaticType -eq [switch] } | % { "$($_.Name)" })
-Check 'no code overwrites an on/off option' "$($switches.Count) $(@($tree.FindAll({ $args[0] -is [Management.Automation.Language.AssignmentStatementAst] }, $true) | ? { "$($_.Left)" -in $switches } | % { "line $($_.Extent.StartLineNumber)" }) -join ',')" '10 '
+Check 'no code overwrites an on/off option' "$($switches.Count) $(@($tree.FindAll({ $args[0] -is [Management.Automation.Language.AssignmentStatementAst] }, $true) | ? { "$($_.Left)" -in $switches } | % { "line $($_.Extent.StartLineNumber)" }) -join ',')" '11 '
 $names = @((Get-Command $ps1).Parameters.Keys | ? { $_ -notin [Management.Automation.PSCmdlet]::CommonParameters })
 Check 'every argument is in the help' "$($names.Count -ge 15) $(@($names | ? { $said -notmatch "(?m)^  -$_\b" }) -join ',')" 'True '
 $null = Auto "$d\My Case" @('-OutputDir', "$d\o1\", '-HayabusaPath', 'none'); $s1 = [IO.File]::ReadAllText("$d\o1\Summary.txt")
@@ -328,6 +328,35 @@ $said = Auto $root @('-Path', "$d\My Case", '-OutputDir', "$d\o6"); Check 'two c
 $loose = New-Case 'loose'; $null = Build-Replica $loose 0 $true; foreach ($x in "$loose\x\Temporary ASP.NET Files", "$loose\x\W3SVC1", "$loose\x\logs") { [void][IO.Directory]::CreateDirectory($x) }
 Copy-Item "$loose\c\*" "$loose\x\Temporary ASP.NET Files"; Copy-Item "$loose\l\*" "$loose\x\W3SVC1"
 $null = Auto $root @('-Path', "$loose\x", '-OutputDir', "$loose\o", '-HayabusaPath', 'none'); Check 'folders copied without the Windows layout' ([IO.File]::ReadAllText("$loose\o\Summary.txt") -match 'Exact 45') True
+'Anchor-based gate and -NoCompiled'
+# A collection with IIS logs but no .compiled files at all.
+$d = New-Case 'gate'; [void][IO.Directory]::CreateDirectory("$d\C\inetpub\logs\LogFiles\W3SVC1")
+[IO.File]::WriteAllLines("$d\C\inetpub\logs\LogFiles\W3SVC1\u_ex261120.log", [string[]]@($hdr, (LogLine (At '10:00:00') "/'aaaa0001$tail" 200)))
+$said = Auto "$d\C" @('-OutputDir', "$d\o1", '-HayabusaPath', 'none')
+$s1 = if (Test-Path "$d\o1\Summary.txt") { [IO.File]::ReadAllText("$d\o1\Summary.txt") } else { '' }
+Check 'no .compiled: runs and says so' "$(Test-Path "$d\o1\Summary.txt") $($s1 -match 'No \.compiled files')" 'True True'
+$atk = @(if (Test-Path "$d\o1\Attackers.csv") { Import-Csv "$d\o1\Attackers.csv" } else { @() })
+Check 'no .compiled: the IIS logs give the attacker' "$(if ($atk.Count) { "$($atk[0].IP) $($atk[0].Result)" })" '203.0.113.10 May have worked'
+Check 'no .compiled: the collection is found' ($s1 -match 'inetpub\\logs\\LogFiles') True
+# Nothing attack-like anywhere: stop and say why.
+[IO.File]::WriteAllLines("$d\C\inetpub\logs\LogFiles\W3SVC1\u_ex261120.log", [string[]]@($hdr, (LogLine (At '10:00:00') '/Default.aspx' 200)))
+$said = Auto "$d\C" @('-OutputDir', "$d\o2", '-HayabusaPath', 'none')
+Check 'no attack: stops with the two sources named' "$(Test-Path "$d\o2") $($said -match 'No attack was found') $($said -match '-Path "')" 'False True True'
+# Two collections without .compiled files: listed, nothing guessed.
+[void][IO.Directory]::CreateDirectory("$d\S2\C\inetpub\logs\LogFiles\W3SVC1"); Copy-Item "$d\C\inetpub\logs\LogFiles\W3SVC1\*" "$d\S2\C\inetpub\logs\LogFiles\W3SVC1\"
+[IO.File]::WriteAllLines("$d\C\inetpub\logs\LogFiles\W3SVC1\u_ex261120.log", [string[]]@($hdr, (LogLine (At '10:00:00') "/'aaaa0001$tail" 200)))
+$said = Auto "$d" @('-OutputDir', "$d\o3", '-HayabusaPath', 'none')
+Check 'two collections without .compiled: listed' "$($said -match 'more than one collection') $(Test-Path "$d\o3")" 'True False'
+# -NoCompiled and -CompiledPath together.
+$d4 = New-Case 'conflict'; Add-Compiled $d4 'default.aspx.a.compiled' (Code 'C') 'aaaa1111' (At '10:00:00')
+$said = try { Auto $d4 @('-CompiledPath', "$d4\c", '-NoCompiled', '-OutputDir', "$d4\o", '-HayabusaPath', 'none') } catch { "$_" }
+Check '-NoCompiled with -CompiledPath: refused' ($said -match '-NoCompiled and -CompiledPath cannot be used together') True
+# -NoCompiled alone: the .compiled files are skipped.
+$d5 = New-Case 'skip'; $null = Build-Replica $d5 0 $true
+try { $null = Auto $d5 @('-IisLogPath', "$d5\l", '-NoCompiled', '-OutputDir', "$d5\o", '-HayabusaPath', 'none') } catch { }
+$s5 = if (Test-Path "$d5\o\Summary.txt") { [IO.File]::ReadAllText("$d5\o\Summary.txt") } else { '' }
+Check '-NoCompiled: the .compiled files are skipped' "$($s5 -match 'No \.compiled files') $($s5 -match 'Exact 0')" 'True True'
+
 
 'Several attackers, kept apart'
 $A = '192.0.2.10'; $B = '198.51.100.20'; $C = '203.0.113.30'; $D4 = '203.0.113.40'; $E = '203.0.113.50'
