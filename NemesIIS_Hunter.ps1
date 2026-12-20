@@ -2956,6 +2956,8 @@ body.no-filters #filters { display: none; }
 #empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--ink-2); z-index: 3; text-align: center; padding: 20px; }
 #tableView, #failedView { max-height: 560px; overflow: auto; }
 body.onfailed #filters { display: none; }
+body.onfailed .main { grid-template-columns: minmax(0, 1fr); }
+body.onfailed .main.inspecting { grid-template-columns: minmax(0, 1fr) 360px; }
 #failedView .none { color: var(--ink-2); padding: 12px; }
 #failedView .fsum { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
 #failedView .fhead { font-size: 13px; }
