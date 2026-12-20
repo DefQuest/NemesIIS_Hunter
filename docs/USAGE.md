@@ -99,6 +99,7 @@ With no arguments the tool prints help and searches nothing. `-Help` also prints
 | `-Quiet` | Shows only the summary at the end. Progress goes to `Run_Log.txt` |
 | `-EventScan Lightweight` | Reads only the main event logs. Faster. (`Aggressive` is the default, `None` skips event logs) |
 | `-Format JSON` | JSON instead of CSV |
+| `-NoHtmlGraph` | Do not write `Attack_Timeline.html` |
 | `-ToolsPath <folder>` | Folder with Hayabusa, `MFTECmd.exe`, `AmcacheParser.exe` |
 
 Only if something is not found or is somewhere else:
@@ -148,10 +149,13 @@ Open the results folder. Read the files in this order.
    mean "clean" if a warning says evidence is missing.
 2. **`Timeline.csv`**: one row per event, in time order (UTC). Follow the `Step` column:
    a web request, the command it ran, and the request that read the output.
-3. **`Attackers.csv`**: one row per IP. The `Result` says how far it got:
+3. **`Attack_Timeline.html`**: the same timeline as a graph in your browser. Open it by
+   double-click; it works offline. See [Reading the attack graph](#reading-the-attack-graph)
+   below.
+4. **`Attackers.csv`**: one row per IP. The `Result` says how far it got:
    `Tried only`, `May have worked`, `Code may have run (other IPs fit too)`, `Code ran`, and with event logs `Commands ran` or `Commands ran as SYSTEM`.
-4. **`MITRE_Techniques.csv`**: ATT&CK techniques with the proof record.
-5. `File_History.csv`, `Host_Events.csv`, `Unmatched_Requests.csv`: details.
+5. **`MITRE_Techniques.csv`**: ATT&CK techniques with the proof record.
+6. `File_History.csv`, `Host_Events.csv`, `Unmatched_Requests.csv`: details.
 
 The `sample` folder has a full example. Open it side by side.
 
@@ -166,6 +170,63 @@ The `sample` folder has a full example. Open it side by side.
 
 Rule of thumb: trust `Exact` and `Confirmed`. Check `Probable`, `Likely` and
 `Time window only` by hand.
+
+## Reading the attack graph
+
+`Attack_Timeline.html` is one file. Copy it anywhere; it loads nothing from the internet.
+If you do not want it, add `-NoHtmlGraph` to the run. An old graph in the output folder is
+then removed so it cannot sit next to fresh results.
+
+The page opens in **Analyst view**. The header has a Manager / Analyst switch, a
+Light / Dark theme switch, **Print / PDF** and a **Filters** button for small screens.
+
+**Lanes.** Each row is one kind of object, top to bottom in the order of the attack:
+attacker IP, web request, request refused by HTTP.sys, injected page (`.compiled`),
+command or program, file change, and detection alert. Shape and label also tell the lanes
+apart, so color is never the only clue. An empty lane stays visible with `(none)`, so you
+know that source was checked. The lane label says the count.
+
+**Links.** Every arrow is a link the tool already made; the page never guesses by time.
+Line style shows how sure the link is: solid = exact, dashed = probable, dotted = weak
+(time window or several IPs). If you hide middle nodes, a `⋯` bridge shows the chain and
+its weakest link; click or hover it to see the path. Time advances left to right, with
+gaps between steps compressed.
+
+**Filters.** On the left: layers with counts, file changes by Created / Changed / Renamed /
+Deleted, ATT&CK tactics and techniques, confidence, and attacker IPs (with a status chip
+and an **Only this IP** button). Every filter shows `shown/total`. Three presets sit above
+the graph:
+
+| Preset | What it shows |
+|---|---|
+| Show all | Everything |
+| Core attack chain | The attacker, web requests, pages that led to something, commands, created and renamed files, alerts. Hides changed/deleted files, refused requests and weak links |
+| Web + file changes | Attacker, web requests, pages and all file changes. Hides commands, alerts and refused requests |
+
+A preset only changes the checkboxes; you can adjust them afterwards. **Reset filters**
+puts them back.
+
+**Inspector.** Click a node (or a row in the Evidence table tab) to open the drawer on the
+right. It shows what happened, who, how sure the link is, the parent and children, file
+or program details, web request columns, and the raw evidence record. `Copy` buttons copy
+long values. `Esc` closes the drawer.
+
+**Manager view.** Shows only the executive summary, the plain-language story, and the
+core attack chain. Node labels are larger, technique chips are hidden, and the inspector
+keeps only the first three sections. The page remembers your view and theme in the browser.
+
+**Print / PDF.** Click **Print / PDF** (or use the browser's print). The printout uses
+A4 landscape, light colors, and keeps the navy header. It has, in order: the summary
+cards and full story; the graph under the current filters with the legend and a footer
+line (tool version, time, filters and item count); and the Evidence table of the visible
+nodes. Line styles and the `⋯` bridge marker still read in black and white.
+
+The bottom tab **Evidence** lists every visible node in timeline order as a table. It is
+the keyboard-friendly view: click a row to jump back to that node in the graph.
+
+If an attack has very many file changes, the graph may show fewer items than
+`Timeline.csv` to stay fast (up to 3000, dropping changed and deleted files first). The
+page shows a yellow notice and `Summary.txt` has a warning; all items remain in the CSV.
 
 ## Known false positives
 
@@ -204,5 +265,5 @@ The tool flags requests and events that **look** like the attack. These can be h
 
 ## Reporting a problem
 
-Open an issue on GitHub. Give the version (v4.0) and the message you got.
+Open an issue on GitHub. Give the version (v4.1) and the message you got.
 Do not attach real evidence.

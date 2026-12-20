@@ -339,7 +339,7 @@ $files = @(Get-ChildItem -LiteralPath "$d\My Case" -Recurse -Force).Count
 $said = Auto "$d\My Case" @(); Check 'no argument: help and a hint, nothing searched or saved' "$($said -match 'HOW IT WORKS') $($said -match 'No argument given') $($said -match 'Looking for') $(@(Get-ChildItem -LiteralPath "$d\My Case" -Recurse -Force).Count - $files)" 'True True False 0'
 foreach ($x in '-Help', '-h', '--help', '/?') { $said = Auto "$d\My Case" @($x); Check "$x" "$($said -match 'HOW IT WORKS') $($said -match 'No argument given|Looking for|\[!\]')" 'True False' }
 $tree = [Management.Automation.Language.Parser]::ParseFile($tool, [ref]$null, [ref]$null); $switches = @($tree.ParamBlock.Parameters | ? { $_.StaticType -eq [switch] } | % { "$($_.Name)" })
-Check 'no code overwrites an on/off option' "$($switches.Count) $(@($tree.FindAll({ $args[0] -is [Management.Automation.Language.AssignmentStatementAst] }, $true) | ? { "$($_.Left)" -in $switches } | % { "line $($_.Extent.StartLineNumber)" }) -join ',')" '9 '
+Check 'no code overwrites an on/off option' "$($switches.Count) $(@($tree.FindAll({ $args[0] -is [Management.Automation.Language.AssignmentStatementAst] }, $true) | ? { "$($_.Left)" -in $switches } | % { "line $($_.Extent.StartLineNumber)" }) -join ',')" '10 '
 $names = @((Get-Command $ps1).Parameters.Keys | ? { $_ -notin [Management.Automation.PSCmdlet]::CommonParameters })
 Check 'every argument is in the help' "$($names.Count -ge 15) $(@($names | ? { $said -notmatch "(?m)^  -$_\b" }) -join ',')" 'True '
 $null = Auto "$d\My Case" @('-OutputDir', "$d\o1\", '-HayabusaPath', 'none'); $s1 = [IO.File]::ReadAllText("$d\o1\Summary.txt")
@@ -894,6 +894,62 @@ $r = Run $d; $by = @{}; $r.Timeline | ? { $_.Source -eq 'WEB' } | % { $by[(Split
 Check 'status 200, 500, 404 all matched exactly' "$($by['default.aspx.a.compiled'].Match)/$($by['default.aspx.b.compiled'].Match)/$($by['default.aspx.c.compiled'].Match)" 'Exact/Exact/Exact'
 Check 'status 200, 500, 404 all in the timeline as commands' @($r.Timeline | ? { $_.Source -eq 'WEB' -and $_.Action -eq 'COMMAND' }).Count 3
 Check 'statuses kept as written' "$($by['default.aspx.a.compiled'].Status)/$($by['default.aspx.b.compiled'].Status)/$($by['default.aspx.c.compiled'].Status)" '200/500/404'
+
+'Attack graph (Attack_Timeline.html)'
+function Read-Graph($dir) {
+    $html = [IO.File]::ReadAllText("$dir\Attack_Timeline.html")
+    $json = [regex]::Match($html, '(?s)id="graph-data">(.*?)</script>').Groups[1].Value
+    @{ Html = $html; Json = $json; Data = ($json | ConvertFrom-Json) }
+}
+$d = New-Case 'graph'; [void][IO.Directory]::CreateDirectory("$d\h")
+$evil = "</script><!--<img/src=x/onerror=alert(1)>`"'`$env:X"
+Add-Compiled $d 'default.aspx.a.compiled' (Code 'C') 'aaaa0001' $T0.AddMinutes(1)
+Add-Compiled $d 'default.aspx.b.compiled' (Code 'C') 'bbbb0002' $T0.AddMinutes(2)
+[IO.File]::WriteAllLines("$d\l\u_ex.log", [string[]]@($hdr, (LogLine $T0.AddMinutes(1) "/'aaaa0001$tail"), (LogLine $T0.AddMinutes(2) "/'bbbb0002$evil$tail")))
+[IO.File]::WriteAllLines("$d\h\httperr1.log", [string[]]@('#Software: Microsoft HTTP API 2.0', '#Fields: date time c-ip c-port s-ip s-port cs-version cs-method cs-uri sc-status s-siteid s-reason s-queuename', "$($T0.AddSeconds(30).ToString('yyyy-MM-dd HH:mm:ss')) 203.0.113.10 49152 10.0.0.5 80 HTTP/1.1 GET /(X(A))/x%E2%80%A8.aspx 400 1 URL -"))
+$r = Run $d @{ HttpErrPath = "$d\h" }; $g = Read-Graph "$d\out"; $nodes = @($g.Data.nodes)
+Check 'graph: file written and not tiny' ([IO.File]::Exists("$d\out\Attack_Timeline.html") -and $g.Html.Length -gt 20000) True
+Check 'graph: data block parses, schema 1' "$($g.Data.schema)" '1'
+Check 'graph: one web node per WEB row, one page node each' "$(@($nodes | ? { $_.lane -eq 'web' }).Count)/$(@($nodes | ? { $_.lane -eq 'compiled' }).Count)" "$(@($r.Timeline | ? { $_.Source -eq 'WEB' }).Count)/2"
+$ids = @{}; foreach ($n in $nodes) { $ids[$n.id] = $n }
+Check 'graph: every edge joins two nodes' @($g.Data.edges | ? { -not $ids.ContainsKey($_.from) -or -not $ids.ContainsKey($_.to) }).Count 0
+$page = @($nodes | ? { $_.lane -eq 'compiled' })[0]; $req = $ids[$page.parent]
+Check 'graph: page <- request <- attacker IP' "$($req.lane)/$($ids[$req.parent].lane)/$($ids[$req.parent].label)" 'web/ip/203.0.113.10'
+Check 'graph: order follows the timeline' (@($nodes | Sort-Object { [int]$_.order } | % { $_.order }) -join ',') ((0..($nodes.Count - 1)) -join ',')
+Check 'graph: refused HTTP.sys request of the attacker, alone' "$(@($nodes | ? { $_.lane -eq 'refused' }).Count)/$(@($nodes | ? { $_.lane -eq 'refused' -and $_.parent }).Count)" '1/0'
+Check 'graph: text cannot end the script block' "$(([regex]::Matches($g.Html, '</script>')).Count)/$(([regex]::Matches($g.Html, '<!--')).Count)" '2/0'
+Check 'graph: attacker text kept exactly' (@($nodes | ? { "$($_.uri)" -like "*</script><!--<img/src=x/onerror=alert(1)>*" }).Count -ge 1) True
+Check 'graph: nothing loaded from the network' "$($g.Html -match '(?i)(src|href)\s*=\s*[\x22\x27]?(https?:)?//') $($g.Html -match 'Content-Security-Policy')" 'False True'
+Check 'graph: logo has no background' "$($g.Html -match 'id="nh-logo"') $([regex]::Match($g.Html, '(?s)<symbol id="nh-logo".*?</symbol>').Value -match '012456')" 'True False'
+Check 'graph: summary line' ($r.Text -match 'Attack graph +: Attack_Timeline\.html, \d+ item') True
+$null = Run $d @{ HttpErrPath = "$d\h"; Format = 'JSON' }
+Check 'graph: written with -Format JSON too' ([IO.File]::Exists("$d\out\Attack_Timeline.html")) True
+$r = Run $d @{ HttpErrPath = "$d\h"; NoHtmlGraph = $true }
+Check 'graph: -NoHtmlGraph removes the old file' "$([IO.File]::Exists("$d\out\Attack_Timeline.html")) $($r.Text -match 'Attack graph +: \(skipped\)')" 'False True'
+Check 'graph: payload declares lanes and tactics' "$(@($g.Data.lanes).Count)/$([bool]($g.Data.PSObject.Properties.Name -contains 'tactics'))" '7/True'
+$ev7 = S1 '00:01:00.100' 91 "$sys32\WindowsPowerShell\v1.0\powershell.exe" '-enc SQBFAFgA' $sys 1 $w3 'w3wp.exe -ap x' $app
+$d7 = New-Case 'graph7'; [void][IO.Directory]::CreateDirectory("$d7\e")
+Add-Compiled $d7 'default.aspx.a.compiled' (Code 'C') 'aaaa0001' $T0.AddMinutes(1)
+[IO.File]::WriteAllLines("$d7\l\u_ex.log", [string[]]@($hdr, (LogLine $T0.AddMinutes(1) "/'aaaa0001$tail" 200)))
+[IO.File]::WriteAllText("$d7\e\all.xml", "<Events>$ev7</Events>")
+$r7 = Run $d7 @{ EventLogPath = "$d7\e"; EventScan = 'Aggressive' }; $g7 = Read-Graph "$d7\out"
+$cmd7 = @($g7.Data.nodes | ? { $_.lane -eq 'cmd' -and $_.detail -like '*enc*' })[0]
+Check 'graph: leading apostrophe removed from a -enc command' "$(@($r7.Timeline | ? { $_.Details -like "'-enc*" }).Count)/$($cmd7.detail)" '1/-enc SQBFAFgA'
+$env:NEMESIIS_GRAPH_CAP = '5'; $ntfs = Join-Path $root 'ntfs'
+$rc = Run $ntfs @{ EventLogPath = "$ntfs\e"; FileSystemPath = "$ntfs\csv"; EventScan = 'Aggressive' }
+Remove-Item Env:NEMESIIS_GRAPH_CAP -ErrorAction SilentlyContinue
+$gc = Read-Graph "$ntfs\out"
+Check 'graph: cap lowers the item count and warns' "$($gc.Data.meta.capped) $($rc.Text -match 'Attack_Timeline\.html shows \d+ of \d+ items')" 'True True'
+if (Get-Command pwsh -ErrorAction SilentlyContinue) {      # optional: Windows PowerShell 7 reads the same payload
+    & pwsh -NoProfile -ExecutionPolicy Bypass -File $tool -CompiledPath "$d\c" -IisLogPath "$d\l" -HttpErrPath "$d\h" -OutputDir "$d\out7" -EventScan None -HayabusaPath none -FileSystemPath none *> $null
+    $g7 = Read-Graph "$d\out7"
+    Check 'graph (PS 7): data block parses, schema 1' "$($g7.Data.schema)" '1'
+    Check 'graph (PS 7): text cannot end the script block' "$(([regex]::Matches($g7.Html, '</script>')).Count)/$(([regex]::Matches($g7.Html, '<!--')).Count)" '2/0'
+}
+if (Get-Command node -ErrorAction SilentlyContinue) {      # developer check only: the page script must parse
+    $js = [regex]::Matches($g.Html, '(?s)<script>(.*?)</script>')[0].Groups[1].Value; [IO.File]::WriteAllText("$root\page.js", $js)
+    & node --check "$root\page.js" *> $null; Check 'graph: page script parses (node)' $LASTEXITCODE 0
+}
 
 # Windows can keep a log open for a few seconds after it was read.
 foreach ($try in 1..30) { try { Remove-Item -LiteralPath $root -Recurse -Force; break } catch { if ($try -eq 30) { "Could not delete $root" } else { Start-Sleep 1 } } }

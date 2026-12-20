@@ -42,6 +42,7 @@ Everything goes to a new folder on the Desktop (or `-OutputDir`).
 |---|---|
 | `Summary.txt` | The short version, with warnings about missing or damaged evidence. Read this first |
 | `Timeline.csv` | Web requests, commands, files and alerts, in order |
+| `Attack_Timeline.html` | Interactive graph of the attack, with filters, an inspector and a print view. Opens offline in a browser |
 | `Attackers.csv` | One row per attacker IP: how far it got |
 | `MITRE_Techniques.csv` | ATT&CK techniques, how sure each is, and the proof |
 | `File_History.csv` | Files from creation to deletion (needs `$MFT` and `$J`) |
@@ -67,7 +68,7 @@ Everything goes to a new folder on the Desktop (or `-OutputDir`).
 - It does not collect evidence. You collect it first.
 - It does not prove anything alone. Each result says **how sure** it is
   (`Exact`, `Probable`, `Confirmed`, `Likely`, ...). Check the raw record.
-- It does not draw graphs (the picture in the README was made by hand from the sample).
+- It does not send anything over the network. The graph is one HTML file with everything inside it.
 
 ## Next
 

@@ -21,6 +21,7 @@ $subRow = @([regex]::Matches($text, '\$\{r\}(.{66})\$\{c\}') | ForEach-Object { 
 if ($rows.Count -ne 6)   { throw "Expected 6 letter rows in Show-NemesIISBanner, found $($rows.Count)." }
 if ($subRow.Count -ne 1) { throw "Expected 1 subtitle row, found $($subRow.Count)." }
 $subtitle = $subRow[0].Trim()
+$ver = [regex]::Match($subtitle, 'v[\d.]+').Value; if (-not $ver) { $ver = 'v4.1' }
 
 # --- 2. Grid: one character = one cell. 68 columns x 12 rows (box included)
 $cw = 10; $ch = 20; $m = 24; $cols = 68; $nrows = 12
@@ -78,7 +79,7 @@ $subY = $m + 9 * $ch + 14
 $subtitleXml = [Net.WebUtility]::HtmlEncode($subtitle).Replace([string][char]0x2022, '&#8226;')
 
 $svg = @"
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 $W $H" width="$W" height="$H" role="img" aria-labelledby="t d"><title id="t">NemesIIS Hunter</title><desc id="d">Banner: NEMESIIS in large yellow block letters inside a cyan double-line box. Below it: HUNTER, CVE-2026-142748 and v4.0.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 $W $H" width="$W" height="$H" role="img" aria-labelledby="t d"><title id="t">NemesIIS Hunter</title><desc id="d">Banner: NEMESIIS in large yellow block letters inside a cyan double-line box. Below it: HUNTER, CVE-2026-142748 and $ver.</desc>
 <rect width="$W" height="$H" rx="10" fill="#012456"/>
 <rect $o1 fill="none" stroke="#3bd6f5" stroke-width="1.5"/>
 <rect $o2 fill="none" stroke="#3bd6f5" stroke-width="1.5"/>

@@ -1,8 +1,9 @@
 # How NemesIIS Hunter works
 
-A walk through `NemesIIS_Hunter.ps1` (v4.0, about 2560 lines), in the order the script runs.
-`NemesIIS_Hunter.ps1:220` means "file `NemesIIS_Hunter.ps1`, line 196".
-Line numbers are for v4.0 as published; if you edit the script they will move.
+A walk through `NemesIIS_Hunter.ps1` (v4.1, about 3700 lines), in the order the script runs.
+`NemesIIS_Hunter.ps1:220` means "file `NemesIIS_Hunter.ps1`, line 220".
+Line numbers are primarily from v4.0; the attack graph added in v4.1 (section 18) moved
+the lines after it.
 
 You do not need this page to **use** the tool. See [USAGE.md](USAGE.md) for that.
 
@@ -435,6 +436,8 @@ IP, level and technique with the first and last time, the result, and the proof 
   `Unmatched_Requests`, `All_Compiled_Files`, and when the part ran `Host_Events`,
   `Hayabusa_Alerts`, `File_History` (`:2554`-`:2578`). Old `Host_Events`/`Hayabusa_Alerts`/
   `File_History` files of an earlier run are deleted first (`:2548`).
+- `Attack_Timeline.html` is written unless `-NoHtmlGraph` is given (section 18). If it is
+  skipped, an old graph in the output folder is deleted, so it never sits next to fresh CSVs.
 - `Summary.txt` (`:2580`-`:2606`) holds the counts, the notes and all warnings.
 - `Summary.txt` also has a "Skipped by choice" line for each source skipped with a switch. Nothing
   found in a skipped source proves anything either way.
@@ -457,7 +460,14 @@ IP, level and technique with the first and last time, the result, and the proof 
    folder). Otherwise it throws `Installer payload is corrupt or tampered.` (`:1205`).
 
 **When you change the script you must rebuild the installer** (new payload and new
-`$ExpectedSHA256`), or it will refuse to install.
+`$ExpectedSHA256`), or it will refuse to install. Run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tools\Build-Installer.ps1
+```
+
+It gzips `NemesIIS_Hunter.ps1`, Base64-encodes it, updates `$PayloadB64` and
+`$ExpectedSHA256` and the version line in `Install_NemesIIS_Hunter.ps1`.
 
 ## 16. The banner
 
@@ -487,3 +497,66 @@ is started. No test checks the banner art.
 ```powershell
 .\tests\Test-NemesIIS_Hunter.ps1
 ```
+
+## 18. The attack graph (`Attack_Timeline.html`)
+
+Section 6b of `NemesIIS_Hunter.ps1`, near line 2655.
+
+**Payload build.** `ConvertTo-GraphPayload` runs *before* `Save-Rows` and before the
+`IisLine`/`EventRecordId` columns are removed, because the graph needs those raw record
+numbers for its evidence panel. It walks the same sorted order as the Timeline, never the
+display text of a time. Each Timeline row becomes one or more nodes in the seven lanes
+(`ip`, `web`, `refused`, `compiled`, `cmd`, `file`, `alert`). A WEB row becomes a `web`
+node and, when it has a `.compiled` file, a `compiled` child. Host rows become `cmd` or
+`file` or `alert`; Hayabusa or other alert text on a row becomes an extra `alert` node.
+Each attacker IP becomes an `ip` root. Refused HTTP.sys requests of attacker IPs become
+stand-alone `refused` nodes. Rows can share a `Step`; the Step is the chain key.
+
+**Parent rules.** Parents come only from links the script already made: a web node points
+to its attacker IP when exactly one IP fits; a compiled node points to its web node (same
+row); host nodes point to the web row they are linked to (or the process-tree root, or
+the compiled node); file nodes use `Own.Label` within the same Step, then the last
+command before them in the Step. No edge is ever derived from time closeness inside the
+page. Edges carry strength 1-3 (weak / medium / strong) and the reason (`Request ID`,
+`Closest time`, `File name`, `Same stage only`, ...). A node's strength comes from match
+type, IP basis and IP count.
+
+**Cap.** If there are more than 3000 nodes (or `$env:NEMESIIS_GRAPH_CAP` in tests), the
+oldest `FILE CHANGED` then `FILE DELETED` nodes are dropped first, edges touching them are
+removed, `meta.capped` is set, a warning is added to `Summary.txt` and the page shows a
+notice. All rows remain in the CSV files. Node order is renumbered, and the summary uses
+the kept nodes.
+
+**Safe text and safe embedding.** Every node text field goes through `Get-GraphText`,
+which undoes the leading `'` that `ConvertTo-SafeText` added for spreadsheet safety (only
+when the original started with `=`, `+`, `@` or `-`). `Export-AttackTimelineHtml` builds
+JSON with `ConvertTo-Json -Depth 8 -Compress` and replaces `<`, `>`, `&`, U+2028 and U+2029
+with `\uXXXX` escapes; PowerShell 7 needs this because its `ConvertTo-Json` does not
+escape `<`. The JSON sits in `<script type="application/json" id="graph-data">`. The page
+reads it with `JSON.parse` and sets all data with `textContent` / `createElementNS` /
+`setAttribute`, never `innerHTML`, `eval` or `new Function`. A
+Content-Security-Policy meta tag forbids every network request:
+`default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'`.
+The logo SVG is inline in the template (background removed); no font, image or script is
+loaded from anywhere.
+
+**The page.** The HTML/CSS/JS template is a single-quoted here-string in the script, so
+nothing in it is expanded by PowerShell. It has:
+
+- header with inline logo, host/run line, theme switch (System / Light / Dark) and
+  Manager / Analyst view switch;
+- executive summary cards and plain-language story (both from payload `summary`);
+- filter panel: lanes + counts, file ops, ATT&CK tactics/techniques, confidence, attacker
+  IPs with status chips and "Only this IP"; presets `Show all`, `Core attack chain`,
+  `Web + file changes`;
+- SVG graph: lanes, compressed time groups, node shapes, edge styles by strength, ATT&CK
+  ribbon, `⋯` bridges over hidden middle nodes, zoom (wheel/buttons), drag pan, hover
+  tooltip, click to select; labels stay aligned by `syncLabels`;
+- inspector drawer with seven sections (what/who/how sure/link/file/web request/evidence),
+  `textContent` only, copy buttons, Esc closes; Manager view trims to the first three;
+- Evidence tab with one row per visible node that jumps to the node in the graph;
+- print stylesheet for A4 landscape, light colors, forced header background, story open,
+  graph scaled to page width, footer with version/time/filters/count, evidence table last.
+
+The page remembers theme and view in `localStorage` inside `try` (blocked on some
+`file://` setups).

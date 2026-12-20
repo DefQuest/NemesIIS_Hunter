@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="NemesIIS Hunter - CVE-2026-142748 - v4.0" width="720">
+  <img src="docs/banner.svg" alt="NemesIIS Hunter - CVE-2026-142748 - v4.1" width="720">
 </p>
 
 # NemesIIS Hunter
@@ -39,6 +39,7 @@ The results go to a new folder on the Desktop. Start with `Summary.txt`, then op
 |---|---|
 | `Summary.txt` | The short version, with warnings about missing or damaged evidence |
 | `Timeline.csv` | Web requests, commands, files and alerts in order |
+| `Attack_Timeline.html` | Interactive graph of the attack, with filters, an inspector and a print view. Opens offline in any browser |
 | `Attackers.csv` | One row per IP address: how far it got, and which other IPs behave alike |
 | `MITRE_Techniques.csv` | Every ATT&CK technique, how sure it is, and the log record that proves it |
 | `File_History.csv` | Files from creation to deletion, also if renamed (needs `$MFT` and `$J`) |
@@ -48,9 +49,9 @@ If more than one IP is in the timeline, each also gets its own in the `By_IP` fo
 
 ### The same case as a graph
 
-![Graph of the made-up case: one IP address, six requests, and one command that ends as SYSTEM](docs/attack-graph.svg)
+Open `Attack_Timeline.html` from the results folder in Edge, Chrome or Firefox. It needs no internet. The page draws the attack in lanes, from attacker IP through web request and injected page to commands, file changes and alerts. Click any node to see the link, the ATT&CK technique and the raw evidence. Switch to Manager view for the short story and the core chain, or print it as a PDF report.
 
-This picture was made from the sample timeline to explain it. The tool does not draw graphs.
+![Attack graph page: summary cards, the graph of the made-up case and the filters](docs/attack-graph-html.png)
 
 ## How sure is each result?
 
@@ -92,6 +93,7 @@ Put them next to the script or on the Desktop, or give their folder with `-Tools
 | `-OutputDir <folder>` | Where to save the results |
 | `-EventScan Lightweight` | Reads only the main event logs, which is faster |
 | `-Format JSON` | JSON instead of CSV |
+| `-NoHtmlGraph` | Do not write `Attack_Timeline.html` |
 | `-NoIisLogs`, `-NoEventLogs`, `-NoSysmon`, `-NoHayabusa`, `-NoMft`, `-NoAmcache`, `-NoHttpErr` | Skip one source for this run. See the usage guide |
 
 `.\NemesIIS_Hunter.ps1 -Help` lists all of them, and `Get-Help .\NemesIIS_Hunter.ps1 -Full` explains every column.
