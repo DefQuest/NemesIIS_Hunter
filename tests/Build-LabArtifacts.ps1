@@ -39,6 +39,9 @@ $rowInfo = @{}; $rowNo = 0
 foreach ($row in $s.Compiled) {
     $rowNo++
     $code = if ($row.Code -eq 'R') { Code 'R' $row.OutputFile } elseif ($row.Code -eq 'M') { Code 'M' $null } else { Code 'C' }
+    # A row can carry a payload (for example the base64 of a memory-only mock)
+    # that is written into the compiled page next to the fixed action code.
+    if ($row.ContainsKey('Payload') -and $row.Payload) { $code = "$code${ls}Dim m=${lq}$($row.Payload)${rq}" }
     if (-not $WithoutCompiled) {
         Add-Compiled $Out (Join-Path $compiledRel ('default.aspx.{0:x8}.compiled' -f $rowNo)) $code $row.ID (T $row.Time)
         $count.Compiled++

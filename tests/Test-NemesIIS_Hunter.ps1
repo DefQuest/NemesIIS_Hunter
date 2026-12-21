@@ -1001,6 +1001,10 @@ Check 'ext: machine keys and hives copied' "$($mk.AttackerIPs) $($sam.AttackerIP
 Check 'ext: BITS job' ([bool](@($r.Timeline | ? { $_.Details -like '*job1*' -and $_.MITRE -like '*T1197*' }).Count)) True
 $ws = @($r.Timeline | ? { $_.Action -eq 'FILE CREATED' -and $_.Details -like '*updates.aspx*' })[0]
 Check 'ext: web shell' "$([bool]$ws) $(@($r.Timeline | ? { $_.CompiledFile -like '*updates.aspx*' }).Count)" 'True 0'
+$memB64 = 'cHVibGljIHN0YXRpYyBjbGFzcyBOZW1lc0xhYk1lbW9yeVNoZWxs'
+$mem = @($r.Timeline | ? { $_.Payload -like "*$memB64*" -and $_.AttackerIPs -eq $sc.Attackers.A })
+$memCmd = @($r.Host_Events | ? { $_.CommandLine -like "*$memB64*" })
+Check 'ext: base64 memory shell in A chain' "$($mem.Count) $(@($mem | ? { $_.Match -eq 'Exact' }).Count) $([bool]$memCmd.Count)" '1 1 True'
 Check 'ext: firewall disabled' ([bool](@($r.Timeline | ? { $_.Details -like '*advfirewall*' }).Count)) True
 Check 'ext: old logs do not become steps' @($r.Timeline | ? { $_.Source -eq 'WEB' -and $_.EventTimeUtc -lt '2026-11-20' }).Count 0
 $logFilesIn = @(Get-ChildItem "$full\C\inetpub\logs\LogFiles\W3SVC1" -Filter *.log) + @(Get-Item "$full\C\Windows\System32\LogFiles\HTTPERR\httperr1.log")

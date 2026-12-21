@@ -1,25 +1,25 @@
-NemesIIS Hunter v4.2 - run 2026-12-20 23:09:17 UTC
+NemesIIS Hunter v4.2 - run 2026-12-21 10:42:25 UTC
 Compiled folder     : C:\Users\Mohamed\AppData\Local\Temp\nh_lab\C\Windows\Microsoft.NET\Framework64\v4.0.30319\Temporary ASP.NET Files
 Skipped by choice   : -
 IIS logs            : C:\Users\Mohamed\AppData\Local\Temp\nh_lab\C\inetpub\logs\LogFiles
 HTTPERR logs        : C:\Users\Mohamed\AppData\Local\Temp\nh_lab\C\Windows\System32\LogFiles\HTTPERR
-Files               : 18 read, 18 with injected content
-Matches             : Exact 18, Probable 0, Ambiguous 0, None 0, Repeat 0, No file 3
+Files               : 19 read, 19 with injected content
+Matches             : Exact 19, Probable 0, Ambiguous 0, None 0, Repeat 0, No file 3
 Unmatched requests  : 4
 First / last (UTC)  : 2026-11-20 10:00:00 / 2026-11-20 10:10:40
 Attackers           : 3 IP(s) tried, 2 ran commands
-  * 203.0.113.10: Commands ran as SYSTEM, 2026-11-20 10:00:00 to 2026-11-20 10:03:10, 14 attack requests, 13 commands
+  * 203.0.113.10: Commands ran as SYSTEM, 2026-11-20 10:00:00 to 2026-11-20 10:03:10, 15 attack requests, 14 commands
   * 203.0.113.11: Commands ran, 2026-11-20 10:10:00 to 2026-11-20 10:10:40, 4 attack requests, 4 commands
   * 203.0.113.12: Tried only, 2026-11-20 10:00:50 to 2026-11-20 10:00:52, 3 attack requests, 0 commands
-MITRE ATT&CK v20.1 : 16 technique(s) confirmed, 1 likely; 5 seen but not tied to the attacker, 0 only a Hayabusa hint, 6 action(s) not mapped. Proof: MITRE_Techniques file.
+MITRE ATT&CK v20.1 : 16 technique(s) confirmed, 1 likely; 5 seen but not tied to the attacker, 0 only a Hayabusa hint, 7 action(s) not mapped. Proof: MITRE_Techniques file.
   * 203.0.113.10:
       T1033     Confirmed  System Owner/User Discovery [Discovery]: Ran, result not logged x1
-      T1059.003 Confirmed  Command and Scripting Interpreter: Windows Command Shell [Execution]: Ran, result not logged x14
-      T1190     Confirmed  Exploit Public-Facing Application [Initial Access]: Worked x14
+      T1059.003 Confirmed  Command and Scripting Interpreter: Windows Command Shell [Execution]: Ran, result not logged x15
+      T1190     Confirmed  Exploit Public-Facing Application [Initial Access]: Worked x15
       T1105     Confirmed  Ingress Tool Transfer [Command and Control]: Worked x2; Ran, result not logged x2
       T1069.002 Confirmed  Permission Groups Discovery: Domain Groups [Discovery]: Ran, result not logged x1
       T1543.003 Confirmed  Create or Modify System Process: Windows Service [Persistence, Privilege Escalation]: Ran, result not logged x1
-      T1059.001 Confirmed  Command and Scripting Interpreter: PowerShell [Execution]: Ran, result not logged x1
+      T1059.001 Confirmed  Command and Scripting Interpreter: PowerShell [Execution]: Ran, result not logged x2
       T1560.001 Confirmed  Archive Collected Data: Archive via Utility [Collection]: Ran, result not logged x1
       T1098.007 Confirmed  Account Manipulation: Additional Local or Domain Groups [Persistence, Privilege Escalation]: Ran, result not logged x1
       T1136.001 Confirmed  Create Account: Local Account [Persistence]: Ran, result not logged x1
@@ -37,17 +37,17 @@ MITRE ATT&CK v20.1 : 16 technique(s) confirmed, 1 likely; 5 seen but not tied to
   * 203.0.113.12:
       T1190     Confirmed  Exploit Public-Facing Application [Initial Access]: Worked x3
 Source IPs          : 203.0.113.10, 203.0.113.11
-Attacker IP in IIS  : 203.0.113.10 first seen 2026-11-20 10:00:00 (u_ex261120.log line 38), 0 of 14 requests came before its first attack request; 203.0.113.12 first seen 2026-11-20 10:00:50 (u_ex261120.log line 44), 0 of 4 requests came before its first attack request; 203.0.113.11 first seen 2026-11-20 10:10:00 (u_ex261120.log line 55), 0 of 4 requests came before its first attack request
+Attacker IP in IIS  : 203.0.113.10 first seen 2026-11-20 10:00:00 (u_ex261120.log line 38), 0 of 15 requests came before its first attack request; 203.0.113.12 first seen 2026-11-20 10:00:50 (u_ex261120.log line 44), 0 of 4 requests came before its first attack request; 203.0.113.11 first seen 2026-11-20 10:10:00 (u_ex261120.log line 56), 0 of 4 requests came before its first attack request
 File time offset    : 0 seconds added; median gap in exact matches: 0 s
 Event logs          : C:\Users\Mohamed\AppData\Local\Temp\nh_lab\C\Windows\System32\winevt\Logs (Aggressive)
-Event findings      : WEB COMMAND 40, KNOWN TOOL, NOT FROM WEB SERVER 2, ADDED TO A GROUP 1, LOG CLEARED 1, KNOWN OUTPUT FILE 1, SERVICE INSTALLED 1, USER CREATED 1, PASSWORD RESET 1
-Timeline rows       : 21 web, 27 host, 10 file (all 48 host findings are in Host_Events)
+Event findings      : WEB COMMAND 42, KNOWN TOOL, NOT FROM WEB SERVER 2, ADDED TO A GROUP 1, LOG CLEARED 1, KNOWN OUTPUT FILE 1, SERVICE INSTALLED 1, USER CREATED 1, PASSWORD RESET 1
+Timeline rows       : 22 web, 28 host, 10 file (all 50 host findings are in Host_Events)
 Before the attack   : -
 Between attacks     : -
 Hayabusa            : from C:\Users\Mohamed\AppData\Local\Temp\nh_lab\Hayabusa.json; medium 1; Same event 1
 File system         : MFTECmd 2026.11.1; 11 file(s) named in the logs, 1 new or changed program(s) or script(s) that no log names; not in the Timeline: 4 (the output of a command, see the FILE READ row)
 File hashes         : 3 timeline row(s) have a SHA1: 0 from Sysmon, 3 from Amcache. Amcache: from C:\Users\Mohamed\AppData\Local\Temp\nh_lab\C\amc; 1 file entries
-Attack graph        : Attack_Timeline.html, 80 item(s)
+Attack graph        : Attack_Timeline.html, 83 item(s)
 Settings            : MaxGapSeconds=5
 Notes               : 2
   * 1 IP(s) only tried and failed, so event logs were not searched around their requests: 203.0.113.12. See the Attackers file.

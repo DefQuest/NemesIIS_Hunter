@@ -23,7 +23,7 @@ scenario.
 | `Benign` | Normal traffic: time range, step in seconds, user agent, and the requests that repeat. |
 | `OtherAttacks` | Attacks by a scanner or an automated tool, with no injected page. |
 | `Refused` | One request that HTTP.sys refused; it belongs in `httperr`, never in the IIS log. |
-| `Compiled` | One injected `.compiled` page per row: ID, time, attacker, code (`C` command, `R` read a file, `M` marker), and the command or the output file. A matching request (same ID, status 200) is written at the row time. |
+| `Compiled` | One injected `.compiled` page per row: ID, time, attacker, code (`C` command, `R` read a file, `M` marker), and the command or the output file. An optional `Payload` is appended to the compiled page next to the fixed code; row `aaaa0015` uses it to carry the base64 of a memory-only mock. A matching request (same ID, status 200) is written at the row time. |
 | `RequestsNoFile` | Attack requests with a page ID but no `.compiled` file. |
 | `Events` | Extra host events: `Process`, `Network`, `FileCreate`, `Logon`, `Service`, `LogClear`, and later more kinds. The builder adds the Sysmon 1 and 4688 events of every `Compiled` row itself. |
 | `Files` | `$J`/`$MFT` entries: path, time, and `New` or `Delete`. A path without a date is on the lab day. |
@@ -42,7 +42,10 @@ date. The builder can move the whole day with `-BaseDate`.
 3. Attacker A injects a page and runs commands from 10:00:00: whoami, read
    the output, download a tool, run discovery, move to FILE01 with `net use`
    and a service, copy finance shares, archive them, send the archive out,
-   fetch a file with `certutil`, then delete files and clear the System log.
+   fetch a file with `certutil`, then load a base64-encoded, in-memory C# marker
+   inside `w3wp` at 10:02:35 (no file on disk), and finally delete files and
+   clear the System log. In the VM lab the same step is `Lab.aspx?step=19`; the
+   marker is fetched from the suspended VM's `.vmem` image.
 4. Attacker C sends three attack requests with no page file, and one request
    that HTTP.sys refuses, 10:00:50 to 10:00:53.
 5. Attacker B injects a page at 10:10:00, runs commands, creates and runs a

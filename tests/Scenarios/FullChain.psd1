@@ -64,6 +64,10 @@
         @{ ID = 'aaaa0011'; Time = '10:02:10'; Attacker = 'A'; Code = 'C'; Command = 'cmd /c copy C:\Windows\Microsoft.NET\Framework64\v4.0.30319\Config\machine.config C:\Lab\stage\ & copy C:\inetpub\wwwroot\web.config C:\Lab\stage\ & reg save HKLM\SAM C:\Lab\stage\SAM.hiv & reg save HKLM\SYSTEM C:\Lab\stage\SYSTEM.hiv' }
         @{ ID = 'aaaa0012'; Time = '10:02:20'; Attacker = 'A'; Code = 'C'; Command = 'cmd /c bitsadmin /create job1 & bitsadmin /addfile job1 C:\Lab\payload.bin C:\Windows\Temp\bits.exe & bitsadmin /resume job1' }
         @{ ID = 'aaaa0013'; Time = '10:02:30'; Attacker = 'A'; Code = 'C'; Command = 'cmd /c echo <%@ Page Language="C#" %><% Response.Write("NEMESIIS-WS-" + Server.HtmlEncode(Request["t"])); %> > C:\inetpub\wwwroot\updates.aspx & curl http://10.0.0.5/updates.aspx?t=1' }
+        # Fileless step: the base64 is the source of a harmless C# class that is
+        # compiled inside w3wp and held only in memory (lab-safe mock, not a
+        # backdoor). It plants no file, so there is no $MFT row by design.
+        @{ ID = 'aaaa0015'; Time = '10:02:35'; Attacker = 'A'; Code = 'C'; Payload = 'cHVibGljIHN0YXRpYyBjbGFzcyBOZW1lc0xhYk1lbW9yeVNoZWxsIHsKICAgIHB1YmxpYyBzdGF0aWMgcmVhZG9ubHkgc3RyaW5nIE1hcmtlciA9ICJORU1FU0lJUy1NRU1TSEVMTC1MQUItMjAyNi0xMTE1IjsKfQ=='; Command = 'powershell -NoP -C $s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("cHVibGljIHN0YXRpYyBjbGFzcyBOZW1lc0xhYk1lbW9yeVNoZWxsIHsKICAgIHB1YmxpYyBzdGF0aWMgcmVhZG9ubHkgc3RyaW5nIE1hcmtlciA9ICJORU1FU0lJUy1NRU1TSEVMTC1MQUItMjAyNi0xMTE1IjsKfQ==")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory' }
         @{ ID = 'aaaa0014'; Time = '10:02:45'; Attacker = 'A'; Code = 'C'; Command = 'cmd /c netsh advfirewall set allprofiles state off' }
         @{ ID = 'aaaa0009'; Time = '10:03:10'; Attacker = 'A'; Code = 'C'; Command = 'cmd /c del C:\Windows\Temp\upd.exe & del C:\Windows\Temp\Finance.zip & wevtutil cl System' }
         @{ ID = 'bbbb0001'; Time = '10:10:00'; Attacker = 'B'; Code = 'C'; Command = 'cmd /c whoami > C:\Windows\Temp\obbbb1.txt' }
@@ -147,7 +151,7 @@
     )
 
     Truth = @{
-        A = @{ Result = 'Commands ran as SYSTEM'; Requests = 14 }
+        A = @{ Result = 'Commands ran as SYSTEM'; Requests = 15 }
         B = @{ Result = 'Commands ran'; Requests = 4 }
         C = @{ Result = 'Tried only'; Requests = 3 }
         NotListed = @('198.51.100.50', '198.51.100.99', '192.0.2.10', '192.0.2.11')

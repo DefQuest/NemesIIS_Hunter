@@ -22,8 +22,11 @@ Without the forensic tools, leave out `-ToolsPath`: the builder then writes the
 ## What to open first
 
 1. `Summary.txt`: the three attackers and their results, then the MITRE list.
-2. `Attack_Timeline.html`, in the Manager view: A's fourteen-step chain, B's four
-   steps, and the requests that stayed unmatched.
+2. `Attack_Timeline.html`, in the Manager view: A's fifteen-step chain, B's four
+   steps, and the requests that stayed unmatched. Step 15 is the base64-encoded,
+   memory-only mock: its command shows in `Host_Events.csv`, and the compiled page
+   carries the same base64 as a payload. No file was planted for it, so it has no
+   `File_History.csv` row.
 
 `Timeline.csv` is the same table as text, `Host_Events.csv` has every host
 finding (also the ones not in the Timeline), `File_History.csv` follows
