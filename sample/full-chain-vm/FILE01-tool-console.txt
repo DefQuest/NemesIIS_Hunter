@@ -1,0 +1,31 @@
+
+[96m  ╔══════════════════════════════════════════════════════════════════╗[0m
+[96m  ║[0m                                                                  [96m║[0m
+[96m  ║[93m  ███╗   ██╗███████╗███╗   ███╗███████╗███████╗ ██╗ ██╗ ███████╗  [96m║[0m
+[96m  ║[93m  ████╗  ██║██╔════╝████╗ ████║██╔════╝██╔════╝ ██║ ██║ ██╔════╝  [96m║[0m
+[96m  ║[93m  ██╔██╗ ██║█████╗  ██╔████╔██║█████╗  ███████╗ ██║ ██║ ███████╗  [96m║[0m
+[96m  ║[93m  ██║╚██╗██║██╔══╝  ██║╚██╔╝██║██╔══╝  ╚════██║ ██║ ██║ ╚════██║  [96m║[0m
+[96m  ║[93m  ██║ ╚████║███████╗██║ ╚═╝ ██║███████╗███████║ ██║ ██║ ███████║  [96m║[0m
+[96m  ║[93m  ╚═╝  ╚═══╝╚══════╝╚═╝     ╚═╝╚══════╝╚══════╝ ╚═╝ ╚═╝ ╚══════╝  [96m║[0m
+[96m  ║[0m                                                                  [96m║[0m
+[96m  ║[0m                H U N T E R   •   CVE-2026-142748                 [96m║[0m
+[96m  ║[0m                                                                  [96m║[0m
+[96m  ╚══════════════════════════════════════════════════════════════════╝[0m
+
+[*] Looking for collected files in D:\lab\Evidence\FILE01
+[!] No 'Temporary ASP.NET Files' folder with .compiled files was found in: D:\lab\Evidence\FILE01
+[!] No .compiled files were found. The results come from the IIS logs, event logs and file system only.
+[!] No IIS logs were found. Give the right folder with -IisLogPath.
+    Compiled files : (none)
+    IIS logs       : (none)
+    HTTPERR logs   : (none)
+    Event logs     : D:\lab\Evidence\FILE01\Windows\System32\winevt\Logs (Aggressive)
+    Hayabusa       : (none)
+    File system    : (none)
+    Amcache        : (none)
+    Results        : D:\lab\Results\FILE01
+
+[*] Reading .compiled files...
+[+] 0 .compiled files, 0 with injected content
+[!] No attack was found: there are no .compiled files and no attack request in the IIS logs.
+    Give the folder with the collected files:  .\NemesIIS_Hunter.ps1 -Path "D:\case\Artifacts"

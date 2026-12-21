@@ -1,0 +1,57 @@
+Memory marker scan - WEB01
+Image          : D:\lab\Evidence\WEB01\memory.vmem
+SHA256         : 2E515128A9B9E09173FFA954420004E5B4BED43D46E2B3A37DB76D0D796F9447
+Tool           : H:\winwows disk forewnsics tools\strings\strings64.exe version 2.54
+Marker         : NEMESIIS-MEMSHELL-LAB-2026-1115
+Marker hits    : 50
+
+line 284051: ")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory
+line 523701: NEMESIIS-MEMSHELL-LAB-2026-1115
+line 606495: NEMESIIS-MEMSHELL-LAB-2026-1115
+line 606505: NEMESIIS-MEMSHELL-LAB-2026-1115
+line 2970846: ")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory
+line 5154416:                 string ps = "$s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(\"" + b64 + "\")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory";
+line 5165687:                 string ps = "$s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(\"" + b64 + "\")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory";
+line 5204492: OK 18 NEMESIIS-MEMSHELL-LAB-2026-1115te-space: pre-wrap; word-wrap: break-word; }
+line 5355667:                 string ps = "$s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(\"" + b64 + "\")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory";
+line 5574415: ")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory
+line 5864949:                 string ps = "$s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(\"" + b64 + "\")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory";
+line 6042990:                 string ps = "$s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(\"" + b64 + "\")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory";
+line 6250553:                 string ps = "$s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(\"" + b64 + "\")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory";
+line 6418471:                 string ps = "$s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(\"" + b64 + "\")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory";
+line 6507033: ")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory
+line 6555042: ")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory
+line 6609778:                 string ps = "$s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(\"" + b64 + "\")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory";
+line 6676651:                 string ps = "$s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(\"" + b64 + "\")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory";
+line 6705489: Uy1NRU1TSEVMTC1MQUItMjAyNi0xMTE1IjsKfQ==")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory
+line 6705502: CommandLine=$s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("cHVibGljIHN0YXRpYyBjbGFzcyBOZW1lc0xhYk1lbW9yeVNoZWxsIHsKICAgIHB1YmxpYyBzdGF0aWMgcmVhZG9ubHkgc3RyaW5nIE1hcmtlciA9ICJORU1FU0lJUy1NRU1TSEVMTC1MQUItMjAyNi0xMTE1IjsKfQ==")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory
+line 6705505:     public static readonly string Marker = "NEMESIIS-MEMSHELL-LAB-2026-1115";
+line 6711209: ")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory
+line 6781007:                 string ps = "$s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(\"" + b64 + "\")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory";
+line 6846426: ")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory
+line 6887003:                 string ps = "$s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(\"" + b64 + "\")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory";
+line 6905312:                 string ps = "$s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(\"" + b64 + "\")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory";
+line 6906765: Ac3RyaW5nIE1hcmtlciA9ICJORU1FU0lJUy1NRU1TSEVMTC1MQUItMjAyNi0xMTE1IjsKfQ==")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory
+line 6906778: CommandLine=$s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("cHVibGljIHN0YXRpYyBjbGFzcyBOZW1lc0xhYk1lbW9yeVNoZWxsIHsKICAgIHB1YmxpYyBzdGF0aWMgcmVhZG9ubHkgc3RyaW5nIE1hcmtlciA9ICJORU1FU0lJUy1NRU1TSEVMTC1MQUItMjAyNi0xMTE1IjsKfQ==")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory
+line 6906781:     public static readonly string Marker = "NEMESIIS-MEMSHELL-LAB-2026-1115";
+line 7011245:                 string ps = "$s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(\"" + b64 + "\")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory";
+line 7039709:     public static readonly string Marker = "NEMESIIS-MEMSHELL-LAB-2026-1115";
+line 7039736: $s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("cHVibGljIHN0YXRpYyBjbGFzcyBOZW1lc0xhYk1lbW9yeVNoZWxsIHsKICAgIHB1YmxpYyBzdGF0aWMgcmVhZG9ubHkgc3RyaW5nIE1hcmtlciA9ICJORU1FU0lJUy1NRU1TSEVMTC1MQUItMjAyNi0xMTE1IjsKfQ==")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory
+line 7082613: $s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("cHVibGljIHN0YXRpYyBjbGFzcyBOZW1lc0xhYk1lbW9yeVNoZWxsIHsKICAgIHB1YmxpYyBzdGF0aWMgcmVhZG9ubHkgc3RyaW5nIE1hcmtlciA9ICJORU1FU0lJUy1NRU1TSEVMTC1MQUItMjAyNi0xMTE1IjsKfQ==")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory
+line 7098281:                 string ps = "$s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(\"" + b64 + "\")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory";
+line 7110276:                 string ps = "$s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(\"" + b64 + "\")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory";
+line 7201335:                 string ps = "$s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(\"" + b64 + "\")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory";
+line 7217341:                 string ps = "$s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(\"" + b64 + "\")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory";
+line 7241024: NEMESIIS-MEMSHELL-LAB-2026-1115
+line 7269718:                 string ps = "$s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(\"" + b64 + "\")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory";
+line 7290283:                 string ps = "$s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(\"" + b64 + "\")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory";
+line 7314711: $s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("cHVibGljIHN0YXRpYyBjbGFzcyBOZW1lc0xhYk1lbW9yeVNoZWxsIHsKICAgIHB1YmxpYyBzdGF0aWMgcmVhZG9ubHkgc3RyaW5nIE1hcmtlciA9ICJORU1FU0lJUy1NRU1TSEVMTC1MQUItMjAyNi0xMTE1IjsKfQ==")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in 
+line 7317302: $s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("cHVibGljIHN0YXRpYyBjbGFzcyBOZW1lc0xhYk1lbW9yeVNoZWxsIHsKICAgIHB1YmxpYyBzdGF0aWMgcmVhZG9ubHkgc3RyaW5nIE1hcmtlciA9ICJORU1FU0lJUy1NRU1TSEVMTC1MQUItMjAyNi0xMTE1IjsKfQ==")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory
+line 7326767:                 string ps = "$s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(\"" + b64 + "\")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory";
+line 7335917:                 string ps = "$s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(\"" + b64 + "\")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory";
+line 7337037:                 string ps = "$s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(\"" + b64 + "\")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory";
+line 7348199:                 string ps = "$s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(\"" + b64 + "\")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory";
+line 7388601:                 string ps = "$s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(\"" + b64 + "\")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory";
+line 7454754:     public static readonly string Marker = "NEMESIIS-MEMSHELL-LAB-2026-1115";
+line 7454756:     public static readonly string Marker = "NEMESIIS-MEMSHELL-LAB-2026-1115";
+line 7473821: @Uy1NRU1TSEVMTC1MQUItMjAyNi0xMTE1IjsKfQ==")); Add-Type -TypeDefinition $s # NEMESIIS-MEMSHELL-LAB-2026-1115 in w3wp memory

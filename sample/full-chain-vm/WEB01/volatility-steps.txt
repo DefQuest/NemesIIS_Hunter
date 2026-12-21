@@ -1,0 +1,12 @@
+Volatility 3 follow-up (not executed in this lab)
+
+The in-memory class is a lab-safe mock: a harmless marker held by w3wp.
+The strings scan above is the evidence available without symbols.
+To go further, supply a Windows Server 2022 ISF symbol pack locally and run:
+
+  ~/projects/dfir-mcp-servers/.venv-vol3/bin/vol -f D:\lab\Evidence\WEB01\memory.vmem windows.pslist
+  ~/projects/dfir-mcp-servers/.venv-vol3/bin/vol -f D:\lab\Evidence\WEB01\memory.vmem windows.netscan
+  ~/projects/dfir-mcp-servers/.venv-vol3/bin/vol -f D:\lab\Evidence\WEB01\memory.vmem yarascan --yara-rule "rule m { strings: $a = 'NEMESIIS-MEMSHELL-LAB-2026-1115' condition: $a }"
+
+Limitations: no symbol table is installed, Volatility 3 is only a zip in
+the tools folder, and this script deliberately does not download one.

@@ -1,0 +1,11 @@
+[01:42:35.468 INF] MFTECmd version 2026.11.1
+
+Author: Eric Zimmerman (saericzimmerman@gmail.com)
+https://github.com/EricZimmerman/MFTECmd
+[01:42:35.482 INF] Command line: -f D:\lab\Evidence\WEB01\C\$MFT --csv D:\lab\Results\WEB01\MFTECmd
+[01:42:35.482 INF] Console log: D:\lab\Results\WEB01\MFTECmd\20261221234235_MFTECmd_2026.11.1_ConsoleLog.txt
+[01:42:35.485 WRN] Warning: Administrator privileges not found!
+[01:42:35.488 INF] File type: Mft
+[01:42:36.781 INF] Processed D:\lab\Evidence\WEB01\C\$MFT in 1.2539 seconds
+[01:42:36.782 INF] D:\lab\Evidence\WEB01\C\$MFT: FILE records found: 98,659 (Free records: 588) File size: 97MB
+[01:42:36.796 INF] 	CSV output will be saved to D:\lab\Results\WEB01\MFTECmd\20261221234235_MFTECmd_$MFT_Output.csv
