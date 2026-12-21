@@ -9,7 +9,11 @@ and all IP addresses are documentation addresses (203.0.113.0/24,
 198.51.100.0/24, 192.0.2.0/24).
 
 Attack commands are only text. No script ever starts anything from a
-scenario.
+scenario. PowerShell commands stay plain here; `Build-LabArtifacts.ps1` turns
+each PowerShell part into `powershell -NoProfile -enc <base64>` at build time
+with its `ConvertTo-EncodedCommand` helper (the plain text stays in the
+scenario; no encoded blob is stored). The tool shows the decoded text in the
+Timeline Details and keeps the raw encoded command line in `Host_Events.csv`.
 
 ## Keys
 

@@ -5,7 +5,8 @@ Output of NemesIIS Hunter v4.2 on the made-up full-chain case in
 exfiltration, and a second attacker who hides behind a scheduled task. Every
 name, account, command and time is invented, and all IP addresses are
 [documentation addresses](https://www.rfc-editor.org/rfc/rfc5737). Folder paths
-were shortened to `D:\lab`; nothing else was changed.
+use the usual `C:\Users\Mohamed\AppData\Local\Temp\nh_lab` from the reproduce
+commands below; nothing else was changed.
 
 ## Reproduce it
 
@@ -23,10 +24,13 @@ Without the forensic tools, leave out `-ToolsPath`: the builder then writes the
 
 1. `Summary.txt`: the three attackers and their results, then the MITRE list.
 2. `Attack_Timeline.html`, in the Manager view: A's fifteen-step chain, B's four
-   steps, and the requests that stayed unmatched. Step 15 is the base64-encoded,
-   memory-only mock: its command shows in `Host_Events.csv`, and the compiled page
-   carries the same base64 as a payload. No file was planted for it, so it has no
-   `File_History.csv` row.
+   steps, and the requests that stayed unmatched. Step 6 and step 15 carry
+   PowerShell as `powershell -NoProfile -enc <base64>`: `Timeline.csv` and the
+   HTML show the decoded text in the Details column, while `Host_Events.csv`
+   keeps the raw encoded command line. Step 15 is the base64-encoded, memory-only
+   mock: its decoded command shows the inner base64 payload, and the compiled
+   page carries the same base64 as a payload. No file was planted for it, so it
+   has no `File_History.csv` row.
 
 `Timeline.csv` is the same table as text, `Host_Events.csv` has every host
 finding (also the ones not in the Timeline), `File_History.csv` follows

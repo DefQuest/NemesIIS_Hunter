@@ -1,0 +1,15 @@
+[22:32:26.679 INF] MFTECmd version 2026.11.1
+
+Author: Eric Zimmerman (saericzimmerman@gmail.com)
+https://github.com/EricZimmerman/MFTECmd
+[22:32:26.691 INF] Command line: -f C:\Users\Mohamed\AppData\Local\Temp\nh_lab\C\$Extend\$J -m C:\Users\Mohamed\AppData\Local\Temp\nh_lab\C\$MFT --csv G:\My_Channel\Github\NemesIIS-Hunter\sample\full-chain\MFTECmd
+[22:32:26.692 INF] Console log: G:\My_Channel\Github\NemesIIS-Hunter\sample\full-chain\MFTECmd\20261221203226_MFTECmd_2026.11.1_ConsoleLog.txt
+[22:32:26.695 WRN] Warning: Administrator privileges not found!
+[22:32:26.698 INF] File type: UsnJournal
+[22:32:26.749 INF] Processed C:\Users\Mohamed\AppData\Local\Temp\nh_lab\C\$MFT in 0.0106 seconds
+[22:32:26.751 INF] C:\Users\Mohamed\AppData\Local\Temp\nh_lab\C\$MFT: FILE records found: 10 (Free records: 0) File size: 18KB
+[22:32:26.752 INF] 	CSV output will be saved to G:\My_Channel\Github\NemesIIS-Hunter\sample\full-chain\MFTECmd\20261221203226_MFTECmd_$MFT_Output.csv
+[22:32:26.786 INF] Processed C:\Users\Mohamed\AppData\Local\Temp\nh_lab\C\$Extend\$J in 0.0026 seconds
+[22:32:26.786 INF] Usn entries found in C:\Users\Mohamed\AppData\Local\Temp\nh_lab\C\$Extend\$J: 63
+[22:32:26.792 INF] 	Parent paths rewound through the journal in 0.0058 seconds. 0 differ from the $MFT alone (directories since deleted, reused, renamed or moved)
+[22:32:26.793 INF] 	CSV output will be saved to G:\My_Channel\Github\NemesIIS-Hunter\sample\full-chain\MFTECmd\20261221203226_MFTECmd_$J_Output.csv

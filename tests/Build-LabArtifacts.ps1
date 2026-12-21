@@ -26,6 +26,17 @@ function T([string]$t) {
 }
 function HT($d) { $d.ToString('HH:mm:ss.fff') }
 function IPOf($who) { if ($s.Attackers.ContainsKey($who)) { $s.Attackers[$who] } else { $who } }
+# Turns the PowerShell part of a command into -enc text at build time. The
+# plain text stays in the scenario; nothing encoded is stored in a file.
+function ConvertTo-EncodedCommand([string]$Command) {
+    if (-not $Command) { return $Command }
+    $re = [regex]'(?is)(?<ps>powershell(?:\.exe)?)\s+(?:-(?:nop\w*|noni\w*|nol\w*|noe\w*|sta|mta)\s+)*(?:-(?:c|command)\s+)(?:"(?<q>(?:[^"]|"")*)"|(?<u>.+))$'
+    $m = $re.Match($Command)
+    if (-not $m.Success) { return $Command }
+    $script = if ($m.Groups['q'].Success) { $m.Groups['q'].Value } else { $m.Groups['u'].Value }
+    $b64 = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($script))
+    $Command.Substring(0, $m.Index) + $m.Groups['ps'].Value + ' -NoProfile -enc ' + $b64
+}
 
 if (Test-Path -LiteralPath $Out) { Remove-Item -LiteralPath $Out -Recurse -Force }
 $c = Join-Path $Out 'C'
@@ -47,7 +58,7 @@ foreach ($row in $s.Compiled) {
         $count.Compiled++
     }
     $image = if ($row.Code -eq 'R') { "$sys32\cmd.exe" } elseif ($row.Command -match '^\s*certutil') { "$sys32\certutil.exe" } elseif ($row.Command -match '^\s*net\.exe') { "$sys32\net.exe" } else { "$sys32\cmd.exe" }
-    $command = if ($row.Code -eq 'R') { "cmd /c type C:\Windows\Temp\$($row.OutputFile)" } else { $row.Command }
+    $command = if ($row.Code -eq 'R') { "cmd /c type C:\Windows\Temp\$($row.OutputFile)" } else { ConvertTo-EncodedCommand $row.Command }
     $user = if ($row.Attacker -eq 'A') { 'NT AUTHORITY\SYSTEM' } else { 'IIS APPPOOL\DefaultAppPool' }
     $rowInfo[$row.ID] = [PSCustomObject]@{ No = $rowNo; PID = (1000 + $rowNo); Time = (T $row.Time); Image = $image; Command = $command; User = $user }
 }
@@ -117,10 +128,11 @@ foreach ($e in $s.Events) {
         'Process' {
             $ppid = if ($e.ParentRow) { $rowInfo[$e.ParentRow].PID } elseif ($e.PPID) { $e.PPID } else { 1 }
             $pimg = if ($e.ParentImage) { $e.ParentImage } elseif ($e.ParentRow) { $rowInfo[$e.ParentRow].Image } else { $w3 }
-            $pcmd = if ($e.ParentCommandLine) { $e.ParentCommandLine } elseif ($e.ParentRow) { $rowInfo[$e.ParentRow].Command } else { 'w3wp.exe -ap DefaultAppPool' }
+            $pcmd = if ($e.ParentCommandLine) { ConvertTo-EncodedCommand $e.ParentCommandLine } elseif ($e.ParentRow) { $rowInfo[$e.ParentRow].Command } else { 'w3wp.exe -ap DefaultAppPool' }
             $pu = if ($e.ParentUser) { $e.ParentUser } elseif ($e.ParentRow) { $rowInfo[$e.ParentRow].User } else { $sys }
-            Add-Event $sm 1 $t (S1 $ht $e.PID $e.Image $e.CommandLine $e.User $ppid $pimg $pcmd $pu) $e.CommandLine $comp
-            if ($e.Sec) { $t2 = $t.AddSeconds(0.1); Add-Event 'Security' 4688 $t2 (Sec (HT $t2) $e.PID $e.Image $e.CommandLine $ppid $pimg) $e.CommandLine $comp }
+            $cmdLine = ConvertTo-EncodedCommand $e.CommandLine
+            Add-Event $sm 1 $t (S1 $ht $e.PID $e.Image $cmdLine $e.User $ppid $pimg $pcmd $pu) $cmdLine $comp
+            if ($e.Sec) { $t2 = $t.AddSeconds(0.1); Add-Event 'Security' 4688 $t2 (Sec (HT $t2) $e.PID $e.Image $cmdLine $ppid $pimg) $cmdLine $comp }
         }
         'Network' { Add-Event $sm 3 $t (Ev $sm 3 $ht ([ordered]@{ Image = $e.Image; DestinationIp = $e.DestinationIp; DestinationPort = "$($e.DestinationPort)"; Protocol = $e.Protocol; User = $e.User })) "$($e.Image) $($e.DestinationIp):$($e.DestinationPort)" $comp }
         'FileCreate' { Add-Event $sm 11 $t (Ev $sm 11 $ht ([ordered]@{ Image = $e.Image; TargetFilename = $e.TargetFilename; User = $e.User; CreationUtcTime = $t.ToString('yyyy-MM-dd HH:mm:ss.fff') })) $e.TargetFilename $comp }

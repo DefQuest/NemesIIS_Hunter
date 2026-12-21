@@ -1,4 +1,4 @@
-NemesIIS Hunter v4.2 - run 2026-12-21 10:42:25 UTC
+NemesIIS Hunter v4.2 - run 2026-12-21 20:32:29 UTC
 Compiled folder     : C:\Users\Mohamed\AppData\Local\Temp\nh_lab\C\Windows\Microsoft.NET\Framework64\v4.0.30319\Temporary ASP.NET Files
 Skipped by choice   : -
 IIS logs            : C:\Users\Mohamed\AppData\Local\Temp\nh_lab\C\inetpub\logs\LogFiles
@@ -11,7 +11,7 @@ Attackers           : 3 IP(s) tried, 2 ran commands
   * 203.0.113.10: Commands ran as SYSTEM, 2026-11-20 10:00:00 to 2026-11-20 10:03:10, 15 attack requests, 14 commands
   * 203.0.113.11: Commands ran, 2026-11-20 10:10:00 to 2026-11-20 10:10:40, 4 attack requests, 4 commands
   * 203.0.113.12: Tried only, 2026-11-20 10:00:50 to 2026-11-20 10:00:52, 3 attack requests, 0 commands
-MITRE ATT&CK v20.1 : 16 technique(s) confirmed, 1 likely; 5 seen but not tied to the attacker, 0 only a Hayabusa hint, 7 action(s) not mapped. Proof: MITRE_Techniques file.
+MITRE ATT&CK v20.1 : 17 technique(s) confirmed, 1 likely; 5 seen but not tied to the attacker, 0 only a Hayabusa hint, 6 action(s) not mapped. Proof: MITRE_Techniques file.
   * 203.0.113.10:
       T1033     Confirmed  System Owner/User Discovery [Discovery]: Ran, result not logged x1
       T1059.003 Confirmed  Command and Scripting Interpreter: Windows Command Shell [Execution]: Ran, result not logged x15
@@ -19,6 +19,7 @@ MITRE ATT&CK v20.1 : 16 technique(s) confirmed, 1 likely; 5 seen but not tied to
       T1105     Confirmed  Ingress Tool Transfer [Command and Control]: Worked x2; Ran, result not logged x2
       T1069.002 Confirmed  Permission Groups Discovery: Domain Groups [Discovery]: Ran, result not logged x1
       T1543.003 Confirmed  Create or Modify System Process: Windows Service [Persistence, Privilege Escalation]: Ran, result not logged x1
+      T1027.010 Confirmed  Obfuscated Files or Information: Command Obfuscation [Stealth]: Ran, result not logged x2
       T1059.001 Confirmed  Command and Scripting Interpreter: PowerShell [Execution]: Ran, result not logged x2
       T1560.001 Confirmed  Archive Collected Data: Archive via Utility [Collection]: Ran, result not logged x1
       T1098.007 Confirmed  Account Manipulation: Additional Local or Domain Groups [Persistence, Privilege Escalation]: Ran, result not logged x1
