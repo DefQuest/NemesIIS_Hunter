@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /login.aspx
+Disallow: /Lab.aspx
+Sitemap: http://elhawamdeya.com/sitemap.xml

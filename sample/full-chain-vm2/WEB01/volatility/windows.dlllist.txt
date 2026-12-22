@@ -1,0 +1,171 @@
+Progress:    0.00		Scanning VmwareLayer using PageMapScannerProgress:    0.00		Scanning VmwareLayer using PageMapScannerProgress:   23.33		Scanning VmwareLayer using PageMapScannerProgress:    0.00		Scanning VmwareLayer using PageMapScannerProgress:  100.00		Stacking attempts finished               Progress:    0.00		Scanning layer_name using PdbSignatureScannerProgress:    0.00		Scanning layer_name using PdbSignatureScannerProgress:  100.00		PDB scanning finished                        Volatility 3 Framework 2.26.0
+
+PID	Process	Base	Size	Name	Path	LoadTime	File output
+
+4460	w3wp.exe	0x7ff70e7c0000	0xb000	w3wp.exe	c:\windows\system32\inetsrv\w3wp.exe	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc035f0000	0x200000	ntdll.dll	C:\Windows\SYSTEM32\ntdll.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc02950000	0xbc000	KERNEL32.DLL	C:\Windows\System32\KERNEL32.DLL	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc01040000	0x35f000	KERNELBASE.dll	C:\Windows\System32\KERNELBASE.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc02890000	0xa3000	msvcrt.dll	C:\Windows\System32\msvcrt.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc02340000	0x371000	combase.dll	C:\Windows\System32\combase.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc00e10000	0x110000	ucrtbase.dll	C:\Windows\System32\ucrtbase.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc03370000	0x11e000	RPCRT4.dll	C:\Windows\System32\RPCRT4.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbf5470000	0x50000	iisutil.dll	c:\windows\system32\inetsrv\iisutil.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc02aa0000	0xae000	advapi32.dll	C:\Windows\System32\advapi32.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc017a0000	0x9f000	sechost.dll	C:\Windows\System32\sechost.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc027f0000	0x71000	WS2_32.dll	C:\Windows\System32\WS2_32.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbff6e0000	0x17000	kernel.appcore.dll	C:\Windows\SYSTEM32\kernel.appcore.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc00bc0000	0x7d000	bcryptPrimitives.dll	C:\Windows\System32\bcryptPrimitives.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbff0d0000	0x34000	ntmarta.dll	C:\Windows\SYSTEM32\ntmarta.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc02b50000	0x1a5000	user32.dll	C:\Windows\System32\user32.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc013a0000	0x26000	win32u.dll	C:\Windows\System32\win32u.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc02a10000	0x2b000	GDI32.dll	C:\Windows\System32\GDI32.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc00f20000	0x111000	gdi32full.dll	C:\Windows\System32\gdi32full.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc01490000	0xa0000	msvcp_win.dll	C:\Windows\System32\msvcp_win.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbfa950000	0x19000	w3wphost.dll	c:\windows\system32\inetsrv\w3wphost.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc01530000	0xd7000	OLEAUT32.dll	C:\Windows\System32\OLEAUT32.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbf51f0000	0x82000	nativerd.dll	c:\windows\system32\inetsrv\nativerd.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc00410000	0x28000	ncrypt.dll	C:\Windows\SYSTEM32\ncrypt.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc00440000	0x27000	bcrypt.dll	C:\Windows\SYSTEM32\bcrypt.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbf5170000	0xb000	ktmw32.dll	C:\Windows\SYSTEM32\ktmw32.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbfbf80000	0x37000	XmlLite.dll	C:\Windows\SYSTEM32\XmlLite.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc003d0000	0x37000	NTASN1.dll	C:\Windows\SYSTEM32\NTASN1.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x202d37f0000	0x3b000	IISRES.DLL	c:\windows\system32\inetsrv\IISRES.DLL	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc002f0000	0x18000	CRYPTSP.dll	C:\Windows\SYSTEM32\CRYPTSP.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbffc30000	0x35000	rsaenh.dll	C:\Windows\system32\rsaenh.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc00310000	0xc000	CRYPTBASE.dll	C:\Windows\SYSTEM32\CRYPTBASE.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc03500000	0xaf000	clbcatq.dll	C:\Windows\System32\clbcatq.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbf4cb0000	0x42000	mlang.dll	C:\Windows\system32\mlang.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbf11e0000	0xa8000	webengine4.dll	C:\Windows\Microsoft.NET\Framework64\v4.0.30319\webengine4.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc01700000	0x8000	PSAPI.DLL	C:\Windows\System32\PSAPI.DLL	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbe7390000	0xbd000	ucrtbase_clr0400.dll	C:\Windows\SYSTEM32\ucrtbase_clr0400.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbe8080000	0x16000	VCRUNTIME140_CLR0400.dll	C:\Windows\SYSTEM32\VCRUNTIME140_CLR0400.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc001a0000	0x2e000	USERENV.dll	C:\Windows\SYSTEM32\USERENV.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbe8010000	0x67000	mscoree.dll	C:\Windows\SYSTEM32\mscoree.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbe7f20000	0xaa000	mscoreei.dll	C:\Windows\Microsoft.NET\Framework64\v4.0.30319\mscoreei.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc031a0000	0x5f000	SHLWAPI.dll	C:\Windows\System32\SHLWAPI.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbf4620000	0xa000	VERSION.dll	C:\Windows\SYSTEM32\VERSION.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbe7450000	0xac1000	clr.dll	C:\Windows\Microsoft.NET\Framework64\v4.0.30319\clr.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbf1180000	0x58000	iiscore.dll	C:\Windows\system32\inetsrv\iiscore.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc005c0000	0x42000	SspiCli.dll	C:\Windows\SYSTEM32\SspiCli.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbfca80000	0xc000	W3TP.dll	c:\windows\system32\inetsrv\W3TP.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbfa920000	0x22000	w3dt.dll	c:\windows\system32\inetsrv\w3dt.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbf2920000	0x10000	HTTPAPI.dll	C:\Windows\SYSTEM32\HTTPAPI.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbfc1e0000	0x17000	napinsp.dll	C:\Windows\system32\napinsp.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc000b0000	0x68000	mswsock.dll	C:\Windows\System32\mswsock.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbffe30000	0xdd000	DNSAPI.dll	C:\Windows\SYSTEM32\DNSAPI.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbffe00000	0x2d000	IPHLPAPI.DLL	C:\Windows\SYSTEM32\IPHLPAPI.DLL	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc026c0000	0x9000	NSI.dll	C:\Windows\System32\NSI.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbfc1c0000	0x12000	winrnr.dll	C:\Windows\System32\winrnr.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbfc1a0000	0x1f000	nlansp_c.dll	C:\Windows\system32\nlansp_c.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbfb5e0000	0x15000	wshbth.dll	C:\Windows\system32\wshbth.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbf6ba0000	0xa000	rasadhlp.dll	C:\Windows\System32\rasadhlp.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbf7170000	0x81000	fwpuclnt.dll	C:\Windows\System32\fwpuclnt.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbfa9e0000	0x10000	loghttp.dll	C:\Windows\System32\inetsrv\loghttp.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbfa910000	0x9000	cachuri.dll	C:\Windows\System32\inetsrv\cachuri.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbfa860000	0xc000	cachfile.dll	C:\Windows\System32\inetsrv\cachfile.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbfa850000	0x9000	cachtokn.dll	C:\Windows\System32\inetsrv\cachtokn.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbfa830000	0x13000	cachhttp.dll	C:\Windows\System32\inetsrv\cachhttp.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbf9020000	0x13000	compstat.dll	C:\Windows\System32\inetsrv\compstat.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbfa7a0000	0xb000	defdoc.dll	C:\Windows\System32\inetsrv\defdoc.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbf9010000	0xb000	dirlist.dll	C:\Windows\System32\inetsrv\dirlist.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbf8070000	0xc000	protsup.dll	C:\Windows\System32\inetsrv\protsup.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbf4140000	0x10000	static.dll	C:\Windows\System32\inetsrv\static.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbf4120000	0x11000	authanon.dll	C:\Windows\System32\inetsrv\authanon.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbf38e0000	0x10000	modrqflt.dll	C:\Windows\System32\inetsrv\modrqflt.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbf38c0000	0x12000	custerr.dll	C:\Windows\System32\inetsrv\custerr.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbf1150000	0x27000	isapi.dll	C:\Windows\System32\inetsrv\isapi.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbf1130000	0x17000	filter.dll	C:\Windows\System32\inetsrv\filter.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbf3770000	0xa000	validcfg.dll	C:\Windows\System32\inetsrv\validcfg.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc03200000	0xea000	shcore.dll	C:\Windows\System32\shcore.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc02160000	0x135000	ole32.dll	C:\Windows\System32\ole32.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbf26e0000	0xc000	aspnet_filter.dll	C:\Windows\Microsoft.NET\Framework64\v4.0.30319\aspnet_filter.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbf1120000	0xc000	wbhst_pm.dll	C:\Windows\system32\inetsrv\wbhst_pm.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbf1110000	0x8000	webengine.dll	C:\Windows\Microsoft.NET\Framework64\v4.0.30319\webengine.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbe0880000	0x1600000	mscorlib.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\mscorlib\26a845b249aefca961715129e3e55539\mscorlib.ni.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbdfc00000	0xc71000	System.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System\18195476b780b04f355b39f48f10cc25\System.ni.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbe2cd0000	0xa75000	System.Core.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Core\2658402500a165881e568704c14d0d73\System.Core.ni.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbdc800000	0x102a000	System.Web.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Web\f15b21fd20bcf2996d4d54715b081d82\System.Web.ni.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc009b0000	0xa4000	sxs.dll	C:\Windows\SYSTEM32\sxs.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbf10f0000	0x1e000	System.Web.ApplicationServices.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Web.8dc504e4#\f5c48b0178b7b486e949de6098950151\System.Web.ApplicationServices.ni.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbed400000	0x133000	System.Configuration.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Configuration\b9a44b0baacb6723ae3cd17420c887a0\System.Configuration.ni.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbde320000	0x8ab000	System.Xml.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Xml\75553045f4f2b94598c0915fc476734d\System.Xml.ni.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc01840000	0x75b000	shell32.dll	C:\Windows\System32\shell32.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbf5d10000	0x848000	windows.storage.dll	C:\Windows\SYSTEM32\windows.storage.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc00af0000	0x21000	profapi.dll	C:\Windows\SYSTEM32\profapi.dll	2026-12-22 17:35:21.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbdd9a0000	0x977000	System.Data.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Data\88bfae9c95fda4b3b5d898aa4bb54991\System.Data.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbf0ff0000	0xfb000	System.EnterpriseServices.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Ente96d83b35#\d960e85a16694a8e490c54feea99267e\System.EnterpriseServices.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbe6020000	0x1f5000	System.Drawing.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Drawing\23f49238c1fd1555a9ca4d1f78ec53b5\System.Drawing.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbee200000	0x59000	System.ComponentModel.DataAnnotations.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Comp46f2b404#\db768196a355aa55ff0cd46eb5eabea1\System.ComponentModel.DataAnnotations.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbe5f90000	0x8a000	System.DirectoryServices.Protocols.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Dire5d62f0a2#\8cbbab2bfd8d1f9185c60fc6b00b49bc\System.DirectoryServices.Protocols.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbdd830000	0x166000	System.DirectoryServices.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Dired13b18a9#\9ba8b499cbc7fd43da4b7131a3d8996a\System.DirectoryServices.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbdf8b0000	0x105000	Microsoft.Build.Utilities.v4.0.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\Microsoft.B83e9cb53#\a82f304d8d135f3e9e8ff32382bde9c1\Microsoft.Build.Utilities.v4.0.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbed8b0000	0x4c000	System.Runtime.Caching.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Runt19c51595#\92d8b438b537634b7f1b14fb41441bad\System.Runtime.Caching.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbe5f00000	0x8c000	Microsoft.Build.Framework.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\Microsoft.B3325a29b#\7e230fc50c810b88e6c5e52661eda0e4\Microsoft.Build.Framework.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbed770000	0x4e000	System.Web.RegularExpressions.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Web.82d5542b#\5f40ae0ff3621181949f3717721f36ed\System.Web.RegularExpressions.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbdec50000	0xc60000	System.Design.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Design\80e7c635c7d7ed159c376d0d5cfdec3a\System.Design.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbe1f60000	0xf8000	System.Security.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Security\6a8c2f9e29c55c43980ad545340ebed0\System.Security.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbed310000	0x46000	System.ServiceProcess.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Serv759bfb78#\d88f0b3f0f25cdc00261c00fa36704a7\System.ServiceProcess.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbdc5d0000	0x222000	System.Web.Services.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Web.Services\8404d20e700426bf3463598c60d2dd9f\System.Web.Services.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbdbc10000	0x43f000	Microsoft.Build.Tasks.v4.0.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\Microsoft.Baa2ca56b#\02f3b2f62b741e1f2f307ee1f95d24ae\Microsoft.Build.Tasks.v4.0.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbdab60000	0x10ac000	System.Windows.Forms.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Windows.Forms\7944637c7f73b8bb1c19c74878dbfa5e\System.Windows.Forms.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbda850000	0x304000	System.Data.SqlXml.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Data.SqlXml\97d1d9bc459ad072b3ec342e3046aea5\System.Data.SqlXml.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbe4840000	0x51000	System.Numerics.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Numerics\288187b7a461ce52e2810381f74e0321\System.Numerics.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbdc370000	0xdb000	System.Transactions.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Transactions\ecca9283c5f264c4ff6e560778374c22\System.Transactions.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbdc4e0000	0xeb000	System.Runtime.Remoting.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Runt73a1fc9d#\03ade0fabb02123c68d57febaa7077d0\System.Runtime.Remoting.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbda5d0000	0x277000	System.Xaml.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Xaml\d6204baba7a3b58cc0b0895714146c67\System.Xaml.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbe4a60000	0x65000	System.Drawing.Design.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Draw0a54d252#\bbe58e7c7853f50cda16502fca3f44c1\System.Drawing.Design.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbf0fd0000	0x12000	Accessibility.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\Accessibility\8992fe9906ac9c7f657f8701ed8d17b0\Accessibility.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbda470000	0x15c000	System.Data.OracleClient.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Data86569bbf#\d2795b584e5895d448ad9e949e54673f\System.Data.OracleClient.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbe54b0000	0x58000	System.Runtime.Serialization.Formatters.Soap.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Runt9064068c#\cf1cf43368f5fdc94cdee0f380544764\System.Runtime.Serialization.Formatters.Soap.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbe5ed0000	0x2d000	System.Configuration.Install.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Confe64a9051#\8e4b6743765cc12c0474510c08a6914a\System.Configuration.Install.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbda170000	0x2fe000	System.Deployment.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Deployment\df1e90a5e6e60b304fad59a4ed18087d\System.Deployment.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbd9e20000	0x344000	System.Runtime.Serialization.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Runteb92aa12#\1e6bbd4cf9665fc66d43479a426b7e9e\System.Runtime.Serialization.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbed2e0000	0x25000	SMDiagnostics.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\SMDiagnostics\4b6953f24b60963fefaaa5ad28d633d9\SMDiagnostics.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbd9d20000	0xf7000	System.ServiceModel.Internals.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Servd1dec626#\e5da4620e3064e769a225ebe4395f0a5\System.ServiceModel.Internals.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbe48a0000	0x14f000	clrjit.dll	C:\Windows\Microsoft.NET\Framework64\v4.0.30319\clrjit.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbd9b30000	0x1ed000	Microsoft.CSharp.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\Microsoft.CSharp\b2b0081d5b37afd1328e678f1b839bbc\Microsoft.CSharp.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbe47c0000	0x7c000	System.Dynamic.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Dynamic\e7c499f8c869feafb1c2b616cba8085f\System.Dynamic.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbd4b20000	0x36c000	System.Data.dll	C:\Windows\Microsoft.Net\assembly\GAC_64\System.Data\v4.0_4.0.0.0__b77a5c561934e089\System.Data.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc00c40000	0x15f000	CRYPT32.dll	C:\Windows\System32\CRYPT32.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbd9790000	0x39c000	System.IdentityModel.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.IdentityModel\d86af6b01293a7f20c67055b3334a5b6\System.IdentityModel.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbd71d0000	0x186d000	System.ServiceModel.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.ServiceModel\0c9ca07349cd53ece94ec81c52cedacd\System.ServiceModel.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbd9630000	0x152000	Microsoft.Transactions.Bridge.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\Microsoft.Te49ad7d9#\867de6548cd11fed4005fa545502dde9\Microsoft.Transactions.Bridge.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbd9320000	0xbd000	System.Messaging.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Messaging\65e6038b5b1cd3d04628c53205643253\System.Messaging.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbdc2c0000	0xa3000	System.Net.Http.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Net.Http\1c9c05aaf574ff9c877998509e6c5fa9\System.Net.Http.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbdc450000	0x82000	System.Runtime.DurableInstancing.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Runt93d54979#\8d606ebd0656d1bf686d42bd2a37e73d\System.Runtime.DurableInstancing.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbe44e0000	0x45000	System.IdentityModel.Selectors.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Idena7b556ff#\e69297dcb9e51c161132e627d082643e\System.IdentityModel.Selectors.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbdebd0000	0x79000	System.Xml.Linq.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Xml.Linq\80307ed8bfbda9e6cf2c3fdc8cc2821a\System.Xml.Linq.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbd9580000	0xa5000	System.ServiceModel.Activation.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Serv14b62006#\1aec88351ef1c125cb97a89a12e75fb7\System.ServiceModel.Activation.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbed890000	0x15000	System.Xaml.Hosting.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Xaml.Hosting\d6ab385a6649bcdfe8e4797feb4cd1cf\System.Xaml.Hosting.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbd90d0000	0x248000	System.ServiceModel.Activities.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Serv14259fd9#\285f1f5e03f97e57e13c2457e0f33269\System.ServiceModel.Activities.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbd6ac0000	0x70e000	System.Activities.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Activities\523cc65d27f7e0f95b4dcfb86a3bbee3\System.Activities.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbd9040000	0x8a000	System.Activities.DurableInstancing.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Acti2661942e#\64bc4e2e0da9476895c772d9dca93f84\System.Activities.DurableInstancing.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbd6950000	0x161000	Microsoft.VisualBasic.Activities.Compiler.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\Microsoft.Vf4833439#\1f6a33efdf90917145fc7d85cc8a6886\Microsoft.VisualBasic.Activities.Compiler.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbd6720000	0x225000	Microsoft.VisualBasic.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\Microsoft.V9921e851#\4ce3c54e0d00597427616e01bbf6b462\Microsoft.VisualBasic.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbd5080000	0x166000	System.Management.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Management\44c104bea2dadb513d981f9e77a04fd7\System.Management.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbd65b0000	0x165000	System.ServiceModel.Web.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Servf73e6522#\312b0ce237982c7ba9787511f4bc5a5b\System.ServiceModel.Web.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbd6210000	0x396000	System.Web.Extensions.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Web.28b9ef5a#\78d55b370b0d134fcbd433482cc521b7\System.Web.Extensions.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbd8fb0000	0x89000	System.ServiceModel.Channels.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Serv30e99c02#\7bebe89852d79c97b98d91cf32d9edf4\System.ServiceModel.Channels.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbd5ef0000	0x319000	System.Data.Linq.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Data.Linq\a66a90249fd469a19f194be6634d327c\System.Data.Linq.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbd5e50000	0x9a000	System.Data.Services.Design.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Data16016462#\22ae61fb7b1a26df0805f5faf2803df4\System.Data.Services.Design.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbd5ca0000	0x1ae000	System.Data.Services.Client.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Data14bed3a9#\52d104aacfef2109d2128cd2aff5a813\System.Data.Services.Client.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbcf230000	0x1101000	System.Data.Entity.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Data.Entity\c2947a07fecae017a9096fb08ddebe87\System.Data.Entity.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbd5b10000	0x183000	System.WorkflowServices.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Workd8194f73#\dc0a713a890096458b3aa8ebc43dd033\System.WorkflowServices.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbd5870000	0x29d000	System.Workflow.Runtime.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Work0493292f#\b61037a8d3b22a46ba864db3635463d8\System.Workflow.Runtime.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbd5340000	0x52f000	System.Workflow.ComponentModel.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Workca489553#\a95064082c610ba79f9152183e401c9c\System.Workflow.ComponentModel.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbd47b0000	0x362000	System.Workflow.Activities.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Workfffcbcd8#\4626d7da74cd532de1cf0e56b7ea92fe\System.Workflow.Activities.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbed760000	0xd000	Microsoft.Workflow.Compiler.ni.exe	C:\Windows\assembly\NativeImages_v4.0.30319_64\Microsoft.W71daf281#\fb84a3ef4a2f1dbd8fd349db403a004c\Microsoft.Workflow.Compiler.ni.exe	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbe2ca0000	0x2c000	System.Data.DataSetExtensions.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Data7706cdc8#\7eed3188bfb168ea63440b1f6b0f684d\System.Data.DataSetExtensions.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbd5240000	0xf3000	System.Web.DynamicData.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Web.2486c0f5#\a13a91e7ee302c6a9bf0fd481e153306\System.Web.DynamicData.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbd5010000	0x70000	System.Web.Entity.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Web.Entity\62dbe165d9f6873cea18642f424a2f19\System.Web.Entity.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc00840000	0xa000	DPAPI.DLL	C:\Windows\System32\DPAPI.DLL	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbe5ec0000	0xf000	gzip.dll	C:\Windows\system32\inetsrv\gzip.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc003a0000	0x2a000	wldp.dll	C:\Windows\SYSTEM32\wldp.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbd44f0000	0x2b5000	System.Web.Mobile.ni.dll	C:\Windows\assembly\NativeImages_v4.0.30319_64\System.Web.Mobile\f9ee804491ee91b1eeacdbf6d7ebd382\System.Web.Mobile.ni.dll	2026-12-22 17:35:22.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbdfa90000	0x16a000	diasymreader.dll	C:\Windows\Microsoft.NET\Framework64\v4.0.30319\diasymreader.dll	2026-12-22 17:37:08.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbfc5c0000	0x1c000	amsi.dll	C:\Windows\SYSTEM32\amsi.dll	2026-12-22 17:38:37.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbfc390000	0x79000	MpOav.dll	C:\Program Files\Windows Defender\MpOav.dll	2026-12-22 17:38:37.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbf4280000	0xf9000	MPCLIENT.DLL	C:\Program Files\Windows Defender\MPCLIENT.DLL	2026-12-22 17:38:37.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffc00140000	0x25000	gpapi.dll	C:\Windows\SYSTEM32\gpapi.dll	2026-12-22 17:38:37.000000 UTC	Disabled
+4460	w3wp.exe	0x7ffbf80a0000	0x24000	clrcompression.dll	C:\Windows\Microsoft.NET\Framework64\v4.0.30319\clrcompression.dll	2026-12-22 17:38:46.000000 UTC	Disabled

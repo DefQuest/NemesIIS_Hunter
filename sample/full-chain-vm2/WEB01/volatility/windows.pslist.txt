@@ -1,0 +1,126 @@
+Progress:    0.00		Scanning VmwareLayer using PageMapScannerProgress:    0.00		Scanning VmwareLayer using PageMapScannerProgress:   23.33		Scanning VmwareLayer using PageMapScannerProgress:    0.00		Scanning VmwareLayer using PageMapScannerProgress:  100.00		Stacking attempts finished               Progress:    0.00		Scanning layer_name using PdbSignatureScannerProgress:    0.00		Scanning layer_name using PdbSignatureScannerProgress:  100.00		PDB scanning finished                        Volatility 3 Framework 2.26.0
+
+PID	PPID	ImageFileName	Offset(V)	Threads	Handles	SessionId	Wow64	CreateTime	ExitTime	File output
+
+4	0	System	0xb506e2880080	101	-	N/A	False	2026-12-21 16:05:56.000000 UTC	N/A	Disabled
+100	4	Registry	0xb506e2895080	4	-	N/A	False	2026-12-21 16:05:50.000000 UTC	N/A	Disabled
+304	4	smss.exe	0xb506e45c4040	2	-	N/A	False	2026-12-21 16:05:56.000000 UTC	N/A	Disabled
+400	392	csrss.exe	0xb506e4a36140	10	-	0	False	2026-12-21 16:05:58.000000 UTC	N/A	Disabled
+472	392	wininit.exe	0xb506e4aea140	1	-	0	False	2026-12-21 16:05:58.000000 UTC	N/A	Disabled
+480	464	csrss.exe	0xb506e4aeb080	10	-	1	False	2026-12-21 16:05:58.000000 UTC	N/A	Disabled
+560	464	winlogon.exe	0xb506e4b43080	4	-	1	False	2026-12-21 16:05:58.000000 UTC	N/A	Disabled
+600	472	services.exe	0xb506e4b47080	7	-	0	False	2026-12-21 16:05:58.000000 UTC	N/A	Disabled
+612	472	lsass.exe	0xb506e4b50080	5	-	0	False	2026-12-21 16:05:58.000000 UTC	N/A	Disabled
+736	600	svchost.exe	0xb506e5940200	13	-	0	False	2026-12-21 16:05:59.000000 UTC	N/A	Disabled
+752	472	fontdrvhost.ex	0xb506e5906140	5	-	0	False	2026-12-21 16:05:59.000000 UTC	N/A	Disabled
+760	560	fontdrvhost.ex	0xb506e5904140	5	-	1	False	2026-12-21 16:05:59.000000 UTC	N/A	Disabled
+836	600	svchost.exe	0xb506e5960280	9	-	0	False	2026-12-21 16:05:59.000000 UTC	N/A	Disabled
+896	600	svchost.exe	0xb506e59d4240	4	-	0	False	2026-12-21 16:05:59.000000 UTC	N/A	Disabled
+972	560	dwm.exe	0xb506e5a59080	17	-	1	False	2026-12-21 16:05:59.000000 UTC	N/A	Disabled
+344	600	svchost.exe	0xb506e5a942c0	3	-	0	False	2026-12-21 16:05:59.000000 UTC	N/A	Disabled
+360	600	svchost.exe	0xb506e5a99240	1	-	0	False	2026-12-21 16:05:59.000000 UTC	N/A	Disabled
+464	600	svchost.exe	0xb506e5ab4300	1	-	0	False	2026-12-21 16:05:59.000000 UTC	N/A	Disabled
+644	600	svchost.exe	0xb506e5af12c0	3	-	0	False	2026-12-21 16:05:59.000000 UTC	N/A	Disabled
+1096	600	svchost.exe	0xb506e5ba12c0	4	-	0	False	2026-12-21 16:05:59.000000 UTC	N/A	Disabled
+1120	600	svchost.exe	0xb506e5bad2c0	9	-	0	False	2026-12-21 16:05:59.000000 UTC	N/A	Disabled
+1148	600	svchost.exe	0xb506e5bbc2c0	1	-	0	False	2026-12-21 16:05:59.000000 UTC	N/A	Disabled
+1224	600	svchost.exe	0xb506e5be42c0	2	-	0	False	2026-12-21 16:05:59.000000 UTC	N/A	Disabled
+1232	600	svchost.exe	0xb506e5be6240	4	-	0	False	2026-12-21 16:05:59.000000 UTC	N/A	Disabled
+1280	600	svchost.exe	0xb506e5c28240	3	-	0	False	2026-12-21 16:06:00.000000 UTC	N/A	Disabled
+1288	600	svchost.exe	0xb506e5c2a2c0	5	-	0	False	2026-12-21 16:06:00.000000 UTC	N/A	Disabled
+1420	600	svchost.exe	0xb506e5c9a240	8	-	0	False	2026-12-21 16:06:00.000000 UTC	N/A	Disabled
+1480	600	svchost.exe	0xb506e2911080	2	-	0	False	2026-12-21 16:06:00.000000 UTC	N/A	Disabled
+1488	600	svchost.exe	0xb506e5c9c2c0	6	-	0	False	2026-12-21 16:06:00.000000 UTC	N/A	Disabled
+1504	600	svchost.exe	0xb506e290f080	2	-	0	False	2026-12-21 16:06:00.000000 UTC	N/A	Disabled
+1536	600	svchost.exe	0xb506e2903080	4	-	0	False	2026-12-21 16:06:00.000000 UTC	N/A	Disabled
+1624	600	svchost.exe	0xb506e298d080	2	-	0	False	2026-12-21 16:06:00.000000 UTC	N/A	Disabled
+1664	600	svchost.exe	0xb506e296d080	6	-	0	False	2026-12-21 16:06:00.000000 UTC	N/A	Disabled
+1672	600	svchost.exe	0xb506e45aa2c0	3	-	0	False	2026-12-21 16:06:00.000000 UTC	N/A	Disabled
+1680	600	svchost.exe	0xb506e295e080	10	-	0	False	2026-12-21 16:06:00.000000 UTC	N/A	Disabled
+1740	600	svchost.exe	0xb506e5db1240	2	-	0	False	2026-12-21 16:06:00.000000 UTC	N/A	Disabled
+1848	600	svchost.exe	0xb506e5e0f300	5	-	0	False	2026-12-21 16:06:00.000000 UTC	N/A	Disabled
+1856	600	svchost.exe	0xb506e5e10080	15	-	0	False	2026-12-21 16:06:00.000000 UTC	N/A	Disabled
+1948	600	svchost.exe	0xb506e5e642c0	4	-	0	False	2026-12-21 16:06:00.000000 UTC	N/A	Disabled
+2032	600	svchost.exe	0xb506e5e7d240	5	-	0	False	2026-12-21 16:06:00.000000 UTC	N/A	Disabled
+2184	600	spoolsv.exe	0xb506e5f58200	7	-	0	False	2026-12-21 16:06:00.000000 UTC	N/A	Disabled
+2216	600	svchost.exe	0xb506e5f6b240	6	-	0	False	2026-12-21 16:06:00.000000 UTC	N/A	Disabled
+2224	600	svchost.exe	0xb506e5f6c340	5	-	0	False	2026-12-21 16:06:00.000000 UTC	N/A	Disabled
+2252	600	svchost.exe	0xb506e5f93200	10	-	0	False	2026-12-21 16:06:00.000000 UTC	N/A	Disabled
+2324	600	svchost.exe	0xb506e6006240	5	-	0	False	2026-12-21 16:06:01.000000 UTC	N/A	Disabled
+2392	600	svchost.exe	0xb506e603b240	4	-	0	False	2026-12-21 16:06:01.000000 UTC	N/A	Disabled
+2412	600	svchost.exe	0xb506e606f240	4	-	0	False	2026-12-21 16:06:01.000000 UTC	N/A	Disabled
+2420	600	svchost.exe	0xb506e6071240	2	-	0	False	2026-12-21 16:06:01.000000 UTC	N/A	Disabled
+2480	600	svchost.exe	0xb506e6010080	3	-	0	False	2026-12-21 16:06:01.000000 UTC	N/A	Disabled
+2496	600	svchost.exe	0xb506e60e62c0	3	-	0	False	2026-12-21 16:06:01.000000 UTC	N/A	Disabled
+2508	600	Sysmon64.exe	0xb506e60ea080	10	-	0	False	2026-12-21 16:06:01.000000 UTC	N/A	Disabled
+2524	600	MsMpEng.exe	0xb506e5fb8080	25	-	0	False	2026-12-21 16:06:01.000000 UTC	N/A	Disabled
+2544	600	svchost.exe	0xb506e60ee240	14	-	0	False	2026-12-21 16:06:01.000000 UTC	N/A	Disabled
+2588	600	svchost.exe	0xb506e61202c0	5	-	0	False	2026-12-21 16:06:01.000000 UTC	N/A	Disabled
+2652	600	wlms.exe	0xb506e6180200	2	-	0	False	2026-12-21 16:06:01.000000 UTC	N/A	Disabled
+2684	600	svchost.exe	0xb506e617f080	1	-	0	False	2026-12-21 16:06:01.000000 UTC	N/A	Disabled
+2132	600	sppsvc.exe	0xb506e65d1080	4	-	0	False	2026-12-21 16:06:02.000000 UTC	N/A	Disabled
+3196	2252	AggregatorHost	0xb506e5c99080	2	-	0	False	2026-12-21 16:06:02.000000 UTC	N/A	Disabled
+3268	2280	MicrosoftEdgeU	0xb506e59980c0	3	-	0	True	2026-12-21 16:06:03.000000 UTC	N/A	Disabled
+3276	2032	sihost.exe	0xb506e5b6c0c0	13	-	1	False	2026-12-21 16:06:03.000000 UTC	N/A	Disabled
+3288	600	svchost.exe	0xb506e5b7d0c0	3	-	1	False	2026-12-21 16:06:03.000000 UTC	N/A	Disabled
+3356	600	svchost.exe	0xb506e465a400	6	-	1	False	2026-12-21 16:06:03.000000 UTC	N/A	Disabled
+3508	600	svchost.exe	0xb506e5d850c0	2	-	0	False	2026-12-21 16:06:03.000000 UTC	N/A	Disabled
+3520	1420	taskhostw.exe	0xb506e60a10c0	2	-	1	False	2026-12-21 16:06:03.000000 UTC	N/A	Disabled
+3856	600	svchost.exe	0xb506e5b62080	3	-	0	False	2026-12-21 16:06:04.000000 UTC	N/A	Disabled
+3992	3856	ctfmon.exe	0xb506e287f080	9	-	1	False	2026-12-21 16:06:04.000000 UTC	N/A	Disabled
+4032	736	unsecapp.exe	0xb506e29b3080	2	-	0	False	2026-12-21 16:06:04.000000 UTC	N/A	Disabled
+1052	600	svchost.exe	0xb506e5ba6080	3	-	0	False	2026-12-21 16:06:05.000000 UTC	N/A	Disabled
+328	600	svchost.exe	0xb506e5ba5080	1	-	0	False	2026-12-21 16:06:05.000000 UTC	N/A	Disabled
+2760	560	userinit.exe	0xb506e64350c0	0	-	1	False	2026-12-21 16:06:06.000000 UTC	2026-12-21 16:06:32.000000 UTC	Disabled
+3740	2760	explorer.exe	0xb506e66740c0	31	-	1	False	2026-12-21 16:06:06.000000 UTC	N/A	Disabled
+4432	736	StartMenuExper	0xb506e6244080	10	-	1	False	2026-12-21 16:06:10.000000 UTC	N/A	Disabled
+4444	736	TextInputHost.	0xb506e61e9080	11	-	1	False	2026-12-21 16:06:10.000000 UTC	N/A	Disabled
+4640	3488	ServerManager.	0xb506e4622340	10	-	1	False	2026-12-21 16:06:11.000000 UTC	N/A	Disabled
+4648	736	RuntimeBroker.	0xb506e6314080	1	-	1	False	2026-12-21 16:06:11.000000 UTC	N/A	Disabled
+4692	736	SppExtComObj.E	0xb506e6948240	1	-	0	False	2026-12-21 16:06:11.000000 UTC	N/A	Disabled
+4864	600	NisSrv.exe	0xb506e5ee0080	5	-	0	False	2026-12-21 16:06:11.000000 UTC	N/A	Disabled
+4928	600	svchost.exe	0xb506e5b33380	3	-	0	False	2026-12-21 16:06:11.000000 UTC	N/A	Disabled
+4976	736	SearchApp.exe	0xb506e6329080	17	-	1	False	2026-12-21 16:06:11.000000 UTC	N/A	Disabled
+4528	736	RuntimeBroker.	0xb506e5a0b2c0	1	-	1	False	2026-12-21 16:06:12.000000 UTC	N/A	Disabled
+5732	736	RuntimeBroker.	0xb506e5b6a080	1	-	1	False	2026-12-21 16:06:21.000000 UTC	N/A	Disabled
+5488	600	svchost.exe	0xb506e5fad080	22	-	0	False	2026-12-21 16:08:02.000000 UTC	N/A	Disabled
+800	600	svchost.exe	0xb506e5a57080	6	-	0	False	2026-12-21 16:08:02.000000 UTC	N/A	Disabled
+688	600	msdtc.exe	0xb506e63d8380	9	-	0	False	2026-12-21 16:08:03.000000 UTC	N/A	Disabled
+716	600	svchost.exe	0xb506e6296380	1	-	0	False	2026-12-21 16:08:03.000000 UTC	N/A	Disabled
+2284	600	svchost.exe	0xb506e5b78080	8	-	0	False	2026-12-21 16:08:03.000000 UTC	N/A	Disabled
+4940	600	svchost.exe	0xb506e637e080	3	-	1	False	2026-12-21 16:08:03.000000 UTC	N/A	Disabled
+1328	600	svchost.exe	0xb506e637b080	7	-	0	False	2026-12-21 16:08:05.000000 UTC	N/A	Disabled
+3888	600	svchost.exe	0xb506e73d82c0	5	-	0	False	2026-12-21 17:26:51.000000 UTC	N/A	Disabled
+2832	600	svchost.exe	0xb506e46172c0	3	-	0	False	2026-12-21 17:26:51.000000 UTC	N/A	Disabled
+5956	600	SecurityHealth	0xb506e6c69080	6	-	0	False	2026-12-21 23:24:58.000000 UTC	N/A	Disabled
+2620	736	ShellExperienc	0xb506e64d9080	15	-	1	False	2026-12-21 23:24:59.000000 UTC	N/A	Disabled
+3408	736	RuntimeBroker.	0xb506e5a70080	8	-	1	False	2026-12-21 23:24:59.000000 UTC	N/A	Disabled
+5028	600	svchost.exe	0xb506e2938080	4	-	0	False	2026-12-22 12:13:58.000000 UTC	N/A	Disabled
+3672	600	svchost.exe	0xb506e647c080	2	-	0	False	2026-12-22 15:00:36.000000 UTC	N/A	Disabled
+4636	600	svchost.exe	0xb506e4942080	4	-	0	False	2026-12-22 16:06:06.000000 UTC	N/A	Disabled
+892	600	svchost.exe	0xb506e49e5080	15	-	0	False	2026-12-22 17:35:17.000000 UTC	N/A	Disabled
+4460	892	w3wp.exe	0xb506e424c080	22	-	0	False	2026-12-22 17:35:21.000000 UTC	N/A	Disabled
+3540	4460	cmd.exe	0xb506e628c080	0	-	0	False	2026-12-22 17:36:02.000000 UTC	2026-12-22 17:36:02.000000 UTC	Disabled
+484	4460	cmd.exe	0xb506e7698080	0	-	0	False	2026-12-22 17:36:12.000000 UTC	2026-12-22 17:36:12.000000 UTC	Disabled
+336	484	curl.exe	0xb506e4553080	0	-	0	False	2026-12-22 17:36:12.000000 UTC	2026-12-22 17:36:12.000000 UTC	Disabled
+3716	4460	cmd.exe	0xb506e8bcd080	0	-	0	False	2026-12-22 17:36:17.000000 UTC	2026-12-22 17:36:17.000000 UTC	Disabled
+4600	3716	nltest.exe	0xb506e8aca080	0	-	0	False	2026-12-22 17:36:17.000000 UTC	2026-12-22 17:36:17.000000 UTC	Disabled
+5724	4460	cmd.exe	0xb506e75f1080	0	-	0	False	2026-12-22 17:36:27.000000 UTC	2026-12-22 17:36:31.000000 UTC	Disabled
+4288	5724	sc.exe	0xb506e74e60c0	0	-	0	False	2026-12-22 17:36:31.000000 UTC	2026-12-22 17:36:31.000000 UTC	Disabled
+3392	4460	cmd.exe	0xb506e6397380	0	-	0	False	2026-12-22 17:36:42.000000 UTC	2026-12-22 17:36:44.000000 UTC	Disabled
+1728	3392	Robocopy.exe	0xb506e4a48080	0	-	0	False	2026-12-22 17:36:42.000000 UTC	2026-12-22 17:36:42.000000 UTC	Disabled
+4236	3392	powershell.exe	0xb506e4943080	0	-	0	False	2026-12-22 17:36:42.000000 UTC	2026-12-22 17:36:43.000000 UTC	Disabled
+4136	4460	curl.exe	0xb506e45db0c0	0	-	0	False	2026-12-22 17:36:58.000000 UTC	2026-12-22 17:36:58.000000 UTC	Disabled
+2376	600	svchost.exe	0xb506e2f52080	8	-	0	False	2026-12-22 17:37:13.000000 UTC	N/A	Disabled
+4476	600	svchost.exe	0xb506e492b080	4	-	0	False	2026-12-22 17:37:13.000000 UTC	N/A	Disabled
+5444	600	svchost.exe	0xb506e4650300	18	-	0	False	2026-12-22 17:37:22.000000 UTC	N/A	Disabled
+2200	600	svchost.exe	0xb506e75f6080	6	-	0	False	2026-12-22 17:37:23.000000 UTC	N/A	Disabled
+3568	4460	cmd.exe	0xb506e74f02c0	0	-	0	False	2026-12-22 17:38:02.000000 UTC	2026-12-22 17:38:02.000000 UTC	Disabled
+3248	4148	net1.exe	0xb506e9ce82c0	0	-	0	False	2026-12-22 17:38:02.000000 UTC	2026-12-22 17:38:02.000000 UTC	Disabled
+4968	4460	cmd.exe	0xb506e98f32c0	0	-	0	False	2026-12-22 17:38:12.000000 UTC	2026-12-22 17:38:12.000000 UTC	Disabled
+3804	4968	reg.exe	0xb506e88f32c0	0	-	0	False	2026-12-22 17:38:12.000000 UTC	2026-12-22 17:38:12.000000 UTC	Disabled
+4728	4460	curl.exe	0xb506e76992c0	0	-	0	False	2026-12-22 17:38:32.000000 UTC	2026-12-22 17:38:33.000000 UTC	Disabled
+6036	4460	whoami.exe	0xb506e6a9f2c0	0	-	0	False	2026-12-22 17:38:46.000000 UTC	2026-12-22 17:38:46.000000 UTC	Disabled
+2788	4460	cmd.exe	0xb506e76b72c0	0	-	0	False	2026-12-22 17:38:48.000000 UTC	2026-12-22 17:38:48.000000 UTC	Disabled
+5464	2788	netsh.exe	0xb506e8bdd2c0	0	-	0	False	2026-12-22 17:38:48.000000 UTC	2026-12-22 17:38:48.000000 UTC	Disabled
+4756	4460	cmd.exe	0xb506e8ad32c0	0	-	0	False	2026-12-22 17:39:12.000000 UTC	2026-12-22 17:39:12.000000 UTC	Disabled

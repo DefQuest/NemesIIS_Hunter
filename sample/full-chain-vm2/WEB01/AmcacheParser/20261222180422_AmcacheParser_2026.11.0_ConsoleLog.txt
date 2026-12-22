@@ -1,0 +1,23 @@
+[20:04:22.091 INF] AmcacheParser version 2026.11.0
+
+Author: Eric Zimmerman (saericzimmerman@gmail.com)
+https://github.com/EricZimmerman/AmcacheParser
+[20:04:22.104 INF] Command line: -f D:\lab\Evidence\WEB01\C\Windows\AppCompat\Programs\Amcache.hve -i --csv D:\lab\Results\WEB01\AmcacheParser --temp D:\lab\Results\WEB01\AmcacheParser\Temp
+[20:04:22.105 INF] Console log: D:\lab\Results\WEB01\AmcacheParser\20261222180422_AmcacheParser_2026.11.0_ConsoleLog.txt
+[20:04:22.108 WRN] Warning: Administrator privileges not found!
+[20:04:22.109 INF] Amcache data found: registry hive (Amcache.hve)
+[20:04:22.135 INF] Amcache.hve.LOG2: applied 1 log entries (sequence numbers 13 to 13)
+[20:04:22.135 INF] Amcache.hve.LOG1: applied 1 log entries (sequence numbers 14 to 14)
+[20:04:22.136 INF] Transaction logs applied: Amcache.hve.LOG2, Amcache.hve.LOG1. Sequence numbers have been updated to 0x000E. New Checksum: 0xA614B61
+[20:04:22.224 INF] Amcache.hve.LOG2: applied 1 log entries (sequence numbers 13 to 13)
+[20:04:22.224 INF] Amcache.hve.LOG1: applied 1 log entries (sequence numbers 14 to 14)
+[20:04:22.224 INF] Transaction logs applied: Amcache.hve.LOG2, Amcache.hve.LOG1. Sequence numbers have been updated to 0x000E. New Checksum: 0xA614B61
+[20:04:22.322 INF] D:\lab\Evidence\WEB01\C\Windows\AppCompat\Programs\Amcache.hve is in new format (registry hive, Root\Inventory* keys)
+[20:04:22.322 INF] Total file entries found: 31
+[20:04:22.323 INF] Total shortcuts found: 54
+[20:04:22.323 INF] Total device containers found: 7
+[20:04:22.323 INF] Total device PnPs found: 80
+[20:04:22.323 INF] Total drive binaries found: 340
+[20:04:22.324 INF] Found 17 unassociated file entry and 14 program file entries (across 34 program entries)
+[20:04:22.324 INF] Results saved to: D:\lab\Results\WEB01\AmcacheParser
+[20:04:22.324 INF] Total parsing time: 0.216 seconds

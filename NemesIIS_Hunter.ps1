@@ -773,7 +773,7 @@ if ($IisLogPath -or $HttpErrPath) {
 
                 $requests.Add([PSCustomObject]@{
                     Time = $(if ($okTime) { $time } else { $null }); SourceIP = & $get 'c-ip'; Method = & $get 'cs-method'
-                    Status = & $get 'sc-status'; UserAgent = & $get 'cs(User-Agent)'; URI = $uri; Extra = $extra
+                    Status = & $get 'sc-status'; UserAgent = & $get 'cs(User-Agent)'; Host = & $get 'cs-host'; URI = $uri; Extra = $extra
                     Score = $reqScore; Signs = ($reqSigns -join ','); Log = $log.FullName; Line = $n
                     Id = $(if ($decoded -match $reUrlId) { $Matches[1] } else { '' }); Used = $false; Refused = ($log.Name -like 'httperr*')
                 })
@@ -873,7 +873,7 @@ $timeline = @(@($injected) + $repeats + $fileless | ForEach-Object {
         Action = $info.Action; Details = ConvertTo-SafeText $info.Details; Match = $_.Match
         SourceIP = $r.SourceIP; Status = $r.Status; Method = $r.Method
         CompiledTimeUtc = $(if ($_.Path) { Format-Utc $fileUtc } else { '' }); IisTimeUtc = Format-Utc $r.Time; RequestId = $r.Id
-        URI = ConvertTo-SafeText $r.URI; UserAgent = ConvertTo-SafeText $r.UserAgent; ExtraLogFields = ConvertTo-SafeText $r.Extra
+        URI = ConvertTo-SafeText $r.URI; UserAgent = ConvertTo-SafeText $r.UserAgent; Host = ConvertTo-SafeText $r.Host; ExtraLogFields = ConvertTo-SafeText $r.Extra
         Capabilities = $info.Capabilities; Files = ConvertTo-SafeText $info.Files; Payload = ConvertTo-SafeText ($_.Payload -replace '\s*[\r\n\u0085\u2028\u2029]+\s*', ' | ')
         CompiledFile = $_.Path; IisLog = $r.Log; IisLine = $r.Line
     }
@@ -886,7 +886,7 @@ $unmatched = @($requests | Where-Object { -not $_.Used } | Sort-Object Time, Log
         TimeUtc = Format-Utc $_.Time; Level = $(if ($_.Score -ge 5) { 'Attack' } else { 'Suspicious' })
         Note = $(if ($_.Refused) { 'Refused by HTTP.sys, never reached ASP.NET' } elseif ($_.Id -and $matchedIds.ContainsKey($_.Id)) { 'Repeat of a matched request' } else { 'No .compiled file found' })
         SourceIP = $_.SourceIP; Status = $_.Status; Method = $_.Method; RequestId = $_.Id; Signs = $_.Signs
-        URI = ConvertTo-SafeText $_.URI; UserAgent = ConvertTo-SafeText $_.UserAgent; ExtraLogFields = ConvertTo-SafeText $_.Extra
+        URI = ConvertTo-SafeText $_.URI; UserAgent = ConvertTo-SafeText $_.UserAgent; Host = ConvertTo-SafeText $_.Host; ExtraLogFields = ConvertTo-SafeText $_.Extra
         IisLog = $_.Log; IisLine = $_.Line
     }
 })
@@ -2700,6 +2700,83 @@ $attackerRows = @($attackers.Values | Sort-Object @{ Expression = 'Rank'; Descen
     }
 })
 
+# ---------- 5h. Lateral movement correlation ----------
+# Correlates source-side commands that name a remote host with target-side
+# logon, service-install and process events on that host. Lab/small-environment
+# helper: every row keeps the original event log/record so it can be checked.
+$lateralRows = New-Object 'Collections.Generic.List[object]'
+function ConvertTo-LatTime([string]$Text) {
+    $d = [datetime]::MinValue
+    if ([datetime]::TryParseExact($Text, 'yyyy-MM-dd HH:mm:ss.fff', $inv, $utc, [ref]$d)) { return $d }
+    if ([datetime]::TryParseExact($Text, 'yyyy-MM-dd HH:mm:ss', $inv, $utc, [ref]$d)) { return $d }
+    return $null
+}
+$latSource = @()
+if ($EventLogPath -and $hostEvents) {
+    foreach ($h in $hostEvents) {
+        if (-not $h.CommandLine -or -not $h.AttackerIPs -or $h.Computer -eq '') { continue }
+        $cm = [regex]::Match($h.CommandLine, '\\\\([A-Za-z0-9_.-]+)\\')
+        if (-not $cm.Success) { continue }
+        $target = $cm.Groups[1].Value
+        if ($target -match '^(localhost|127\.|\.)$') { continue }
+        $kind = if ($h.CommandLine -match '(?i)\bsc(\.exe)?\s+\\\\[^ ]+\s+(create|start|config)\b') { 'Remote service command' }
+                elseif ($h.CommandLine -match '(?i)\bnet(\.exe)?\s+use\s+\\\\') { 'SMB logon command' }
+                elseif ($h.CommandLine -match '(?i)\brobocopy(\.exe)?\s+\\\\') { 'SMB file copy command' }
+                else { 'Remote path command' }
+        $t = ConvertTo-LatTime $h.TimeUtc
+        if (-not $t) { continue }
+        $latSource += [PSCustomObject]@{ Time = $t; TargetHost = $target; Kind = $kind; H = $h }
+    }
+}
+foreach ($s in @($latSource | Sort-Object Time, { $_.H.TimeUtc }, { $_.H.EventId })) {
+    $h = $s.H
+    $lateralRows.Add([PSCustomObject][ordered]@{
+        TimeUtc = $h.TimeUtc; Phase = $s.Kind; SourceHost = $h.Computer; TargetHost = $s.TargetHost; SourceIP = ''
+        AttackerIPs = $h.AttackerIPs; RequestId = $h.RequestId; Account = $h.User; Process = $h.Process; CommandLine = $h.CommandLine
+        EventLog = $h.EventLog; EventId = $h.EventId; RecordId = $h.RecordId; Details = $h.Finding
+    })
+}
+$latTargets = @($latSource | ForEach-Object { $_.TargetHost } | Select-Object -Unique)
+if ($EventLogPath -and $events -and $latTargets.Count) {
+    foreach ($e in @($events | Sort-Object Time, File, Record)) {
+        if ($latTargets -notcontains $e.Computer) { continue }
+        $et = $e.Time
+        $near = @($latSource | Where-Object { $_.TargetHost -eq $e.Computer -and $et -ge $_.Time.AddSeconds(-30) -and $et -le $_.Time.AddSeconds(300) } |
+            Sort-Object @{ Expression = { [Math]::Abs(($et - $_.Time).TotalSeconds) } })
+        if (-not $near.Count) { continue }
+        $s = $near[0]; $f = $null
+        try { $f = Get-EventFields $e.Xml } catch { continue }
+        $phase = ''; $account = ''; $process = ''; $command = ''; $srcip = ''; $details = ''
+        if ($e.Channel -eq 'Security' -and $e.Id -eq 4624) {
+            if ("$($f['LogonType'])" -ne '3') { continue }
+            $dom = "$($f['TargetDomainName'])".Trim(); $usr = "$($f['TargetUserName'])".Trim()
+            if (-not $usr -or $usr -match '\$$' -or $usr -match '^ANONYMOUS LOGON$') { continue }
+            $phase = 'Remote logon (type 3)'; $account = if ($dom -and $dom -ne '-') { "$dom\$usr" } else { $usr }
+            $srcip = "$($f['IpAddress'])".Trim(); if ($srcip -in '', '-', '127.0.0.1', '::1') { continue }
+            $details = "LogonType=3; AuthPackage=$($f['AuthenticationPackageName']); Workstation=$($f['WorkstationName']); Process=$($f['ProcessName'])"
+        }
+        elseif ($e.Channel -eq 'System' -and $e.Id -eq 7045) {
+            $phase = 'Service installed'; $account = "$($f['AccountName'])".Trim(); $command = "$($f['ImagePath'])".Trim()
+            $details = "ServiceName=$($f['ServiceName']); StartType=$($f['StartType']); ServiceType=$($f['ServiceType'])"
+        }
+        elseif (($e.Channel -eq 'Security' -and $e.Id -eq 4688) -or ($e.Channel -like '*Sysmon*' -and $e.Id -eq 1)) {
+            if ($e.Channel -like '*Sysmon*') { $account = "$($f['User'])".Trim(); $process = "$($f['Image'])".Trim(); $command = "$($f['CommandLine'])".Trim(); $details = "Parent=$($f['ParentImage']); ParentCommand=$($f['ParentCommandLine'])" }
+            else { $account = "$($f['SubjectDomainName'])\$($f['SubjectUserName'])".Trim('\'); $process = "$($f['NewProcessName'])".Trim(); $command = "$($f['CommandLine'])".Trim(); $details = "ProcessId=$($f['NewProcessId'])" }
+            $leaf = if ($process) { [IO.Path]::GetFileNameWithoutExtension($process) } else { '' }
+            if (-not $leaf -or -not $s.H.CommandLine -or $s.H.CommandLine -notmatch ('(?i)(?<![\w.-])' + [regex]::Escape($leaf) + '(?:\.exe)?(?![\w.-])')) { continue }
+            $phase = 'Remote process'
+        }
+        else { continue }
+        $row = [PSCustomObject][ordered]@{
+            TimeUtc = (Format-Utc $e.Time); Phase = $phase; SourceHost = $s.H.Computer; TargetHost = $e.Computer; SourceIP = $srcip
+            AttackerIPs = $s.H.AttackerIPs; RequestId = $s.H.RequestId; Account = $account; Process = $process; CommandLine = $command
+            EventLog = $e.File; EventId = $e.Id; RecordId = $e.Record; Details = ("Trigger: $($s.Kind) at $($s.H.TimeUtc) event $($s.H.EventId)/$($s.H.RecordId); $details")
+        }
+        $lateralRows.Add($row)
+    }
+}
+$lateralRows = @($lateralRows | Sort-Object TimeUtc, Phase, @{ Expression = { [int]$_.EventId } }, RecordId)
+
 # ---------- 6. Save ----------
 [void][IO.Directory]::CreateDirectory($OutputDir)
 function Save-Rows($Rows, [string]$Name) {
@@ -2964,7 +3041,8 @@ header.brand button[aria-pressed="true"] { background: var(--brand-cyan); color:
 #summary { padding: 14px 20px 4px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; }
-.card .k { color: var(--ink-2); font-size: 12px; }
+.card .k { color: var(--ink-2); font-size: 12px; }
+
 .card.wide { grid-column: span 2; }
 .card .v { font-size: 28px; font-weight: 600; line-height: 1.2; }
 .card .v.small { font-size: 15px; font-weight: 600; padding-top: 6px; }
@@ -3071,8 +3149,10 @@ svg text { font-family: system-ui, "Segoe UI", sans-serif; }
 .edge.s2 { stroke-dasharray: 6 4; } .edge.s1 { stroke-dasharray: 2 4; opacity: .55; }
 .edge.bridge { stroke: var(--bridge); stroke-dasharray: 10 4; opacity: 1; }
 .edge.bridge.s1 { stroke-dasharray: 3 4; opacity: .55; }
-.edge.rail { stroke-width: 1; opacity: .6; }
-#graph.dim .edge.rail { opacity: .25; }
+.edge.rail { stroke-width: 1; opacity: .6; }
+
+#graph.dim .edge.rail { opacity: .25; }
+
 .edge-hit { fill: none; stroke: transparent; stroke-width: 10; }
 .bridge-chip rect { fill: var(--surface); stroke: var(--bridge); stroke-width: 1; }
 .bridge-chip text { fill: var(--bridge); font-size: 10px; font-weight: 700; }
@@ -3397,7 +3477,8 @@ function render() {
   nodes.forEach(function (n) { if (isVisible(n)) { vis[n.id] = true; list.push(n); } });
   list.sort(function (a, b) { return a.order - b.order; });
   if (S.sel && !vis[S.sel]) { S.sel = null; closeInspector(); }
-  var L = layout(list), lanes = lanePlan(vis, list);
+  var L = layout(list), lanes = lanePlan(vis, list);
+
   function yOf(n) { return y0 + lanes[n.lane].cy + (n.lane === 'ip' ? (lanes.ipRow[n.id] || 0) * IP_ROW : 0); }
   var tactics = allTactics.filter(function (t) { return list.some(function (n) { return n.mitreTactics.indexOf(t) >= 0; }); });
   var ribH = tactics.length ? tactics.length * 11 + 8 : 0, y0 = TOP + ribH + 4, H = y0 + lanes.height + AXIS_H;
@@ -3764,7 +3845,7 @@ setView(store('nh.view') === 'manager' ? 'manager' : 'analyst');
 </body>
 </html>
 '@
-foreach ($old in 'Host_Events', 'Hayabusa_Alerts', 'File_History') { foreach ($ext in 'csv', 'json') { $oldFile = Join-Path $OutputDir "$old.$ext"; if ([IO.File]::Exists($oldFile)) { [IO.File]::Delete($oldFile) } } }      # from an earlier run into the same folder
+foreach ($old in 'Host_Events', 'Hayabusa_Alerts', 'File_History', 'Lateral_Movement') { foreach ($ext in 'csv', 'json') { $oldFile = Join-Path $OutputDir "$old.$ext"; if ([IO.File]::Exists($oldFile)) { [IO.File]::Delete($oldFile) } } }      # from an earlier run into the same folder
 # The graph needs the line and record numbers below, so it is built before they are dropped.
 $graph = if (-not $NoHtmlGraph) { ConvertTo-GraphPayload }
 # The record and line numbers are needed above, and are in Host_Events, MITRE_Techniques and Unmatched_Requests. Fields that IIS does not log stay out.
@@ -3794,6 +3875,7 @@ if ($rowsOfIp.Count -gt 1) {
     }
 }
 Save-Rows $unmatched 'Unmatched_Requests'
+Save-Rows $lateralRows 'Lateral_Movement'
 Save-Rows $allFiles 'All_Compiled_Files'
 if ($EventLogPath) { Save-Rows $hostEvents 'Host_Events' }
 if ($HayabusaPath) { Save-Rows $alertRows 'Hayabusa_Alerts' }
@@ -3819,6 +3901,7 @@ $summary = @(
     "Event logs          : $(if ($EventLogPath) { "$EventLogPath ($EventScan)" } else { '(skipped)' })"
     "Event findings      : $(if ($hostEvents.Count) { @($hostEvents | Group-Object Finding | Sort-Object Count -Descending | ForEach-Object { "$($_.Name) $($_.Count)" }) -join ', ' } else { '-' })"
     "Timeline rows       : $($web.Count) web, $($fromHost.Count) host, $($fromFiles.Count) file (all $($hostEvents.Count) host findings are in Host_Events)"
+"Lateral movement    : $(if ($lateralRows.Count) { "$($lateralRows.Count) row(s): $(@($lateralRows | Group-Object TargetHost | Sort-Object Name | ForEach-Object { "$($_.Name) $($_.Count)" }) -join ', ') (see Lateral_Movement.csv)" } else { '-' })"
     "Before the attack   : $(if ($leftOut.Count) { "$($leftOut.Count) finding(s) not in the Timeline: $(@($leftOut | Group-Object Action | Sort-Object Name | ForEach-Object { "$($_.Name) $($_.Count)" }) -join ', '). First: $(Format-Utc $leftOut[0].Time). See Host_Events." } else { '-' })"
     "Between attacks     : $(if ($between.Count) { "$($between.Count) finding(s) outside every attacker's time window, not in the Timeline. See Host_Events." } else { '-' })"
     "Hayabusa            : $alertNote$(if ($alerts.Count) { "; $(@($alerts | Group-Object Level | ForEach-Object { "$($_.Name) $($_.Count)" }) -join ', '); $(@($alerts | Group-Object Relation | ForEach-Object { "$($_.Name) $($_.Count)" }) -join ', ')" })"

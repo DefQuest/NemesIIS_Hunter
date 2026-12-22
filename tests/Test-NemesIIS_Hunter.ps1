@@ -20,7 +20,7 @@ function Run($d, [hashtable]$more = @{}) {
     if ($more.ContainsKey('NoEventLogs')) { $more.Remove('EventScan') }
     & $tool @src @more *> "$root\console.txt"
     $o = @{ Text = [IO.File]::ReadAllText("$d\out\Summary.txt") }
-    foreach ($x in 'Timeline', 'Unmatched_Requests', 'All_Compiled_Files', 'Host_Events', 'Hayabusa_Alerts', 'Attackers', 'File_History', 'MITRE_Techniques') {
+    foreach ($x in 'Timeline', 'Unmatched_Requests', 'All_Compiled_Files', 'Host_Events', 'Hayabusa_Alerts', 'Attackers', 'File_History', 'MITRE_Techniques', 'Lateral_Movement') {
         $o[$x] = @(if (-not (Test-Path -LiteralPath "$d\out\$x.csv") -or [IO.File]::ReadAllText("$d\out\$x.csv") -like 'No results*') { @() } else { @(Import-Csv -LiteralPath "$d\out\$x.csv") })
     }
     $o
@@ -99,6 +99,44 @@ Check 'normal page not flagged' $by.ContainsKey('home.aspx.d.compiled') False
 Check 'normal page still listed' $r.All_Compiled_Files.Count 5
 Check 'repeat, failed and damaged requests listed' (@($r.Unmatched_Requests | % { "$($_.Status):$($_.Note)" }) -join ';') '200:Repeat of a matched request;404:No .compiled file found;:No .compiled file found'
 Check 'damaged line warned' ($r.Text -match 'wrong number of columns') True
+
+'Host header field from cs-host'
+$d = New-Case 'hostfield'
+Add-Compiled $d 'default.aspx.h.compiled' (Code 'C') 'eeee5555' $t1
+[IO.File]::WriteAllLines("$d\l\h.log", [string[]]@(
+    '#Fields: date time s-ip cs-method cs-uri-stem cs-uri-query s-port cs-username c-ip cs(User-Agent) cs(Referer) cs-host sc-status sc-substatus sc-win32-status time-taken',
+    "2026-11-20 10:05:00 10.0.0.5 GET /'eeee5555$tail - 80 - 203.0.113.10 python - elhawamdeya.com 200 0 0 15"))
+$r = Run $d
+Check 'Host field kept from cs-host' $r.Timeline[0].Host 'elhawamdeya.com'
+
+'Lateral movement correlation'
+function EvC($chan, $id, $time, $comp, $fields) {
+    $script:rec++
+    $data = @($fields.Keys | % { "<Data Name='$_'>$([Security.SecurityElement]::Escape($fields[$_]))</Data>" }) -join ''
+    "<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='x'/><EventID>$id</EventID><TimeCreated SystemTime='2026-11-20T$($time)0000Z'/><EventRecordID>$($script:rec)</EventRecordID><Execution ProcessID='4' ThreadID='1'/><Channel>$chan</Channel><Computer>$comp</Computer></System><EventData>$data</EventData></Event>"
+}
+$d = New-Case 'lateral'; $t = At '10:00:00'; [void][IO.Directory]::CreateDirectory("$d\e")
+Add-Compiled $d 'default.aspx.lat.compiled' (Code 'C') 'ffff7777' $t
+[IO.File]::WriteAllLines("$d\l\u_ex.log", [string[]]@($hdr, (LogLine $t "/'ffff7777$tail" 200)))
+$script:rec = 100
+$latCmd = 'cmd /c net use \\FILE01\IPC$ /user:FILE01\Administrator ExamplePass & sc \\FILE01 create UpdSvc binPath= "cmd /c whoami > C:\Windows\Temp\s.txt" & sc \\FILE01 start UpdSvc'
+$latSec = @(
+    (P4688 (At '10:00:03').ToString('HH:mm:ss.fff') '0x200' 'cmd.exe' '0x50' $w3 $latCmd)
+    (EvC 'Security' 4624 '10:00:10.000' 'FILE01' ([ordered]@{ LogonType = '3'; TargetUserName = 'Administrator'; TargetDomainName = 'FILE01'; IpAddress = '203.0.113.10'; WorkstationName = 'WEB01'; AuthenticationPackageName = 'NTLM'; ProcessName = '-' }))
+    (EvC 'Security' 4624 '10:00:11.000' 'FILE01' ([ordered]@{ LogonType = '3'; TargetUserName = 'ANONYMOUS LOGON'; TargetDomainName = 'NT AUTHORITY'; IpAddress = '203.0.113.10'; WorkstationName = 'WEB01'; AuthenticationPackageName = 'NTLM'; ProcessName = '-' }))
+    (EvC 'Security' 4688 '10:00:16.000' 'FILE01' ([ordered]@{ SubjectUserName = 'FILE01$'; SubjectDomainName = 'WORKGROUP'; NewProcessId = '0x300'; NewProcessName = 'C:\Windows\System32\cmd.exe'; ProcessId = '0x100'; CommandLine = 'cmd /c whoami > C:\Windows\Temp\s.txt'; ParentProcessName = 'C:\Windows\System32\services.exe' }))
+    (EvC 'Security' 4688 '10:00:17.000' 'FILE01' ([ordered]@{ SubjectUserName = 'FILE01$'; SubjectDomainName = 'WORKGROUP'; NewProcessId = '0x301'; NewProcessName = 'C:\Windows\System32\notepad.exe'; ProcessId = '0x100'; CommandLine = 'notepad.exe C:\a.txt'; ParentProcessName = 'C:\Windows\System32\services.exe' })))
+[IO.File]::WriteAllText("$d\e\Security.xml", "<Events>$($latSec -join '')</Events>")
+[IO.File]::WriteAllText("$d\e\System.xml", "<Events>$(EvC 'System' 7045 '10:00:15.000' 'FILE01' ([ordered]@{ ServiceName = 'UpdSvc'; ImagePath = 'cmd /c whoami > C:\Windows\Temp\s.txt'; AccountName = 'LocalSystem'; StartType = 'demand start'; ServiceType = 'user mode service' }))</Events>")
+$r = Run $d @{ EventLogPath = "$d\e"; EventScan = 'Aggressive' }
+$lmAll = @($r.Lateral_Movement | ? { $_.TargetHost -eq 'FILE01' })
+$lm = @($lmAll | ? { $_.Phase -ne 'Remote service command' })
+Check 'lateral movement rows' "$($lmAll.Count)/$(@($lm | ? { $_.Phase -eq 'Remote logon (type 3)' }).Count)/$(@($lm | ? { $_.Phase -eq 'Service installed' }).Count)/$(@($lm | ? { $_.Phase -eq 'Remote process' }).Count)" '4/1/1/1'
+$logon = @($lm | ? { $_.Phase -eq 'Remote logon (type 3)' })[0]
+Check 'lateral movement linked to attacker' "$($logon.SourceHost)/$($logon.AttackerIPs)/$($logon.Account)/$($logon.TargetHost)/$($logon.EventId)" 'WEB1/203.0.113.10/FILE01\Administrator/FILE01/4624'
+Check 'lateral ignores anonymous and unrelated process' "$(@($lm | ? { $_.Account -like '*ANONYMOUS*' }).Count)/$(@($lm | ? { $_.Process -like '*notepad*' }).Count)" '0/0'
+Check 'lateral service row' "$(@($lm | ? { $_.Phase -eq 'Service installed' })[0].EventId)/$(@($lm | ? { $_.Phase -eq 'Service installed' })[0].Account)" '7045/LocalSystem'
+Check 'lateral summary line' ($r.Text -match 'Lateral movement\s+:\s+4 row\(s\): FILE01 4') True
 
 'No IIS hits, and nothing at all'
 $d = New-Case 'nolog'; Add-Compiled $d 'default.aspx.a.compiled' (Code 'C') 'aaaa1111' $t1

@@ -1,0 +1,15 @@
+[20:04:23.131 INF] MFTECmd version 2026.11.1
+
+Author: Eric Zimmerman (saericzimmerman@gmail.com)
+https://github.com/EricZimmerman/MFTECmd
+[20:04:23.144 INF] Command line: -f D:\lab\Evidence\WEB01\C\$Extend\$J -m D:\lab\Evidence\WEB01\C\$MFT --csv D:\lab\Results\WEB01\MFTECmd
+[20:04:23.144 INF] Console log: D:\lab\Results\WEB01\MFTECmd\20261222180423_MFTECmd_2026.11.1_ConsoleLog.txt
+[20:04:23.147 WRN] Warning: Administrator privileges not found!
+[20:04:23.150 INF] File type: UsnJournal
+[20:04:24.389 INF] Processed D:\lab\Evidence\WEB01\C\$MFT in 1.1981 seconds
+[20:04:24.391 INF] D:\lab\Evidence\WEB01\C\$MFT: FILE records found: 99,090 (Free records: 157) File size: 97MB
+[20:04:24.406 INF] 	CSV output will be saved to D:\lab\Results\WEB01\MFTECmd\20261222180423_MFTECmd_$MFT_Output.csv
+[20:04:26.270 INF] Processed D:\lab\Evidence\WEB01\C\$Extend\$J in 0.0597 seconds
+[20:04:26.271 INF] Usn entries found in D:\lab\Evidence\WEB01\C\$Extend\$J: 77,427
+[20:04:26.345 INF] 	Parent paths rewound through the journal in 0.0561 seconds. 18,260 differ from the $MFT alone (directories since deleted, reused, renamed or moved)
+[20:04:26.346 INF] 	CSV output will be saved to D:\lab\Results\WEB01\MFTECmd\20261222180423_MFTECmd_$J_Output.csv

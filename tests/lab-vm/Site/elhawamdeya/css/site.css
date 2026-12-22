@@ -1,0 +1,32 @@
+:root { --ink: #1d2b2a; --muted: #5a6c6a; --brand: #0b6b57; --sand: #f3efe4; --card: #ffffff; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; color: var(--ink); background: var(--sand); line-height: 1.55; }
+a { color: var(--brand); }
+.wrap { max-width: 1050px; margin: 0 auto; padding: 0 20px; }
+.site-header { background: #fff; border-bottom: 4px solid var(--brand); }
+.site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 14px; padding-bottom: 14px; }
+.brand { font-size: 1.3rem; font-weight: 700; text-decoration: none; color: var(--ink); }
+.brand span { color: var(--brand); font-weight: 400; }
+nav a { margin-inline-start: 12px; text-decoration: none; font-size: .95rem; }
+nav a:hover { text-decoration: underline; }
+main { padding: 28px 20px 48px; }
+.hero { background: linear-gradient(135deg, #0b6b57, #125a77); color: #fff; border-radius: 14px; padding: 36px 32px; margin-bottom: 24px; }
+.hero h1 { margin-top: 0; font-size: 2rem; }
+.hero p { max-width: 680px; }
+.search { display: flex; gap: 8px; max-width: 520px; margin-top: 18px; }
+.search input { flex: 1; padding: 10px 12px; border: 0; border-radius: 6px; font: inherit; }
+.search button, .button, button { background: #f2b23a; color: #1d2b2a; border: 0; border-radius: 6px; padding: 10px 16px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+.card { background: var(--card); border-radius: 10px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-bottom: 18px; }
+.card h2 { margin-top: 0; font-size: 1.15rem; }
+.card ul { padding-inline-start: 20px; }
+table { border-collapse: collapse; width: 100%; max-width: 560px; background: #fff; }
+th, td { border: 1px solid #d8d5cc; padding: 8px 10px; text-align: start; }
+th { background: #e9efe9; }
+.login { max-width: 360px; display: grid; gap: 12px; }
+.login label { display: grid; gap: 4px; }
+.login input { padding: 9px 10px; border: 1px solid #b9c4c1; border-radius: 6px; font: inherit; }
+.error { color: #a12626; margin: 0; }
+.muted { color: var(--muted); }
+.site-footer { border-top: 1px solid #d8d5cc; color: var(--muted); padding: 20px 0 28px; font-size: .9rem; }
+[dir="rtl"] .site-header .wrap { flex-direction: row-reverse; }

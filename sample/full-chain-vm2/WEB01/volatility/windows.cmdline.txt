@@ -1,0 +1,126 @@
+Progress:    0.00		Scanning VmwareLayer using PageMapScannerProgress:    0.00		Scanning VmwareLayer using PageMapScannerProgress:   23.33		Scanning VmwareLayer using PageMapScannerProgress:    0.00		Scanning VmwareLayer using PageMapScannerProgress:  100.00		Stacking attempts finished               Progress:    0.00		Scanning layer_name using PdbSignatureScannerProgress:    0.00		Scanning layer_name using PdbSignatureScannerProgress:  100.00		PDB scanning finished                        Volatility 3 Framework 2.26.0
+
+PID	Process	Args
+
+4	System	-
+100	Registry	-
+304	smss.exe	\SystemRoot\System32\smss.exe
+400	csrss.exe	%SystemRoot%\system32\csrss.exe ObjectDirectory=\Windows SharedSection=1024,20480,768 Windows=On SubSystemType=Windows ServerDll=basesrv,1 ServerDll=winsrv:UserServerDllInitialization,3 ServerDll=sxssrv,4 ProfileControl=Off MaxRequestThreads=16
+472	wininit.exe	wininit.exe
+480	csrss.exe	%SystemRoot%\system32\csrss.exe ObjectDirectory=\Windows SharedSection=1024,20480,768 Windows=On SubSystemType=Windows ServerDll=basesrv,1 ServerDll=winsrv:UserServerDllInitialization,3 ServerDll=sxssrv,4 ProfileControl=Off MaxRequestThreads=16
+560	winlogon.exe	winlogon.exe
+600	services.exe	C:\Windows\system32\services.exe
+612	lsass.exe	C:\Windows\system32\lsass.exe
+736	svchost.exe	C:\Windows\system32\svchost.exe -k DcomLaunch -p
+752	fontdrvhost.ex	"fontdrvhost.exe"
+760	fontdrvhost.ex	"fontdrvhost.exe"
+836	svchost.exe	C:\Windows\system32\svchost.exe -k RPCSS -p
+896	svchost.exe	C:\Windows\system32\svchost.exe -k DcomLaunch -p -s LSM
+972	dwm.exe	"dwm.exe"
+344	svchost.exe	C:\Windows\System32\svchost.exe -k LocalServiceNetworkRestricted -p -s lmhosts
+360	svchost.exe	C:\Windows\System32\svchost.exe -k LocalSystemNetworkRestricted -p -s NcbService
+464	svchost.exe	C:\Windows\system32\svchost.exe -k LocalServiceNetworkRestricted -p -s TimeBrokerSvc
+644	svchost.exe	C:\Windows\system32\svchost.exe -k LocalServiceNoNetwork -p
+1096	svchost.exe	C:\Windows\system32\svchost.exe -k LocalService -p -s FontCache
+1120	svchost.exe	C:\Windows\System32\svchost.exe -k LocalServiceNetworkRestricted -p -s EventLog
+1148	svchost.exe	C:\Windows\system32\svchost.exe -k LocalService -p -s DispBrokerDesktopSvc
+1224	svchost.exe	C:\Windows\system32\svchost.exe -k LocalService -p -s nsi
+1232	svchost.exe	C:\Windows\system32\svchost.exe -k netsvcs -p -s DsmSvc
+1280	svchost.exe	C:\Windows\system32\svchost.exe -k netsvcs -p -s gpsvc
+1288	svchost.exe	C:\Windows\system32\svchost.exe -k LocalServiceNetworkRestricted -p -s Dhcp
+1420	svchost.exe	C:\Windows\system32\svchost.exe -k netsvcs -p -s Schedule
+1480	svchost.exe	C:\Windows\system32\svchost.exe -k netsvcs -p -s ProfSvc
+1488	svchost.exe	C:\Windows\system32\svchost.exe -k LocalService -p -s EventSystem
+1504	svchost.exe	C:\Windows\System32\svchost.exe -k netsvcs -p -s Themes
+1536	svchost.exe	C:\Windows\System32\svchost.exe -k NetworkService -p -s NlaSvc
+1624	svchost.exe	C:\Windows\system32\svchost.exe -k netsvcs -p -s SENS
+1664	svchost.exe	C:\Windows\System32\svchost.exe -k LocalService -p -s netprofm
+1672	svchost.exe	C:\Windows\system32\svchost.exe -k LocalServiceNetworkRestricted -p
+1680	svchost.exe	C:\Windows\system32\svchost.exe -k NetworkService -p -s Dnscache
+1740	svchost.exe	C:\Windows\System32\svchost.exe -k netsvcs -p -s ShellHWDetection
+1848	svchost.exe	C:\Windows\system32\svchost.exe -k LocalServiceNetworkRestricted -p -s WinHttpAutoProxySvc
+1856	svchost.exe	C:\Windows\system32\svchost.exe -k LocalServiceNoNetworkFirewall -p
+1948	svchost.exe	C:\Windows\System32\svchost.exe -k NetworkService -p -s LanmanWorkstation
+2032	svchost.exe	C:\Windows\system32\svchost.exe -k netsvcs -p -s UserManager
+2184	spoolsv.exe	C:\Windows\System32\spoolsv.exe
+2216	svchost.exe	C:\Windows\system32\svchost.exe -k apphost -s AppHostSvc
+2224	svchost.exe	C:\Windows\system32\svchost.exe -k NetworkService -p -s CryptSvc
+2252	svchost.exe	C:\Windows\System32\svchost.exe -k utcsvc -p
+2324	svchost.exe	C:\Windows\System32\svchost.exe -k NetSvcs -p -s iphlpsvc
+2392	svchost.exe	C:\Windows\System32\svchost.exe -k smbsvcs -s LanmanServer
+2412	svchost.exe	C:\Windows\system32\svchost.exe -k appmodel -p -s StateRepository
+2420	svchost.exe	C:\Windows\system32\svchost.exe -k LocalSystemNetworkRestricted -p -s SysMain
+2480	svchost.exe	C:\Windows\System32\svchost.exe -k LocalSystemNetworkRestricted -p -s TrkWks
+2496	svchost.exe	C:\Windows\system32\svchost.exe -k LocalService -s W32Time
+2508	Sysmon64.exe	C:\Windows\Sysmon64.exe
+2524	MsMpEng.exe	"C:\Program Files\Windows Defender\MsMpEng.exe"
+2544	svchost.exe	C:\Windows\system32\svchost.exe -k netsvcs -p -s Winmgmt
+2588	svchost.exe	C:\Windows\System32\svchost.exe -k NetworkService -p -s WinRM
+2652	wlms.exe	C:\Windows\system32\wlms\wlms.exe
+2684	svchost.exe	C:\Windows\system32\svchost.exe -k netsvcs -p -s WpnService
+2132	sppsvc.exe	C:\Windows\system32\sppsvc.exe
+3196	AggregatorHost	AggregatorHost.exe
+3268	MicrosoftEdgeU	"C:\Program Files (x86)\Microsoft\EdgeUpdate\MicrosoftEdgeUpdate.exe" /c
+3276	sihost.exe	sihost.exe
+3288	svchost.exe	C:\Windows\system32\svchost.exe -k UnistackSvcGroup -s CDPUserSvc
+3356	svchost.exe	C:\Windows\system32\svchost.exe -k UnistackSvcGroup -s WpnUserService
+3508	svchost.exe	C:\Windows\system32\svchost.exe -k netsvcs -p -s TokenBroker
+3520	taskhostw.exe	taskhostw.exe {222A245B-E637-4AE9-A93F-A59CA119A75E}
+3856	svchost.exe	C:\Windows\System32\svchost.exe -k LocalSystemNetworkRestricted -p -s TabletInputService
+3992	ctfmon.exe	"ctfmon.exe"
+4032	unsecapp.exe	C:\Windows\system32\wbem\unsecapp.exe -Embedding
+1052	svchost.exe	C:\Windows\system32\svchost.exe -k LocalService -p -s CDPSvc
+328	svchost.exe	C:\Windows\system32\svchost.exe -k appmodel -p -s camsvc
+2760	userinit.exe	-
+3740	explorer.exe	C:\Windows\Explorer.EXE
+4432	StartMenuExper	"C:\Windows\SystemApps\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\StartMenuExperienceHost.exe" -ServerName:App.AppXywbrabmsek0gm3tkwpr5kwzbs55tkqay.mca
+4444	TextInputHost.	"C:\Windows\SystemApps\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\TextInputHost.exe" -ServerName:InputApp.AppXjd5de1g66v206tj52m9d0dtpppx4cgpn.mca
+4640	ServerManager.	"C:\Windows\system32\ServerManager.exe" 
+4648	RuntimeBroker.	C:\Windows\System32\RuntimeBroker.exe -Embedding
+4692	SppExtComObj.E	C:\Windows\system32\SppExtComObj.exe -Embedding
+4864	NisSrv.exe	"C:\Program Files\Windows Defender\NisSrv.exe"
+4928	svchost.exe	C:\Windows\System32\svchost.exe -k LocalService -p -s LicenseManager
+4976	SearchApp.exe	"C:\Windows\SystemApps\Microsoft.Windows.Search_cw5n1h2txyewy\SearchApp.exe" -ServerName:CortanaUI.AppX8z9r6jm96hw4bsbneegw0kyxx296wr9t.mca
+4528	RuntimeBroker.	C:\Windows\System32\RuntimeBroker.exe -Embedding
+5732	RuntimeBroker.	C:\Windows\System32\RuntimeBroker.exe -Embedding
+5488	svchost.exe	C:\Windows\System32\svchost.exe -k LocalServiceNoNetwork -p -s DPS
+800	svchost.exe	C:\Windows\system32\svchost.exe -k LocalSystemNetworkRestricted -p -s PcaSvc
+688	msdtc.exe	C:\Windows\System32\msdtc.exe
+716	svchost.exe	C:\Windows\System32\svchost.exe -k LocalSystemNetworkRestricted -p -s StorSvc
+2284	svchost.exe	C:\Windows\system32\svchost.exe -k LocalSystemNetworkRestricted -p -s UALSVC
+4940	svchost.exe	C:\Windows\system32\svchost.exe -k ClipboardSvcGroup -p -s cbdhsvc
+1328	svchost.exe	C:\Windows\system32\svchost.exe -k netsvcs -p -s UsoSvc
+3888	svchost.exe	C:\Windows\system32\svchost.exe -k netsvcs -p -s IKEEXT
+2832	svchost.exe	C:\Windows\system32\svchost.exe -k NetworkServiceNetworkRestricted -p -s PolicyAgent
+5956	SecurityHealth	C:\Windows\system32\SecurityHealthService.exe
+2620	ShellExperienc	"C:\Windows\SystemApps\ShellExperienceHost_cw5n1h2txyewy\ShellExperienceHost.exe" -ServerName:App.AppXtk181tbxbce2qsex02s8tw7hfxa9xb3t.mca
+3408	RuntimeBroker.	C:\Windows\System32\RuntimeBroker.exe -Embedding
+5028	svchost.exe	C:\Windows\System32\svchost.exe -k LocalSystemNetworkRestricted -p -s WdiSystemHost
+3672	svchost.exe	C:\Windows\system32\svchost.exe -k LocalService -p -s fdPHost
+4636	svchost.exe	C:\Windows\System32\svchost.exe -k LocalSystemNetworkRestricted -p -s DsSvc
+892	svchost.exe	C:\Windows\system32\svchost.exe -k iissvcs
+4460	w3wp.exe	c:\windows\system32\inetsrv\w3wp.exe -ap "ElhawamdeyaPool" -v "v4.0" -l "webengine4.dll" -a \\.\pipe\iisipmb555bd35-5a93-4e6e-9e1c-dfc86d04f830 -h "C:\inetpub\temp\apppools\ElhawamdeyaPool\ElhawamdeyaPool.config" -w "" -m 0
+3540	cmd.exe	-
+484	cmd.exe	-
+336	curl.exe	-
+3716	cmd.exe	-
+4600	nltest.exe	-
+5724	cmd.exe	-
+4288	sc.exe	-
+3392	cmd.exe	-
+1728	Robocopy.exe	-
+4236	powershell.exe	-
+4136	curl.exe	-
+2376	svchost.exe	C:\Windows\system32\svchost.exe -k netsvcs -p -s wlidsvc
+4476	svchost.exe	C:\Windows\System32\svchost.exe -k wsappx -p -s ClipSVC
+5444	svchost.exe	C:\Windows\System32\svchost.exe -k netsvcs -p -s BITS
+2200	svchost.exe	C:\Windows\system32\svchost.exe -k wsappx -p -s AppXSvc
+3568	cmd.exe	-
+3248	net1.exe	-
+4968	cmd.exe	-
+3804	reg.exe	-
+4728	curl.exe	-
+6036	whoami.exe	-
+2788	cmd.exe	-
+5464	netsh.exe	-
+4756	cmd.exe	-

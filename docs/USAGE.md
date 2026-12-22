@@ -155,7 +155,7 @@ Open the results folder. Read the files in this order.
 4. **`Attackers.csv`**: one row per IP. The `Result` says how far it got:
    `Tried only`, `May have worked`, `Code may have run (other IPs fit too)`, `Code ran`, and with event logs `Commands ran` or `Commands ran as SYSTEM`.
 5. **`MITRE_Techniques.csv`**: ATT&CK techniques with the proof record.
-6. `File_History.csv`, `Host_Events.csv`, `Unmatched_Requests.csv`: details.
+6. `File_History.csv`, `Lateral_Movement.csv`, `Host_Events.csv`, `Unmatched_Requests.csv`: details.
 
 The `sample` folder has a full example. Open it side by side.
 

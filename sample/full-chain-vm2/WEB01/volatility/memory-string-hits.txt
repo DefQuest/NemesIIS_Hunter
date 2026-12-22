@@ -1,0 +1,6 @@
+image=/home/kali/lab/memory.vmem size=4294967296
+VirtualPathProviderMemoryShell: ascii_hits=48 first_ascii_offset=229988922 utf16le_hits=237 first_utf16le_offset=90652603
+GodzillaMemoryShellProject: ascii_hits=37 first_ascii_offset=229988876 utf16le_hits=15 first_utf16le_offset=612718340
+RegisterVirtualPathProviderInternal: ascii_hits=5 first_ascii_offset=323326162 utf16le_hits=4 first_utf16le_offset=449250482
+3c6e0b8a9c15224a: ascii_hits=49 first_ascii_offset=86288584 utf16le_hits=8 first_utf16le_offset=449250564
+GetCacheKey: ascii_hits=22 first_ascii_offset=323328451 utf16le_hits=5 first_utf16le_offset=1025900916

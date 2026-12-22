@@ -1,0 +1,26 @@
+Progress:    0.00		Scanning VmwareLayer using PageMapScannerProgress:    0.00		Scanning VmwareLayer using PageMapScannerProgress:   23.33		Scanning VmwareLayer using PageMapScannerProgress:    0.00		Scanning VmwareLayer using PageMapScannerProgress:  100.00		Stacking attempts finished               Progress:    0.00		Scanning layer_name using PdbSignatureScannerProgress:    0.00		Scanning layer_name using PdbSignatureScannerProgress:  100.00		PDB scanning finished                        Volatility 3 Framework 2.26.0
+
+Variable	Value
+
+Kernel Base	0xf8066e200000
+DTB	0x1aa000
+Symbols	file:///home/kali/Desktop/volatility3-2.26.0/volatility3/symbols/windows/ntkrnlmp.pdb/D801A9AFC0FB7761380800F708633DEA-1.json.xz
+Is64Bit	True
+IsPAE	False
+layer_name	0 WindowsIntel32e
+memory_layer	1 VmwareLayer
+base_layer	2 FileLayer
+meta_layer	2 FileLayer
+KdVersionBlock	0xf8066ee15508
+Major/Minor	15.20348
+MachineType	34404
+KeNumberProcessors	2
+SystemTime	2026-12-22 17:39:23+00:00
+NtSystemRoot	C:\Windows
+NtProductType	NtProductServer
+NtMajorVersion	10
+NtMinorVersion	0
+PE MajorOperatingSystemVersion	10
+PE MinorOperatingSystemVersion	0
+PE Machine	34404
+PE TimeDateStamp	Mon Oct  4 10:47:04 1971

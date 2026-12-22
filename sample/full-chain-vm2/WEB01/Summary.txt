@@ -1,0 +1,55 @@
+NemesIIS Hunter v4.2 - run 2026-12-22 18:05:34 UTC
+Compiled folder     : D:\lab\Evidence\WEB01\C\Windows\Microsoft.NET\Framework64\v4.0.30319\Temporary ASP.NET Files
+Skipped by choice   : -
+IIS logs            : D:\lab\Training
+HTTPERR logs        : D:\lab\Evidence\WEB01\C\Windows\System32\LogFiles\HTTPERR
+Files               : 25 read, 15 with injected content
+Matches             : Exact 15, Probable 0, Ambiguous 0, None 0, Repeat 0, No file 0
+Unmatched requests  : 0
+First / last (UTC)  : 2026-12-22 17:36:02 / 2026-12-22 17:39:12
+Attackers           : 1 IP(s) tried, 1 ran commands
+  * 45.39.198.18: Commands ran as SYSTEM, 2026-12-22 17:36:02 to 2026-12-22 17:39:12, 15 attack requests, 10 commands
+MITRE ATT&CK v20.1 : 17 technique(s) confirmed, 0 likely; 5 seen but not tied to the attacker, 21 only a Hayabusa hint, 0 action(s) not mapped. Proof: MITRE_Techniques file.
+  * IP not known:
+      T1033     Confirmed  System Owner/User Discovery [Discovery]: Ran, result not logged x2
+      T1059.003 Confirmed  Command and Scripting Interpreter: Windows Command Shell [Execution]: Ran, result not logged x2
+  * 45.39.198.18:
+      T1033     Confirmed  System Owner/User Discovery [Discovery]: Ran, result not logged x1
+      T1059.003 Confirmed  Command and Scripting Interpreter: Windows Command Shell [Execution]: Ran, result not logged x13
+      T1190     Confirmed  Exploit Public-Facing Application [Initial Access]: Worked x15; Ran, result not logged x2
+      T1105     Confirmed  Ingress Tool Transfer [Command and Control]: No new file seen x2
+      T1069.001 Confirmed  Permission Groups Discovery: Local Groups [Discovery]: Ran, result not logged x1
+      T1087.001 Confirmed  Account Discovery: Local Account [Discovery]: Ran, result not logged x1
+      T1543.003 Confirmed  Create or Modify System Process: Windows Service [Persistence, Privilege Escalation]: Ran, result not logged x1
+      T1027.010 Confirmed  Obfuscated Files or Information: Command Obfuscation [Stealth]: Ran, result not logged x1
+      T1059.001 Confirmed  Command and Scripting Interpreter: PowerShell [Execution]: Ran, result not logged x1
+      T1560.001 Confirmed  Archive Collected Data: Archive via Utility [Collection]: Ran, result not logged x1
+      T1098.007 Confirmed  Account Manipulation: Additional Local or Domain Groups [Persistence, Privilege Escalation]: Ran, result not logged x1
+      T1136.001 Confirmed  Create Account: Local Account [Persistence]: Ran, result not logged x1
+      T1003.002 Confirmed  OS Credential Dumping: Security Account Manager [Credential Access]: Ran, result not logged x1
+      T1197     Confirmed  BITS Jobs [Stealth, Persistence, Execution]: Ran, result not logged x1
+      T1686.003 Confirmed  Disable or Modify System Firewall: Windows Host Firewall [Defense Impairment]: Ran, result not logged x1
+      T1070.004 Confirmed  Indicator Removal: File Deletion [Stealth]: Ran, result not logged x1
+      T1685.005 Confirmed  Disable or Modify Tools: Clear Windows Event Logs [Defense Impairment]: Ran, result not logged x1
+Source IPs          : 45.39.198.18
+Attacker IP in IIS  : 45.39.198.18 first seen 2026-12-22 17:36:02 (elhawamdeya_training_day.log line 14612), 0 of 22 requests came before its first attack request
+File time offset    : 0 seconds added; median gap in exact matches: -2 s
+Event logs          : D:\lab\Evidence\WEB01\C\Windows\System32\winevt\Logs (Aggressive)
+Event findings      : WEB COMMAND ACTIVITY 2284, WEB HELPER PROCESS 320, POWERSHELL 153, WEB COMMAND 146, KNOWN TOOL, NOT FROM WEB SERVER 146, ATTACKER IP 38, ASP.NET ERROR ON ATTACK PAGE 4, KNOWN OUTPUT FILE 2, WEB SERVER EVENT 1, LOG CLEARED 1, SERVICE INSTALLED 1
+Timeline rows       : 15 web, 44 host, 45 file (all 3096 host findings are in Host_Events)
+Lateral movement    : 24 row(s): FILE01 24 (see Lateral_Movement.csv)
+Before the attack   : 34 finding(s) not in the Timeline: ASP.NET ERROR ON ATTACK PAGE 2, HOST COMMAND 14, HOST EVENT (Sysmon 13) 8, HOST FILE CREATED 10. First: 2026-12-22 17:01:10. See Host_Events.
+Between attacks     : -
+Hayabusa            : Hayabusa 4.5.2, medium and above; medium 440, high 239; Before the attack 467, Same event 52, Caused by this command 68, No link found 56, Same process, other log 30, ASP.NET compiling a page 6
+File system         : MFTECmd 2026.11.1; 57 file(s) named in the logs, 29 new or changed program(s) or script(s) that no log names; not in the Timeline: 4 (ASP.NET made it), 2 (PowerShell made it), 4 (the output of a command, see the FILE READ row)
+File hashes         : 17 timeline row(s) have a SHA1: 17 from Sysmon, 0 from Amcache. Amcache: AmcacheParser 2026.11.0; 30 file entries
+Attack graph        : Attack_Timeline.html, 195 item(s)
+Settings            : MaxGapSeconds=5
+Notes               : 5
+  * Microsoft-Windows-Sysmon%4Operational.evtx covers 2026-12-21 17:23:10 to 2026-12-22 17:56:22
+  * Security.evtx covers 2026-12-22 00:00:49 to 2026-12-22 17:56:21
+  * Microsoft-Windows-Sysmon%4Operational.evtx covers 2026-12-21 16:22:08 to 2026-12-22 17:56:16
+  * Security.evtx covers 2026-12-22 00:00:59 to 2026-12-22 17:56:15
+  * $J covers 2026-12-21 16:02:48 to 2026-12-22 17:50:22, 77427 records
+Warnings            : 1
+  - 32 action(s) by programs the web server started came BEFORE the first attack request (first: 2026-12-22 17:01:10). The attack may have started earlier, see Host_Events.

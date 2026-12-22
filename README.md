@@ -38,12 +38,13 @@ The results go to a new folder on the Desktop. Start with `Summary.txt`, then op
 | File | What is in it |
 |---|---|
 | `Summary.txt` | The short version, with warnings about missing or damaged evidence |
-| `Timeline.csv` | Web requests, commands, files and alerts in order |
+| `Timeline.csv` | Web requests, commands, files and alerts in order, with the request `Host` from `cs-host` |
 | `Attack_Timeline.html` | Interactive graph of the attack, with filters, an inspector and a print view. Opens offline in any browser |
 | `Attackers.csv` | One row per IP address: how far it got, and which other IPs behave alike |
 | `MITRE_Techniques.csv` | Every ATT&CK technique, how sure it is, and the log record that proves it |
 | `File_History.csv` | Files from creation to deletion, also if renamed (needs `$MFT` and `$J`) |
 | `Host_Events.csv` | Everything found in the event logs, also what is not in the timeline |
+| `Lateral_Movement.csv` | Remote logon, service install and remote process events on another host, linked back to the attack request (needs event logs from both hosts) |
 
 If more than one IP is in the timeline, each also gets its own in the `By_IP` folder. A complete example is in [`sample`](sample).
 
@@ -51,7 +52,7 @@ If more than one IP is in the timeline, each also gets its own in the `By_IP` fo
 
 Open `Attack_Timeline.html` from the results folder in Edge, Chrome or Firefox. It needs no internet. The page draws the attack in lanes, from attacker IP through web request and injected page to commands, file changes and alerts. Click any node to see the link, the ATT&CK technique and the raw evidence. Switch to Manager view for the short story and the core chain, or print it as a PDF report. The **Unmatched requests** tab lists every suspicious request that never became an attack step — HTTP.sys refusals, repeats, and requests with no `.compiled` file — grouped by IP, so failed probes and scans stay visible without cluttering the timeline.
 
-A live example built from the sample case is in [`sample/Attack_Timeline.html`](sample/Attack_Timeline.html): download it and open it in a browser. A larger one, with three attackers, lateral movement, BITS, a web shell and a week of older IIS logs, is in [`sample/full-chain`](sample/full-chain).
+A live example built from the sample case is in [`sample/Attack_Timeline.html`](sample/Attack_Timeline.html): download it and open it in a browser. A larger one, with three attackers, lateral movement, BITS, a web shell and a week of older IIS logs, is in [`sample/full-chain`](sample/full-chain). A sanitized live VMware lab run with a real Godzilla `.NET` memory shell, Volatility 3 and FILE01 lateral movement is in [`sample/full-chain-vm2`](sample/full-chain-vm2).
 
 ![Attack graph page: summary cards, the graph of the made-up case and the filters](docs/attack-graph-html.png)
 
@@ -112,7 +113,7 @@ Put them next to the script or on the Desktop, or give their folder with `-Tools
 
 NemesIIS is a remote code execution flaw in the runtime compilation of ASP.NET on .NET Framework. Microsoft patched it on 8 December 2026 and says it is being exploited. Patching needs a full reboot, and does not remove an attacker who is already inside or who has stolen the machine keys. See [Microsoft's guidance](https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/).
 
-This repository has no exploit. The tests contain made-up attack commands as text, so antivirus may complain about them. You do not need the `tests` folder to use the tool.
+The parser and tests contain made-up attack commands as text, so antivirus may complain about them. The optional `tests/lab-vm` scripts are only for an isolated victim VM; do not run them on production. You do not need the `tests` folder to use the tool.
 
 ## Tests
 

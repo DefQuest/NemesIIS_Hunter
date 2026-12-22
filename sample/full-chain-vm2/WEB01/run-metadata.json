@@ -1,0 +1,15 @@
+{
+  "memory_sha256": {
+    "memory.vmem": "944B0472C4DCA5E831905FF8C27A0764477AF8B3A7F4F1BB56133B84CDEB3C80",
+    "memory.vmsn": "B7F07F27D614F66012C2569E13E03B3F2804DD91B75DE408C37BC191F184D738"
+  },
+  "capture_log_tail": [
+    "2026-12-22 19:39:25  vmrun 17.5.2 build-23775571; WEB01 running = True; snapshot=mem-capture-20261222-173925",
+    "2026-12-22 19:46:37  Snapshot 'mem-capture-20261222-173925' created; waiting for new .vmem/.vmsn",
+    "2026-12-22 19:46:43  Snapshot files: WEB01-Snapshot6.vmem (4294967296 bytes), WEB01-Snapshot6.vmsn (135445777 bytes)",
+    "2026-12-22 19:49:17  Copied memory.vmem (4294967296 bytes) SHA256 944B0472C4DCA5E831905FF8C27A0764477AF8B3A7F4F1BB56133B84CDEB3C80",
+    "2026-12-22 19:49:17  Copied memory.vmsn (135445777 bytes) SHA256 B7F07F27D614F66012C2569E13E03B3F2804DD91B75DE408C37BC191F184D738",
+    "2026-12-22 19:49:17  Snapshot name recorded: mem-capture-20261222-173925",
+    "2026-12-22 19:49:17  DONE"
+  ]
+}

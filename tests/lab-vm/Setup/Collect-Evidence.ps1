@@ -22,6 +22,14 @@ Copy-Tree 'C:\inetpub\logs\LogFiles' (Join-Path $root 'IIS')
 Copy-Tree 'C:\Windows\System32\LogFiles\HTTPERR' (Join-Path $root 'HTTPERR')
 Copy-Tree 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\Temporary ASP.NET Files' (Join-Path $root 'TempAspNet')
 Copy-Tree 'C:\Windows\System32\inetsrv\config' (Join-Path $root 'inetsrv-config')
+# Site config (contains the live machineKey), backups, and lab audit/patch notes.
+New-Item -ItemType Directory -Force -Path (Join-Path $root 'Site') | Out-Null
+Copy-Item -LiteralPath 'C:\inetpub\elhawamdeya\web.config' -Destination (Join-Path $root 'Site\web.config') -Force -ErrorAction SilentlyContinue
+if (Test-Path 'C:\Backups') { Copy-Tree 'C:\Backups' (Join-Path $root 'Backups') }
+New-Item -ItemType Directory -Force -Path (Join-Path $root 'Lab') | Out-Null
+foreach ($f in 'admin-access.log', 'it-hassan-patch.txt', 'run-error.txt', 'prep.log') {
+    if (Test-Path (Join-Path 'C:\Lab' $f)) { Copy-Item -LiteralPath (Join-Path 'C:\Lab' $f) -Destination (Join-Path $root "Lab\$f") -Force -ErrorAction SilentlyContinue }
+}
 
 # The raw $MFT (WEB01 only writes it, but it is harmless to try on FILE01).
 & (Join-Path $PSScriptRoot 'Read-RawMft.ps1')

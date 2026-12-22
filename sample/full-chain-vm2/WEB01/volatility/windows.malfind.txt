@@ -1,0 +1,19 @@
+Progress:    0.00		Scanning VmwareLayer using PageMapScannerProgress:    0.00		Scanning VmwareLayer using PageMapScannerProgress:   23.33		Scanning VmwareLayer using PageMapScannerProgress:    0.00		Scanning VmwareLayer using PageMapScannerProgress:  100.00		Stacking attempts finished               Progress:    0.00		Scanning layer_name using PdbSignatureScannerProgress:    0.00		Scanning layer_name using PdbSignatureScannerProgress:  100.00		PDB scanning finished                        Volatility 3 Framework 2.26.0
+
+PID	Process	Start VPN	End VPN	Tag	Protection	CommitCharge	PrivateMemory	File output	Notes	Hexdump	Disasm
+
+4460	w3wp.exe	0x202d4610000	0x202d461cfff	VadS	PAGE_EXECUTE_READWRITE	1	1	pid.4460.vad.0x202d4610000-0x202d461cfff.dmp	N/A	
+00 00 00 00 00 00 00 00 90 4d 5e d4 02 02 00 00 .........M^.....
+90 4d 5e d4 02 02 00 00 00 00 5e d4 02 02 00 00 .M^.......^.....
+e0 0d 61 d4 02 02 00 00 00 10 61 d4 02 02 00 00 ..a.......a.....
+00 d0 61 d4 02 02 00 00 01 00 00 00 00 00 00 00 ..a.............	00 00 00 00 00 00 00 00 90 4d 5e d4 02 02 00 00 90 4d 5e d4 02 02 00 00 00 00 5e d4 02 02 00 00 e0 0d 61 d4 02 02 00 00 00 10 61 d4 02 02 00 00 00 d0 61 d4 02 02 00 00 01 00 00 00 00 00 00 00
+4460	w3wp.exe	0x7df4aceb0000	0x7df4acf4ffff	VadS	PAGE_EXECUTE_READWRITE	2	1	pid.4460.vad.0x7df4aceb0000-0x7df4acf4ffff.dmp	N/A	
+d8 ff ff ff ff ff ff ff 08 00 00 00 00 00 00 00 ................
+01 00 00 00 00 00 00 00 00 02 0e 03 38 00 00 00 ............8...
+68 01 d7 07 45 00 00 00 d8 5d 8a e0 fb 7f 00 00 h...E....]......
+00 10 88 e0 fb 7f 00 00 08 4a a1 e0 fb 7f 00 00 .........J......	d8 ff ff ff ff ff ff ff 08 00 00 00 00 00 00 00 01 00 00 00 00 00 00 00 00 02 0e 03 38 00 00 00 68 01 d7 07 45 00 00 00 d8 5d 8a e0 fb 7f 00 00 00 10 88 e0 fb 7f 00 00 08 4a a1 e0 fb 7f 00 00
+4460	w3wp.exe	0x7df4acea0000	0x7df4aceaffff	VadS	PAGE_EXECUTE_READWRITE	1	1	pid.4460.vad.0x7df4acea0000-0x7df4aceaffff.dmp	N/A	
+00 00 00 00 00 00 00 00 78 0d 00 00 00 00 00 00 ........x.......
+45 00 00 00 49 c7 c2 00 00 00 00 48 b8 50 4a 45 E...I......H.PJE
+e7 fb 7f 00 00 ff e0 49 c7 c2 01 00 00 00 48 b8 .......I......H.
+50 4a 45 e7 fb 7f 00 00 ff e0 49 c7 c2 02 00 00 PJE.......I.....	00 00 00 00 00 00 00 00 78 0d 00 00 00 00 00 00 45 00 00 00 49 c7 c2 00 00 00 00 48 b8 50 4a 45 e7 fb 7f 00 00 ff e0 49 c7 c2 01 00 00 00 48 b8 50 4a 45 e7 fb 7f 00 00 ff e0 49 c7 c2 02 00 00

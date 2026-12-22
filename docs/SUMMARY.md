@@ -47,6 +47,7 @@ Everything goes to a new folder on the Desktop (or `-OutputDir`).
 | `MITRE_Techniques.csv` | ATT&CK techniques, how sure each is, and the proof |
 | `File_History.csv` | Files from creation to deletion (needs `$MFT` and `$J`) |
 | `Host_Events.csv` | Everything found in the event logs |
+| `Lateral_Movement.csv` | Remote logon, service install and remote process events on another host, tied to the attack |
 | `Unmatched_Requests.csv`, `All_Compiled_Files.csv` | Suspicious requests with no file, and every `.compiled` file seen |
 | `Hayabusa_Alerts.csv` | Hayabusa alerts, if Hayabusa was used |
 | `By_IP\` | One timeline per IP, when there is more than one IP |

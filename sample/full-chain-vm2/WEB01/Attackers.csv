@@ -1,0 +1,2 @@
+﻿"IP","Result","FirstAttackUtc","LastAttackUtc","AttackRequests","StatusCodes","PagesRun","Commands","SharedCommands","FilesCreated","FirstSeenUtc","RequestsBeforeAttack","SimilarTo","UserAgents"
+"45.39.198.18","Commands ran as SYSTEM","2026-12-22 17:36:02","2026-12-22 17:39:12","15","200 x13, 500 x2","15","10","0","11","2026-12-22 17:36:02","0","","curl/8.5.0"

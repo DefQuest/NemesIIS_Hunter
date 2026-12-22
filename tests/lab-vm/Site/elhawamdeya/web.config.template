@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <appSettings>
+    <add key="SiteName" value="El Hawamdeya Community Portal" />
+    <add key="AdminPassword" value="{{ADMIN_PASSWORD}}" />
+  </appSettings>
+  <system.web>
+    <compilation debug="false" targetFramework="4.8" />
+    <httpRuntime targetFramework="4.8" />
+    <authentication mode="Forms">
+      <forms name=".ASPXAUTH_ELH" loginUrl="~/login.aspx" defaultUrl="~/admin/Default.aspx" protection="All" timeout="120" path="/" requireSSL="false" slidingExpiration="true" cookieless="UseCookies" />
+    </authentication>
+    <authorization>
+      <allow users="*" />
+    </authorization>
+    <machineKey validation="HMACSHA256" validationKey="{{VALIDATION_KEY}}" decryption="AES" decryptionKey="{{DECRYPTION_KEY}}" />
+    <globalization requestEncoding="utf-8" responseEncoding="utf-8" />
+  </system.web>
+  <location path="admin">
+    <system.web>
+      <authorization>
+        <deny users="?" />
+      </authorization>
+    </system.web>
+  </location>
+</configuration>
