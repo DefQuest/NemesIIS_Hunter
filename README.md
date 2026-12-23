@@ -15,6 +15,14 @@ Finds out what an attacker did on an IIS server through **NemesIIS (CVE-2026-142
 
 It starts from the `.compiled` files that ASP.NET leaves behind (or, if they are gone, from the attack requests in the IIS logs), finds the web request behind each one, and follows what that request did on the server. It is one PowerShell script, it only reads the evidence, and it needs no installation.
 
+## Featured in CyberDefenders
+
+NemesIIS_Hunter is listed as a tool in the CyberDefenders lab [The Last One In - NemesIIS](https://cyberdefenders.org/blueteam-ctf-challenges/the-last-one-in-nemesiis/) and ships inside the lab VM under `Tools`.
+
+| Lab page | Inside the lab VM |
+|---|---|
+| <img src="docs/cyberdefenders-lab.png" width="420" alt="CyberDefenders lab page for The Last One In - NemesIIS with NemesIIS_Hunter listed under Tools"> | <img src="docs/cyberdefenders-lab-vm.png" width="420" alt="Lab VM Tools folder containing NemesIIS_Hunter.ps1 next to the other forensic tools"> |
+
 ![How it works: each kind of evidence answers one question, and the answers become one timeline](docs/how-it-works.svg)
 
 ```powershell
